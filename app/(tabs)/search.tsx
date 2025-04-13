@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   StyleSheet,
   TextInput,
@@ -6,6 +6,9 @@ import {
   FlatList,
   ActivityIndicator,
   TouchableOpacity,
+  Keyboard,
+  Platform,
+  KeyboardAvoidingView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -27,8 +30,16 @@ const SuggestionItem = ({
   item: Suggestion;
   onSelect: (item: Suggestion) => void;
 }) => {
+  const handlePress = () => {
+    // Prevent immediate keyboard dismissal on suggestion tap
+    // by using a small delay before calling the selection handler
+    setTimeout(() => {
+      onSelect(item);
+    }, 10);
+  };
+
   return (
-    <TouchableOpacity onPress={() => onSelect(item)} activeOpacity={0.7}>
+    <TouchableOpacity onPress={handlePress} activeOpacity={0.7}>
       <ThemedView style={styles.resultItem}>
         <ThemedText style={styles.suggestionText}>{item.text}</ThemedText>
       </ThemedView>
@@ -79,6 +90,9 @@ export default function SearchScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastRequestedTerm, setLastRequestedTerm] = useState("");
+
+  // Reference to the TextInput for keyboard management
+  const searchInputRef = useRef<TextInput>(null);
 
   // Theme colors
   const backgroundColor = useThemeColor({}, "background");
@@ -232,47 +246,68 @@ export default function SearchScreen() {
   }, [searchText, fetchSuggestions]);
 
   // Handle suggestion selection
-  const handleSuggestionSelect = useCallback((suggestion: Suggestion) => {
-    console.log("Selected suggestion:", suggestion.text);
-    setSearchText(suggestion.text);
-    // Additional actions could go here (e.g., navigation)
-  }, []);
+  const handleSuggestionSelect = useCallback(
+    (suggestion: Suggestion) => {
+      console.log("Selected suggestion:", suggestion.text);
+
+      // Set the selected suggestion as the search text
+      setSearchText(suggestion.text);
+
+      // Ensure keyboard remains open on selection
+      if (searchInputRef.current) {
+        searchInputRef.current.focus();
+      }
+
+      // Immediately perform a search with the selected suggestion
+      fetchSuggestions(suggestion.text);
+    },
+    [fetchSuggestions]
+  );
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor }}>
-      <ThemedView style={styles.container}>
-        {/* Search input */}
-        <View style={styles.searchBarContainer}>
-          <TextInput
-            style={[styles.searchInput, { color: textColor }]}
-            placeholder="Search songs, artists..."
-            placeholderTextColor={placeholderColor}
-            value={searchText}
-            onChangeText={handleSearchInputChange}
-            onSubmitEditing={performSearch}
-            returnKeyType="search"
-            autoFocus={true}
-          />
-        </View>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
+      >
+        <ThemedView style={styles.container}>
+          {/* Search input */}
+          <View style={styles.searchBarContainer}>
+            <TextInput
+              ref={searchInputRef}
+              style={[styles.searchInput, { color: textColor }]}
+              placeholder="Search songs, artists..."
+              placeholderTextColor={placeholderColor}
+              value={searchText}
+              onChangeText={handleSearchInputChange}
+              onSubmitEditing={performSearch}
+              returnKeyType="search"
+              autoFocus={true}
+            />
+          </View>
 
-        {/* Results or status display */}
-        {suggestions.length > 0 ? (
-          <FlatList
-            data={suggestions}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
-            )}
-          />
-        ) : (
-          <SearchStateDisplay
-            isLoading={isLoading}
-            hasSearchText={!!searchText}
-            hasSuggestions={suggestions.length > 0}
-            accentColor={accentColor}
-          />
-        )}
-      </ThemedView>
+          {/* Results or status display */}
+          {suggestions.length > 0 ? (
+            <FlatList
+              data={suggestions}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => (
+                <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
+              )}
+              keyboardShouldPersistTaps="always"
+              keyboardDismissMode="none"
+            />
+          ) : (
+            <SearchStateDisplay
+              isLoading={isLoading}
+              hasSearchText={!!searchText}
+              hasSuggestions={suggestions.length > 0}
+              accentColor={accentColor}
+            />
+          )}
+        </ThemedView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
