@@ -1,12 +1,16 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+import {
+  DarkTheme,
+  DefaultTheme,
+  ThemeProvider,
+} from "@react-navigation/native";
+import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import "react-native-reanimated";
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+import { useColorScheme } from "@/hooks/useColorScheme";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -14,8 +18,65 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
+    "Inter_18pt-Black": require("../assets/fonts/Inter/Inter_18pt-Black.ttf"),
+    "Inter_18pt-BlackItalic": require("../assets/fonts/Inter/Inter_18pt-BlackItalic.ttf"),
+    "Inter_18pt-Bold": require("../assets/fonts/Inter/Inter_18pt-Bold.ttf"),
+    "Inter_18pt-BoldItalic": require("../assets/fonts/Inter/Inter_18pt-BoldItalic.ttf"),
+    "Inter_18pt-ExtraBold": require("../assets/fonts/Inter/Inter_18pt-ExtraBold.ttf"),
+    "Inter_18pt-ExtraBoldItalic": require("../assets/fonts/Inter/Inter_18pt-ExtraBoldItalic.ttf"),
+    "Inter_18pt-ExtraLight": require("../assets/fonts/Inter/Inter_18pt-ExtraLight.ttf"),
+    "Inter_18pt-ExtraLightItalic": require("../assets/fonts/Inter/Inter_18pt-ExtraLightItalic.ttf"),
+    "Inter_18pt-Italic": require("../assets/fonts/Inter/Inter_18pt-Italic.ttf"),
+    "Inter_18pt-Light": require("../assets/fonts/Inter/Inter_18pt-Light.ttf"),
+    "Inter_18pt-LightItalic": require("../assets/fonts/Inter/Inter_18pt-LightItalic.ttf"),
+    "Inter_18pt-Medium": require("../assets/fonts/Inter/Inter_18pt-Medium.ttf"),
+    "Inter_18pt-MediumItalic": require("../assets/fonts/Inter/Inter_18pt-MediumItalic.ttf"),
+    "Inter_18pt-Regular": require("../assets/fonts/Inter/Inter_18pt-Regular.ttf"),
+    "Inter_18pt-SemiBold": require("../assets/fonts/Inter/Inter_18pt-SemiBold.ttf"),
+    "Inter_18pt-SemiBoldItalic": require("../assets/fonts/Inter/Inter_18pt-SemiBoldItalic.ttf"),
+    "Inter_18pt-Thin": require("../assets/fonts/Inter/Inter_18pt-Thin.ttf"),
+    "Inter_18pt-ThinItalic": require("../assets/fonts/Inter/Inter_18pt-ThinItalic.ttf"),
+
+    "Inter_24pt-Black": require("../assets/fonts/Inter/Inter_24pt-Black.ttf"),
+    "Inter_24pt-BlackItalic": require("../assets/fonts/Inter/Inter_24pt-BlackItalic.ttf"),
+    "Inter_24pt-Bold": require("../assets/fonts/Inter/Inter_24pt-Bold.ttf"),
+    "Inter_24pt-BoldItalic": require("../assets/fonts/Inter/Inter_24pt-BoldItalic.ttf"),
+    "Inter_24pt-ExtraBold": require("../assets/fonts/Inter/Inter_24pt-ExtraBold.ttf"),
+    "Inter_24pt-ExtraBoldItalic": require("../assets/fonts/Inter/Inter_24pt-ExtraBoldItalic.ttf"),
+    "Inter_24pt-ExtraLight": require("../assets/fonts/Inter/Inter_24pt-ExtraLight.ttf"),
+    "Inter_24pt-ExtraLightItalic": require("../assets/fonts/Inter/Inter_24pt-ExtraLightItalic.ttf"),
+    "Inter_24pt-Italic": require("../assets/fonts/Inter/Inter_24pt-Italic.ttf"),
+    "Inter_24pt-Light": require("../assets/fonts/Inter/Inter_24pt-Light.ttf"),
+    "Inter_24pt-LightItalic": require("../assets/fonts/Inter/Inter_24pt-LightItalic.ttf"),
+    "Inter_24pt-Medium": require("../assets/fonts/Inter/Inter_24pt-Medium.ttf"),
+    "Inter_24pt-MediumItalic": require("../assets/fonts/Inter/Inter_24pt-MediumItalic.ttf"),
+    "Inter_24pt-Regular": require("../assets/fonts/Inter/Inter_24pt-Regular.ttf"),
+    "Inter_24pt-SemiBold": require("../assets/fonts/Inter/Inter_24pt-SemiBold.ttf"),
+    "Inter_24pt-SemiBoldItalic": require("../assets/fonts/Inter/Inter_24pt-SemiBoldItalic.ttf"),
+    "Inter_24pt-Thin": require("../assets/fonts/Inter/Inter_24pt-Thin.ttf"),
+    "Inter_24pt-ThinItalic": require("../assets/fonts/Inter/Inter_24pt-ThinItalic.ttf"),
+
+    "Inter_28pt-Bold": require("../assets/fonts/Inter/Inter_28pt-Bold.ttf"),
+    "Inter_28pt-BoldItalic": require("../assets/fonts/Inter/Inter_28pt-BoldItalic.ttf"),
+    "Inter_28pt-ExtraBold": require("../assets/fonts/Inter/Inter_28pt-ExtraBold.ttf"),
+    "Inter_28pt-ExtraBoldItalic": require("../assets/fonts/Inter/Inter_28pt-ExtraBoldItalic.ttf"),
+    "Inter_28pt-ExtraLight": require("../assets/fonts/Inter/Inter_28pt-ExtraLight.ttf"),
+    "Inter_28pt-ExtraLightItalic": require("../assets/fonts/Inter/Inter_28pt-ExtraLightItalic.ttf"),
+    "Inter_28pt-Italic": require("../assets/fonts/Inter/Inter_28pt-Italic.ttf"),
+    "Inter_28pt-Light": require("../assets/fonts/Inter/Inter_28pt-Light.ttf"),
+    "Inter_28pt-LightItalic": require("../assets/fonts/Inter/Inter_28pt-LightItalic.ttf"),
+    "Inter_28pt-Medium": require("../assets/fonts/Inter/Inter_28pt-Medium.ttf"),
+    "Inter_28pt-MediumItalic": require("../assets/fonts/Inter/Inter_28pt-MediumItalic.ttf"),
+    "Inter_28pt-Regular": require("../assets/fonts/Inter/Inter_28pt-Regular.ttf"),
+    "Inter_28pt-SemiBold": require("../assets/fonts/Inter/Inter_28pt-SemiBold.ttf"),
+    "Inter_28pt-SemiBoldItalic": require("../assets/fonts/Inter/Inter_28pt-SemiBoldItalic.ttf"),
+    "Inter_28pt-Thin": require("../assets/fonts/Inter/Inter_28pt-Thin.ttf"),
+    "Inter_28pt-ThinItalic": require("../assets/fonts/Inter/Inter_28pt-ThinItalic.ttf"),
   });
+
+  useEffect(() => {
+    console.log("Font loading status:", loaded);
+  }, [loaded]);
 
   useEffect(() => {
     if (loaded) {
@@ -28,7 +89,7 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" />
