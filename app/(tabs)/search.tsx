@@ -37,6 +37,20 @@ interface ParsedSearchResult {
   [key: string]: any; // For any additional fields in the JSON
 }
 
+interface SearchResult {
+  id?: string | number;
+  song_id?: string | number;
+  song_name?: string;
+  artist_id?: string | number;
+  artist_name?: string;
+  type?: string;
+  tab_url?: string;
+  marketing_type?: string;
+  votes?: number;
+  duration?: string;
+  [key: string]: any; // For other properties that may exist
+}
+
 // Function to extract search results JSON from HTML
 const extractSearchResultsJson = (html: string): string | null => {
   try {
@@ -431,30 +445,82 @@ export default function SearchScreen() {
       // Extract JSON data from HTML
       const extractedJson = extractSearchResultsJson(htmlContent);
       setParsedResults(extractedJson);
+
       if (extractedJson) {
         try {
           // Try to parse the JSON into an object for the FlatList
           const parsedResults = JSON.parse(extractedJson);
 
-          // Define the type for search results
-          interface SearchResult {
-            tab_url?: string;
-            [key: string]: any; // For other properties
-          }
-
-          // Filter out results where tab_url starts with "https://www.ultimate-guitar.com/pro"
-          const filteredResults: SearchResult[] = parsedResults.filter(
+          // Filter out results where:
+          // 1. tab_url starts with "https://www.ultimate-guitar.com/pro"
+          // 2. type is "Official"
+          const filteredResults = parsedResults.filter(
             (result: SearchResult) => {
               return !(
-                result.tab_url &&
-                result.tab_url.startsWith("https://www.ultimate-guitar.com/pro")
+                (result.tab_url &&
+                  result.tab_url.startsWith(
+                    "https://www.ultimate-guitar.com/pro"
+                  )) ||
+                result.type === "Official"
               );
             }
           );
 
-          setTabResults(filteredResults);
+          // Step 1: Group results by song_id
+          const songGroups = new Map();
+
+          // Group results by song_id
+          // Define the structure of a search result item
+          interface TabResult {
+            song_id?: string | number;
+            tab_url?: string;
+            votes?: number;
+            [key: string]: any; // For other properties
+          }
+
+          // Define the structure of grouped results
+          type SongGroup = Map<string, TabResult[]>;
+
+          filteredResults.forEach((result: TabResult) => {
+            // Skip items without an song_id
+            if (!result.song_id) return;
+
+            const songId = result.song_id.toString();
+
+            if (!songGroups.has(songId)) {
+              songGroups.set(songId, []);
+            }
+
+            songGroups.get(songId).push(result);
+          });
+
+          // Step 2: For each group, find the result with the most votes
+          const uniqueResults: TabResult[] = [];
+
+          songGroups.forEach((resultsForSong, songId) => {
+            // Sort results by votes (highest first)
+            // Define an interface for the song result items
+            interface SongResult {
+              votes?: number;
+              [key: string]: any;
+            }
+
+            // Sort results by votes (highest first)
+            resultsForSong.sort((a: SongResult, b: SongResult) => {
+              const votesA: number = a.votes || 0;
+              const votesB: number = b.votes || 0;
+              return votesB - votesA;
+            });
+
+            // Take the first result (highest votes)
+            if (resultsForSong.length > 0) {
+              uniqueResults.push(resultsForSong[0]);
+            }
+          });
+
+          setTabResults(uniqueResults);
           console.log(
-            `Successfully processed ${filteredResults.length} search results (filtered from ${parsedResults.length})`
+            `Successfully processed ${uniqueResults.length} unique search results (filtered from ${filteredResults.length} filtered, ${parsedResults.length} total)`
           );
         } catch (parseError) {
           console.error("Error parsing extracted JSON:", parseError);
