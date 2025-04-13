@@ -13,12 +13,64 @@ import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { useThemeColor } from "@/hooks/useThemeColor";
 
+// Types
 interface Suggestion {
   id: string;
   text: string;
 }
 
+// Search result item component
+const SuggestionItem = ({
+  item,
+  onSelect,
+}: {
+  item: Suggestion;
+  onSelect: (item: Suggestion) => void;
+}) => {
+  return (
+    <TouchableOpacity onPress={() => onSelect(item)} activeOpacity={0.7}>
+      <ThemedView style={styles.resultItem}>
+        <ThemedText style={styles.suggestionText}>{item.text}</ThemedText>
+      </ThemedView>
+    </TouchableOpacity>
+  );
+};
+
+// Empty or loading states component
+const SearchStateDisplay = ({
+  isLoading,
+  hasSearchText,
+  hasSuggestions,
+  accentColor,
+}: {
+  isLoading: boolean;
+  hasSearchText: boolean;
+  hasSuggestions: boolean;
+  accentColor: string;
+}) => {
+  if (isLoading) {
+    return (
+      <ThemedView style={styles.centerContent}>
+        <ActivityIndicator size="large" color={accentColor} />
+      </ThemedView>
+    );
+  }
+
+  if (hasSuggestions) {
+    return null; // FlatList will render suggestions
+  }
+
+  return (
+    <ThemedView style={styles.centerContent}>
+      <ThemedText>
+        {hasSearchText ? "No suggestions found" : "Start typing to search"}
+      </ThemedText>
+    </ThemedView>
+  );
+};
+
 export default function SearchScreen() {
+  // State
   const [searchText, setSearchText] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [lastValidSuggestions, setLastValidSuggestions] = useState<
@@ -28,12 +80,13 @@ export default function SearchScreen() {
   const [error, setError] = useState<string | null>(null);
   const [lastRequestedTerm, setLastRequestedTerm] = useState("");
 
+  // Theme colors
   const backgroundColor = useThemeColor({}, "background");
   const textColor = useThemeColor({}, "text");
   const placeholderColor = useThemeColor({}, "tabIconDefault");
   const accentColor = useThemeColor({}, "tint");
 
-  // Function to filter previous suggestions based on the current search term
+  // Filter suggestions from cache when typing
   const filterPreviousSuggestions = useCallback(
     (term: string) => {
       if (!term.trim() || lastValidSuggestions.length === 0) {
@@ -53,39 +106,33 @@ export default function SearchScreen() {
     [lastValidSuggestions]
   );
 
-  // Function to fetch suggestions from ultimate-guitar.com
+  // API request to fetch suggestions
   const fetchSuggestions = useCallback(
     async (term: string) => {
+      // Skip empty searches
       if (!term.trim()) {
         setSuggestions([]);
         return;
       }
 
-      // Skip if this exact term was just requested
+      // Prevent duplicate requests
       if (term === lastRequestedTerm) {
         console.log(`Skipping duplicate request for: "${term}"`);
         return;
       }
 
-      // Update the last requested term
       setLastRequestedTerm(term);
       setIsLoading(true);
       setError(null);
 
       try {
-        // Extract first letter and handle API limitations
+        // Prepare search term for API
         const firstLetter = term.charAt(0).toLowerCase();
-        let searchTerm = term.toLowerCase().trim();
-
-        // Replace spaces with underscores for the API request
-        const apiSearchTerm = searchTerm.replace(/\s+/g, "_");
-
-        // URL encode the search term
+        const apiSearchTerm = term.toLowerCase().trim().replace(/\s+/g, "_");
         const encodedSearchTerm = encodeURIComponent(apiSearchTerm);
         const url = `https://www.ultimate-guitar.com/static/article/suggestions/${firstLetter}/${encodedSearchTerm}.js`;
 
         console.log("Fetching suggestions from:", url);
-
         const response = await fetch(url);
 
         if (!response.ok) {
@@ -94,7 +141,8 @@ export default function SearchScreen() {
 
         const data = await response.json();
 
-        if (data && data.suggestions && Array.isArray(data.suggestions)) {
+        if (data?.suggestions?.length) {
+          // Format API response
           let formattedSuggestions = data.suggestions.map(
             (suggestion: string, index: number) => ({
               id: `suggestion-${index}`,
@@ -102,7 +150,7 @@ export default function SearchScreen() {
             })
           );
 
-          // If the original search term had spaces, filter the results
+          // Additional filtering for multi-word searches
           if (term.includes(" ")) {
             const fullLowercaseTerm = term.toLowerCase().trim();
             formattedSuggestions = formattedSuggestions.filter(
@@ -113,124 +161,87 @@ export default function SearchScreen() {
 
           setSuggestions(formattedSuggestions);
 
-          // Only update lastValidSuggestions if we got results
+          // Cache valid results
           if (formattedSuggestions.length > 0) {
             setLastValidSuggestions(formattedSuggestions);
           } else {
-            // If no matching results after filtering, use previous suggestions
             filterPreviousSuggestions(term);
           }
         } else {
-          // If no suggestions are found, filter previous suggestions based on the current search term
           filterPreviousSuggestions(term);
         }
       } catch (err) {
-        // Extract status code if it's an HTTP error
+        // Handle errors, treating 403 as expected
         const errorMessage = err instanceof Error ? err.message : String(err);
-        const statusCodeMatch = errorMessage.match(/status (\d+)/);
-        const statusCode = statusCodeMatch
-          ? parseInt(statusCodeMatch[1])
-          : null;
+        const statusCode = errorMessage.match(/status (\d+)/)?.[1];
 
-        if (statusCode === 403) {
-          // For 403 errors, treat as info/warning rather than error
+        if (statusCode === "403") {
           console.info(
             "Search limit reached (403) - using filtered suggestions for:",
             term
           );
         } else {
-          // For other errors, still log as error
           console.error("Error fetching suggestions:", err);
         }
 
-        console.log("Using filtered previous suggestions");
-        setError(null);
-
-        // Always filter previous suggestions regardless of error type
+        // Fall back to cached results
         if (lastValidSuggestions.length > 0) {
-          const lowercaseTerm = term.toLowerCase();
-          const filteredSuggestions = lastValidSuggestions.filter(
-            (suggestion) =>
-              suggestion.text.toLowerCase().includes(lowercaseTerm)
-          );
-          setSuggestions(filteredSuggestions);
-          console.log(
-            `Filtered to ${filteredSuggestions.length} suggestions based on "${term}"`
-          );
+          filterPreviousSuggestions(term);
         }
       } finally {
         setIsLoading(false);
       }
     },
-    [lastRequestedTerm, lastValidSuggestions]
+    [lastRequestedTerm, lastValidSuggestions, filterPreviousSuggestions]
   );
 
-  // Debounce function to limit API calls while typing
+  // Debounced search to limit API calls
   useEffect(() => {
-    // Skip empty searches in the effect
     if (!searchText.trim()) {
       setSuggestions([]);
       return;
     }
 
-    console.log(`Setting up debounce for: "${searchText}"`);
     const debounceTimeout = setTimeout(() => {
-      // Store the search term to avoid duplicate calls for the same term
-      const currentSearchTerm = searchText.trim();
+      fetchSuggestions(searchText.trim());
+    }, 500);
 
-      // Track this call with a timestamp to detect duplicates
-      const callTimestamp = Date.now();
-      console.log(
-        `Debounce triggered at ${callTimestamp} for: "${currentSearchTerm}"`
-      );
+    return () => clearTimeout(debounceTimeout);
+  }, [searchText]);
 
-      fetchSuggestions(currentSearchTerm);
-    }, 500); // Increased from 300ms to 500ms to reduce chance of duplicate calls
-
-    // Clean up timeout on each change
-    return () => {
-      clearTimeout(debounceTimeout);
-    };
-  }, [searchText]); // Only depend on searchText, not on fetchSuggestions
-
-  // Function that runs on every input change
+  // Handle input changes
   const handleSearchInputChange = useCallback(
     (text: string) => {
       setSearchText(text);
       setError(null);
 
-      // If the text is empty, clear suggestions
       if (!text.trim()) {
         setSuggestions([]);
-      }
-      // If text changes but no API call is made yet, filter previous suggestions
-      else {
+      } else {
         filterPreviousSuggestions(text);
       }
-
-      // Actual fetch happens in the useEffect above with debounce
     },
     [filterPreviousSuggestions]
   );
 
-  // Function that runs when search is performed explicitly (e.g., pressing Enter)
+  // Handle explicit search (pressing Enter)
   const performSearch = useCallback(() => {
-    if (!searchText.trim()) return;
-
-    // Immediately fetch results when user explicitly performs a search
-    fetchSuggestions(searchText);
+    if (searchText.trim()) {
+      fetchSuggestions(searchText);
+    }
   }, [searchText, fetchSuggestions]);
 
-  // Function to handle when a suggestion is selected
+  // Handle suggestion selection
   const handleSuggestionSelect = useCallback((suggestion: Suggestion) => {
     console.log("Selected suggestion:", suggestion.text);
     setSearchText(suggestion.text);
-    // Here you could navigate to a results page or perform additional actions
+    // Additional actions could go here (e.g., navigation)
   }, []);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor }}>
       <ThemedView style={styles.container}>
+        {/* Search input */}
         <View style={styles.searchBarContainer}>
           <TextInput
             style={[styles.searchInput, { color: textColor }]}
@@ -244,35 +255,22 @@ export default function SearchScreen() {
           />
         </View>
 
-        {isLoading ? (
-          <ThemedView style={styles.centerContent}>
-            <ActivityIndicator size="large" color={accentColor} />
-          </ThemedView>
-        ) : suggestions.length > 0 ? (
+        {/* Results or status display */}
+        {suggestions.length > 0 ? (
           <FlatList
             data={suggestions}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <TouchableOpacity
-                onPress={() => handleSuggestionSelect(item)}
-                activeOpacity={0.7}
-              >
-                <ThemedView style={styles.resultItem}>
-                  <ThemedText style={styles.suggestionText}>
-                    {item.text}
-                  </ThemedText>
-                </ThemedView>
-              </TouchableOpacity>
+              <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
             )}
           />
-        ) : searchText ? (
-          <ThemedView style={styles.centerContent}>
-            <ThemedText>No suggestions found</ThemedText>
-          </ThemedView>
         ) : (
-          <ThemedView style={styles.centerContent}>
-            <ThemedText>Start typing to search</ThemedText>
-          </ThemedView>
+          <SearchStateDisplay
+            isLoading={isLoading}
+            hasSearchText={!!searchText}
+            hasSuggestions={suggestions.length > 0}
+            accentColor={accentColor}
+          />
         )}
       </ThemedView>
     </SafeAreaView>
@@ -310,10 +308,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Inter_18pt-Regular",
     textTransform: "capitalize",
-  },
-  errorText: {
-    color: "#ff3b30",
-    textAlign: "center",
-    marginBottom: 20,
   },
 });
