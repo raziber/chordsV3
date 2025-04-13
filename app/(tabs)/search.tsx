@@ -93,6 +93,7 @@ export default function SearchScreen() {
   const [lastRequestedTerm, setLastRequestedTerm] = useState("");
   const [searchResults, setSearchResults] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -121,6 +122,22 @@ export default function SearchScreen() {
       );
     },
     [lastValidSuggestions]
+  );
+
+  // Filter suggestions to avoid showing ones that exactly match the search term
+  const filterSuggestions = useCallback(
+    (suggestions: Suggestion[], term: string) => {
+      // If there's only one suggestion and it exactly matches the search term (case insensitive),
+      // return an empty array to hide the suggestions overlay
+      if (
+        suggestions.length === 1 &&
+        suggestions[0].text.toLowerCase() === term.toLowerCase().trim()
+      ) {
+        return [];
+      }
+      return suggestions;
+    },
+    []
   );
 
   // API request to fetch suggestions
@@ -176,7 +193,7 @@ export default function SearchScreen() {
             );
           }
 
-          setSuggestions(formattedSuggestions);
+          setSuggestions(filterSuggestions(formattedSuggestions, term));
 
           // Cache valid results
           if (formattedSuggestions.length > 0) {
@@ -209,12 +226,23 @@ export default function SearchScreen() {
         setIsLoading(false);
       }
     },
-    [lastRequestedTerm, lastValidSuggestions, filterPreviousSuggestions]
+    [
+      lastRequestedTerm,
+      lastValidSuggestions,
+      filterPreviousSuggestions,
+      filterSuggestions,
+    ]
   );
 
   // Function to perform the actual search and get results
   const performActualSearch = useCallback(async (term: string) => {
     if (!term.trim()) return;
+
+    // Dismiss keyboard and remove focus from search input
+    Keyboard.dismiss();
+    if (searchInputRef.current) {
+      searchInputRef.current.blur();
+    }
 
     setIsSearching(true);
     setSearchResults(null);
@@ -322,6 +350,8 @@ export default function SearchScreen() {
               onSubmitEditing={() => performActualSearch(searchText)}
               returnKeyType="search"
               autoFocus={true}
+              onFocus={() => setIsInputFocused(true)}
+              onBlur={() => setIsInputFocused(false)}
             />
           </View>
 
@@ -366,11 +396,12 @@ export default function SearchScreen() {
             </View>
           )}
 
-          {/* Suggestions overlay - shown when typing after a search has been performed */}
+          {/* Suggestions overlay - shown only when the search input is focused */}
           {searchText.trim() !== "" &&
             !isSearching &&
             searchResults &&
-            suggestions.length > 0 && (
+            suggestions.length > 0 &&
+            isInputFocused && (
               <View style={styles.suggestionsContainer}>
                 <FlatList
                   data={suggestions}
