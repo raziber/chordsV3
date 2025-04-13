@@ -10,8 +10,10 @@ import {
   Platform,
   KeyboardAvoidingView,
   ScrollView,
+  Text,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { decode } from "html-entities";
 
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
@@ -22,6 +24,61 @@ interface Suggestion {
   id: string;
   text: string;
 }
+
+interface ParsedSearchResult {
+  id: string;
+  song_name: string;
+  artist_name: string;
+  type: string;
+  rating?: number;
+  votes?: number;
+  url?: string;
+  [key: string]: any; // For any additional fields in the JSON
+}
+
+// Function to extract search results JSON from HTML
+const extractSearchResultsJson = (html: string): string | null => {
+  try {
+    // Look for data-content attribute with JSON data
+    const dataContentMatch = html.match(/data-content="([^"]+)"/);
+
+    if (!dataContentMatch || !dataContentMatch[1]) {
+      console.log("No data-content attribute found in HTML");
+      return null;
+    }
+
+    // Use the html-entities library to decode only the extracted JSON string
+    const decodedJson = decode(dataContentMatch[1]);
+    console.log("Found and decoded JSON data");
+
+    try {
+      // Parse the JSON to extract the results array
+      const parsedJson = JSON.parse(decodedJson);
+
+      // Check if we have the expected structure from json_test.txt
+      if (parsedJson?.store?.page?.data?.results) {
+        console.log(
+          `Found ${parsedJson.store.page.data.results.length} search results`
+        );
+
+        // Save just the results array
+        const searchResults = parsedJson.store.page.data.results;
+        return JSON.stringify(searchResults, null, 2);
+      } else {
+        console.log(
+          "JSON found but doesn't contain expected results structure"
+        );
+        return decodedJson;
+      }
+    } catch (parseError) {
+      console.error("Error parsing JSON:", parseError);
+      return decodedJson;
+    }
+  } catch (error) {
+    console.error("Error extracting JSON data:", error);
+    return null;
+  }
+};
 
 // Search result item component
 const SuggestionItem = ({
@@ -44,6 +101,51 @@ const SuggestionItem = ({
       <ThemedView style={styles.resultItem}>
         <ThemedText style={styles.suggestionText}>{item.text}</ThemedText>
       </ThemedView>
+    </TouchableOpacity>
+  );
+};
+
+// Search result display component
+const SearchResultItem = ({ item }: { item: ParsedSearchResult }) => {
+  return (
+    <ThemedView style={styles.searchResultItem}>
+      <ThemedText style={styles.songTitle}>{item.song_name}</ThemedText>
+      <ThemedText style={styles.artistName}>{item.artist_name}</ThemedText>
+      <ThemedText style={styles.resultType}>Type: {item.type}</ThemedText>
+      {item.rating !== undefined && (
+        <ThemedText style={styles.rating}>Rating: {item.rating}</ThemedText>
+      )}
+    </ThemedView>
+  );
+};
+
+// Search result item component to display an individual search result
+const TabResultItem = ({ item }: { item: any }) => {
+  const ratingDisplay = item.rating
+    ? `★ ${parseFloat(item.rating).toFixed(1)}`
+    : "";
+
+  const votesDisplay = item.votes ? `(${item.votes} votes)` : "";
+
+  return (
+    <TouchableOpacity activeOpacity={0.7} style={styles.tabResultItem}>
+      <View style={styles.tabResultHeader}>
+        <ThemedText style={styles.tabSongName}>{item.song_name}</ThemedText>
+        <ThemedText style={styles.tabRating}>
+          {ratingDisplay} {votesDisplay}
+        </ThemedText>
+      </View>
+
+      <ThemedText style={styles.tabArtistName}>{item.artist_name}</ThemedText>
+
+      <View style={styles.tabMetadata}>
+        <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
+        {item.difficulty && (
+          <ThemedText style={styles.tabDifficulty}>
+            • {item.difficulty}
+          </ThemedText>
+        )}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -92,6 +194,8 @@ export default function SearchScreen() {
   const [error, setError] = useState<string | null>(null);
   const [lastRequestedTerm, setLastRequestedTerm] = useState("");
   const [searchResults, setSearchResults] = useState<string | null>(null);
+  const [parsedResults, setParsedResults] = useState<string | null>(null);
+  const [tabResults, setTabResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
 
@@ -246,6 +350,7 @@ export default function SearchScreen() {
 
     setIsSearching(true);
     setSearchResults(null);
+    setParsedResults(null);
 
     try {
       // URL encode the search term
@@ -263,6 +368,27 @@ export default function SearchScreen() {
       // Get the HTML content
       const htmlContent = await response.text();
       setSearchResults(htmlContent);
+
+      // Extract JSON data from HTML
+      const extractedJson = extractSearchResultsJson(htmlContent);
+      setParsedResults(extractedJson);
+
+      if (extractedJson) {
+        try {
+          // Try to parse the JSON into an object for the FlatList
+          const parsedResults = JSON.parse(extractedJson);
+          setTabResults(parsedResults);
+          console.log(
+            `Successfully processed ${parsedResults.length} search results`
+          );
+        } catch (parseError) {
+          console.error("Error parsing extracted JSON:", parseError);
+          setTabResults([]);
+        }
+      } else {
+        console.warn("No search results JSON data found in the response");
+        setTabResults([]);
+      }
     } catch (err) {
       console.error("Error fetching search results:", err);
       setError(
@@ -270,6 +396,7 @@ export default function SearchScreen() {
           err instanceof Error ? err.message : String(err)
         }`
       );
+      setTabResults([]);
     } finally {
       setIsSearching(false);
     }
@@ -361,13 +488,33 @@ export default function SearchScreen() {
               <ActivityIndicator size="large" color={accentColor} />
               <ThemedText style={{ marginTop: 10 }}>Searching...</ThemedText>
             </ThemedView>
+          ) : tabResults.length > 0 ? (
+            <FlatList
+              data={tabResults}
+              keyExtractor={(item, index) => item.id || `result-${index}`}
+              renderItem={({ item }) => <TabResultItem item={item} />}
+              ListHeaderComponent={
+                <ThemedText style={styles.resultsTitle}>
+                  Search Results ({tabResults.length})
+                </ThemedText>
+              }
+            />
+          ) : parsedResults ? (
+            <ScrollView style={styles.resultsContainer}>
+              <ThemedText style={styles.resultsTitle}>
+                Decoded JSON Data (No results to display):
+              </ThemedText>
+              <ThemedText style={styles.jsonContent} numberOfLines={0}>
+                {parsedResults}
+              </ThemedText>
+            </ScrollView>
           ) : searchResults ? (
             <ScrollView style={styles.resultsContainer}>
               <ThemedText style={styles.resultsTitle}>
-                Search Results:
+                Raw HTML (JSON not found):
               </ThemedText>
               <ThemedText style={styles.htmlContent} numberOfLines={0}>
-                {searchResults}
+                {searchResults.substring(0, 1000)}...
               </ThemedText>
             </ScrollView>
           ) : (
@@ -468,6 +615,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_18pt-Regular",
   },
+  jsonContent: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+  },
   suggestionsContainer: {
     position: "absolute",
     top: 66, // Just below the search input
@@ -483,5 +634,70 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     zIndex: 10,
+  },
+  searchResultItem: {
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e0e0e0",
+  },
+  songTitle: {
+    fontSize: 16,
+    fontFamily: "Inter_18pt-Bold",
+  },
+  artistName: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#555",
+  },
+  resultType: {
+    fontSize: 12,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#777",
+  },
+  rating: {
+    fontSize: 12,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#777",
+  },
+  tabResultItem: {
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e0e0e0",
+  },
+  tabResultHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  tabSongName: {
+    fontSize: 16,
+    fontFamily: "Inter_18pt-Bold",
+  },
+  tabRating: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#777",
+  },
+  tabArtistName: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#555",
+    marginTop: 4,
+  },
+  tabMetadata: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
+  },
+  tabType: {
+    fontSize: 12,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#777",
+  },
+  tabDifficulty: {
+    fontSize: 12,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#777",
+    marginLeft: 4,
   },
 });

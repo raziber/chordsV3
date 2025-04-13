@@ -1,0 +1,3894 @@
+{
+  "config": {
+    "releaseVer": "ug-web_app_1.14.60",
+    "backendReleaseVer": "13.19.90",
+    "renderType": "react",
+    "urlFacebook": "https://www.ultimate-guitar.com/user/auth/oauth?service=facebook",
+    "urlGoogle": "https://www.ultimate-guitar.com/user/auth/oauth?service=google",
+    "urlApple": "https://www.ultimate-guitar.com/user/auth/oauth?service=apple",
+    "main_server": "ultimate-guitar.com",
+    "ps_server": "plus.ultimate-guitar.com",
+    "api_web_serv": "api-web.ultimate-guitar.com",
+    "static_server": "https://www.ultimate-guitar.com/static",
+    "statik_cache": "_ver1744402617",
+    "staticPrefix": "/static",
+    "requestSchema": "https",
+    "time": 1744581756000,
+    "isGDPRAvailable": false,
+    "isCcpaAvailable": false,
+    "user": {
+      "id": 3633583,
+      "uuid": 0,
+      "unified_id": "1.1734123905.817990904",
+      "session": {
+        "id": "1.1744577520.1744581756.39",
+        "expire_duration": 300,
+        "expire_duration_dispersion": [
+          5000,
+          10000
+        ],
+        "enable_refresh": true,
+        "parsed_session": {
+          "version": 1,
+          "id": 1744577520,
+          "updated": 1744581756,
+          "number": 39
+        },
+        "is_renew_session": false
+      },
+      "username": "raziber",
+      "iq": "",
+      "contributorPower": 0,
+      "is_bot": false,
+      "is_banned": false
+    },
+    "isOfficeUser": false,
+    "isOfficeRequest": false,
+    "isWebp": false,
+    "isBot": false,
+    "is_mobile": false,
+    "is_tablet": false,
+    "isThemeMobile": false,
+    "isIe": false,
+    "isEs6": true,
+    "isAsia": false,
+    "tabSeoExperimentVariation": false,
+    "isPaidMobWeb": false,
+    "socketCluster": {
+      "serviceKey": "f0557aa8-2d06-43d9-9c16-f885bc710b97:main",
+      "channelPrefix": "f0557aa8-2d06-43d9-9c16-f885bc710b97:main#prod",
+      "hostname": "socketcluster.k8s.mu.se",
+      "port": 443,
+      "channelName": "36d0de0b2f704eed3bb1782fca783023"
+    },
+    "metricaId": 0,
+    "captcha_id": "6LfCo_8SAAAAALEMHnlK18j8IemlAdvmxwRnQe2v",
+    "stripeApiKey": "",
+    "country": "IL",
+    "countryCode": "IL",
+    "browserName": "Chrome",
+    "os": "Windows",
+    "platform": 1,
+    "browser": "{\"browser\":{\"name\":\"Chrome\",\"version\":\"135\",\"type\":\"browser\"},\"engine\":{\"name\":\"Blink\"},\"os\":{\"name\":\"Windows\",\"version\":{\"value\":\"10.0\",\"alias\":\"10\"}},\"device\":{\"type\":\"desktop\"}}",
+    "urlUgProAppIcon": "https://www.ultimate-guitar.com/static/public/ug/img/app_icons/icon_ug_pro.png",
+    "withCritical": false,
+    "analytics": {
+      "pageViewId": 1744581756733418,
+      "userTrackerId": "SwEKQWcQBw=="
+    },
+    "braintree": {
+      "environment": "production",
+      "tokenizationKey": "production_8htvrhhr_67vpx3rpxt6m5z7c",
+      "paypalClientId": "ASwoeikdyflPIKFAC3U34ewfFVRE5-_p6qc1TTQG9g_sHNs3RP5Sq3pE_e7V2p0VTi-nJQuIA5ApP1XH",
+      "googlePayClientId": "BCR2DN6TZPEKBZBZ"
+    },
+    "vimeo": {
+      "baseImagePath": "https://cdn.ustatik.com/s3/ug.video.warm/preview/"
+    },
+    "hasStaticCache": 1,
+    "rtAnalytics": {
+      "trackUrl": "https://datahub.ultimate-guitar.com/components/data",
+      "trackingEnabled": true,
+      "forceSendEvents": [
+        "Tab Favorite Add Click",
+        "Tab Rate Click",
+        "Tab View",
+        "Tab View 12s",
+        "Tab View 15s",
+        "Tab View 60s",
+        "Tab View 120s",
+        "Tab View 180s",
+        "View",
+        "View 15s",
+        "Tour Start"
+      ],
+      "tabToolLogging": true,
+      "samplerHeartbeat": 5,
+      "forceSendDebounceTimeout": 1000,
+      "bufferSize": 10
+    },
+    "xtz": {
+      "isActive": true,
+      "hasAccess": true,
+      "canToggle": false,
+      "feedbackChannel": null,
+      "tabDownloadHost": "https://tabs.ultimate-guitar.com"
+    },
+    "jinba": {
+      "customTimings": [],
+      "appLabel": "search_page",
+      "appLabelExp": "null"
+    },
+    "metricaParams": {
+      "rights": 0,
+      "proRights": 0,
+      "coursesRights": 0,
+      "singRights": 0,
+      "u_id": "SwEKQWcQBw==",
+      "auth": "google",
+      "is_registered": 1,
+      "ab": {
+        "4488": 2,
+        "4701": 1,
+        "5241": 1,
+        "5891": 2,
+        "5918": 4,
+        "5945": 1,
+        "5957": 2,
+        "824": 2,
+        "857": 2,
+        "902": 2,
+        "923": 2,
+        "947": 1,
+        "950": 2,
+        "956": 1,
+        "965": 1,
+        "992": 2,
+        "1394": 2,
+        "1430": 3,
+        "1433": 2,
+        "1436": 2,
+        "1483": 2,
+        "1492": 2,
+        "1495": 2,
+        "1522": 2,
+        "1615": 2,
+        "1618": 2,
+        "1678": 2,
+        "1750": 2,
+        "1765": 2,
+        "1816": 2,
+        "1966": 3,
+        "2084": 2,
+        "2150": 1,
+        "2153": 2,
+        "2225": 1,
+        "2513": 3,
+        "2738": 2,
+        "3115": 3,
+        "3412": 1,
+        "3442": 2,
+        "3523": 2,
+        "3775": 2,
+        "3874": 2,
+        "3922": 2,
+        "4099": 2,
+        "4195": 2,
+        "4476": 2,
+        "4491": 2,
+        "4530": 2,
+        "4569": 2,
+        "4665": 2,
+        "4752": 2,
+        "4881": 3,
+        "5124": 2,
+        "5178": 2,
+        "5274": 2,
+        "5313": 2,
+        "5526": 2,
+        "5544": 2,
+        "5562": 2,
+        "5691": 2,
+        "5700": 2,
+        "5709": 2
+      },
+      "bookRights": 0,
+      "bookEduRights": 0,
+      "unified_id": "1.1734123905.817990904",
+      "session_id": "1.1744577520.1744581756.39"
+    }
+  },
+  "store": {
+    "offers": [],
+    "page": {
+      "data": {
+        "search_query": "hells bells",
+        "search_query_type": "tabs",
+        "results_count": 500,
+        "results": [
+          {
+            "artist_name": "AC/DC",
+            "artist_id": 2025,
+            "artist_url": "/artist/acdc_2025",
+            "song_name": "Hells Bells",
+            "marketing_type": "official",
+            "tab_id": 2245939,
+            "tab_url": "https://www.ultimate-guitar.com/pro/?app_utm_source=UltimateGuitar&amp;app_utm_medium=Search&amp;app_utm_campaign=UG+Search&amp;app_utm_content=Official+Version&amp;artist=AC%2FDC&amp;song=hells%20bells&amp;tab_id=1935723",
+            "device": null,
+            "app_link": "//www.ultimate-guitar.com/send?ug_from=yozio_splash&amp;url=https://play.google.com/store/apps/details?id=com.ultimateguitar.tabs&amp;ug_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0&amp;referrer=utm_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0",
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "highlight": {
+              "song_name": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  6,
+                  11
+                ]
+              ],
+              "artist_name": []
+            },
+            "tracks": "Lead 6 (voice), Overdriven Guitar, Distortion Guitar, Electric Bass (finger), Tubular Bells, Drums, Acoustic Guitar (steel)",
+            "duration": "5:13"
+          },
+          {
+            "artist_name": "AC/DC",
+            "artist_id": 2025,
+            "artist_url": "/artist/acdc_2025",
+            "song_name": "Hells Bells",
+            "marketing_type": "TabPro",
+            "rating": 4.84424,
+            "votes": 2440,
+            "tab_id": 2245939,
+            "tab_url": "https://www.ultimate-guitar.com/pro/?app_utm_source=UltimateGuitar&amp;app_utm_medium=Search&amp;app_utm_campaign=UG+Search&amp;artist=AC%2FDC&amp;song=hells%20bells&amp;tab_id=1935723",
+            "device": null,
+            "app_link": "//www.ultimate-guitar.com/send?ug_from=yozio_splash&amp;url=https://play.google.com/store/apps/details?id=com.ultimateguitar.tabs&amp;ug_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0&amp;referrer=utm_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0",
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "highlight": {
+              "song_name": [
+                [
+                  0,
+                  5
+                ],
+                [
+                  6,
+                  11
+                ]
+              ],
+              "artist_name": []
+            },
+            "tracks": "Lead 6 (voice), Overdriven Guitar, Distortion Guitar, Electric Bass (finger), Tubular Bells, Drums, Acoustic Guitar (steel)",
+            "duration": "5:13"
+          },
+          {
+            "id": 2245939,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Chords",
+            "part": "",
+            "version": 1,
+            "votes": 271,
+            "difficulty": "novice",
+            "rating": 4.77154,
+            "date": "1511969336",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "Am",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-chords-2245939"
+          },
+          {
+            "id": 18920,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "",
+            "version": 1,
+            "votes": 236,
+            "difficulty": "",
+            "rating": 4.37409,
+            "date": "1004486400",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-18920"
+          },
+          {
+            "id": 20867,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "intro",
+            "version": 1,
+            "votes": 392,
+            "difficulty": "",
+            "rating": 4.47951,
+            "date": "1007510400",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-20867"
+          },
+          {
+            "id": 34831,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "intro",
+            "version": 2,
+            "votes": 116,
+            "difficulty": "",
+            "rating": 4.63362,
+            "date": "1028073600",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-34831"
+          },
+          {
+            "id": 52908,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "",
+            "version": 2,
+            "votes": 820,
+            "difficulty": "",
+            "rating": 4.71011,
+            "date": "1054771200",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-52908"
+          },
+          {
+            "id": 54639,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "",
+            "version": 3,
+            "votes": 47,
+            "difficulty": "",
+            "rating": 4.74812,
+            "date": "1056672000",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-54639"
+          },
+          {
+            "id": 1099659,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "intro",
+            "version": 3,
+            "votes": 22,
+            "difficulty": "novice",
+            "rating": 4.61619,
+            "date": "1318377601",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-1099659"
+          },
+          {
+            "id": 612129,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "",
+            "version": 4,
+            "votes": 23,
+            "difficulty": "",
+            "rating": 4.32319,
+            "date": "1197331201",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-612129"
+          },
+          {
+            "id": 2802701,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "intro",
+            "version": 4,
+            "votes": 16,
+            "difficulty": "",
+            "rating": 4.81074,
+            "date": "1566895490",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "It has an easier intro than the other tabs- less finger movement- same sound.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-2802701"
+          },
+          {
+            "id": 3139583,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Tabs",
+            "part": "",
+            "version": 5,
+            "votes": 0,
+            "difficulty": "novice",
+            "rating": 0,
+            "date": "1589188424",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "This is my rhythm/lead guitar tab for AC/DC&#039;s Hells Bells. This sounds great when played with the original recording and this also works with live versions (rhythm might vary). I will add the solos later.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-tabs-3139583"
+          },
+          {
+            "id": 346714,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Pro",
+            "part": "",
+            "version": 1,
+            "votes": 607,
+            "difficulty": "",
+            "rating": 4.75966,
+            "date": "1143244801",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 4,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-guitar-pro-346714"
+          },
+          {
+            "id": 405521,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Pro",
+            "part": "",
+            "version": 2,
+            "votes": 9,
+            "difficulty": "",
+            "rating": 3.7003,
+            "date": "1156464001",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 6,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-guitar-pro-405521"
+          },
+          {
+            "id": 784457,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Pro",
+            "part": "",
+            "version": 3,
+            "votes": 155,
+            "difficulty": "",
+            "rating": 4.78104,
+            "date": "1233100801",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 7,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-guitar-pro-784457"
+          },
+          {
+            "id": 2001302,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Pro",
+            "part": "",
+            "version": 4,
+            "votes": 3,
+            "difficulty": "",
+            "rating": 4.40065,
+            "date": "1495187889",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 9,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-guitar-pro-2001302"
+          },
+          {
+            "id": 5630082,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Pro",
+            "part": "",
+            "version": 5,
+            "votes": 0,
+            "difficulty": "intermediate",
+            "rating": 0,
+            "date": "1737469801",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 10,
+            "tonality_name": "",
+            "version_description": "Fingering taken from Angus Young&#039;s live performances and accurate chord positions.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-guitar-pro-5630082"
+          },
+          {
+            "id": 295078,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Power",
+            "part": "",
+            "version": 1,
+            "votes": 10,
+            "difficulty": "",
+            "rating": 4.26185,
+            "date": "978307200",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 1,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-power-295078"
+          },
+          {
+            "id": 295079,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Power",
+            "part": "",
+            "version": 2,
+            "votes": 6,
+            "difficulty": "",
+            "rating": 3.60047,
+            "date": "978307200",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 2,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-power-295079"
+          },
+          {
+            "id": 325012,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Power",
+            "part": "",
+            "version": 3,
+            "votes": 16,
+            "difficulty": "",
+            "rating": 4.65284,
+            "date": "1137974401",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 3,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-power-325012"
+          },
+          {
+            "id": 392102,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Power",
+            "part": "",
+            "version": 4,
+            "votes": 6,
+            "difficulty": "",
+            "rating": 3.60047,
+            "date": "1153526401",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 5,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-power-392102"
+          },
+          {
+            "id": 59413,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Bass Tabs",
+            "part": "",
+            "version": 1,
+            "votes": 22,
+            "difficulty": "",
+            "rating": 3.85614,
+            "date": "1062028800",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-bass-59413"
+          },
+          {
+            "id": 160539,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Bass Tabs",
+            "part": "",
+            "version": 2,
+            "votes": 24,
+            "difficulty": "",
+            "rating": 4.01493,
+            "date": "1106784000",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-bass-160539"
+          },
+          {
+            "id": 654543,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Bass Tabs",
+            "part": "",
+            "version": 3,
+            "votes": 51,
+            "difficulty": "",
+            "rating": 4.82226,
+            "date": "1206057601",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-bass-654543"
+          },
+          {
+            "id": 859341,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Drum Tabs",
+            "part": "",
+            "version": 1,
+            "votes": 5,
+            "difficulty": "",
+            "rating": 4.8005,
+            "date": "1250035201",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-drums-859341"
+          },
+          {
+            "id": 1042102,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Video",
+            "part": "",
+            "version": 1,
+            "votes": 3,
+            "difficulty": "",
+            "rating": 4.40065,
+            "date": "1301443201",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-video-1042102"
+          },
+          {
+            "id": 1241512,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Video",
+            "part": "",
+            "version": 2,
+            "votes": 0,
+            "difficulty": "novice",
+            "rating": 0,
+            "date": "1367280001",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-video-1241512"
+          },
+          {
+            "id": 1250995,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Video",
+            "part": "",
+            "version": 3,
+            "votes": 0,
+            "difficulty": "",
+            "rating": 0,
+            "date": "1370563201",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-video-1250995"
+          },
+          {
+            "id": 1859170,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Ukulele Chords",
+            "part": "",
+            "version": 1,
+            "votes": 18,
+            "difficulty": "",
+            "rating": 4.30497,
+            "date": "1468240053",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-ukulele-1859170"
+          },
+          {
+            "id": 3601922,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Ukulele Chords",
+            "part": "",
+            "version": 2,
+            "votes": 0,
+            "difficulty": "",
+            "rating": 0,
+            "date": "1615394691",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "With the C string tuned down to an A sounds just like how AC/DC does it.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-ukulele-3601922"
+          },
+          {
+            "id": 1935723,
+            "song_id": 57227,
+            "song_name": "Hells Bells",
+            "artist_id": 2025,
+            "artist_name": "AC/DC",
+            "type": "Official",
+            "part": "",
+            "version": 1,
+            "votes": 2440,
+            "difficulty": "",
+            "rating": 4.84424,
+            "date": "1484911959",
+            "status": "approved",
+            "preset_id": 95,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "Am",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 863
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/f/fd200de9eed61f31ba6c6c8cd4edfcef02a372e8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/2/2c343f674cb7d3afe53d81f959d2434a/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/acdc_2025",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/acdc/hells-bells-official-1935723"
+          },
+          {
+            "id": 4301126,
+            "song_id": 13249805,
+            "song_name": "Hells Bells",
+            "artist_id": 440123,
+            "artist_name": "Lauren Shera",
+            "type": "Chords",
+            "part": "",
+            "version": 1,
+            "votes": 0,
+            "difficulty": "",
+            "rating": 0,
+            "date": "1659852412",
+            "status": "approved",
+            "preset_id": 0,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 2422601
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/9/94839df3cd9ea8292908919f48bfaa6c9fc9d3d8/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/6/6bb8d21921bc3a2fe831b6fc7eecde0d/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/lauren_shera_440123",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/lauren-shera/hells-bells-chords-4301126"
+          },
+          {
+            "id": 1057971,
+            "song_id": 263313,
+            "song_name": "Hells Bells",
+            "artist_id": 32836,
+            "artist_name": "Cary Ann Hearst",
+            "type": "Chords",
+            "part": "",
+            "version": 1,
+            "votes": 11,
+            "difficulty": "",
+            "rating": 4.52889,
+            "date": "1305676801",
+            "status": "approved",
+            "preset_id": 0,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": 2449727
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/song/b/be5b6fd00b4190357584cf85a4477ade5d224eb2/cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": false
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/cary_ann_hearst_32836",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/cary-ann-hearst/hells-bells-chords-1057971"
+          },
+          {
+            "artist_name": "Misc Christmas",
+            "artist_id": 933,
+            "artist_url": "/artist/misc_christmas_933",
+            "song_name": "Jingle Bells",
+            "marketing_type": "official",
+            "tab_id": 273336,
+            "tab_url": "https://www.ultimate-guitar.com/pro/?app_utm_source=UltimateGuitar&amp;app_utm_medium=Search&amp;app_utm_campaign=UG+Search&amp;app_utm_content=Official+Version&amp;artist=Misc%20Christmas&amp;song=jingle%20bells&amp;tab_id=2550993",
+            "device": null,
+            "app_link": "//www.ultimate-guitar.com/send?ug_from=yozio_splash&amp;url=https://play.google.com/store/apps/details?id=com.ultimateguitar.tabs&amp;ug_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0&amp;referrer=utm_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0",
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "highlight": {
+              "song_name": [
+                [
+                  7,
+                  12
+                ]
+              ],
+              "artist_name": []
+            }
+          },
+          {
+            "artist_name": "Misc Christmas",
+            "artist_id": 933,
+            "artist_url": "/artist/misc_christmas_933",
+            "song_name": "Jingle Bells",
+            "marketing_type": "TabPro",
+            "rating": 4.867,
+            "votes": 9,
+            "tab_id": 273336,
+            "tab_url": "https://www.ultimate-guitar.com/pro/?app_utm_source=UltimateGuitar&amp;app_utm_medium=Search&amp;app_utm_campaign=UG+Search&amp;artist=Misc%20Christmas&amp;song=jingle%20bells&amp;tab_id=2735424",
+            "device": null,
+            "app_link": "//www.ultimate-guitar.com/send?ug_from=yozio_splash&amp;url=https://play.google.com/store/apps/details?id=com.ultimateguitar.tabs&amp;ug_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0&amp;referrer=utm_campaign=UG_TPAndroid_SearchTpLink_SearchPage_mobile0",
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "highlight": {
+              "song_name": [
+                [
+                  7,
+                  12
+                ]
+              ],
+              "artist_name": []
+            }
+          },
+          {
+            "id": 273336,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 1,
+            "votes": 4201,
+            "difficulty": "novice",
+            "rating": 4.77578,
+            "date": "1132617601",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "G",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-273336"
+          },
+          {
+            "id": 1061825,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 2,
+            "votes": 275,
+            "difficulty": "intermediate",
+            "rating": 4.79286,
+            "date": "1306800001",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "C",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-1061825"
+          },
+          {
+            "id": 1202220,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 3,
+            "votes": 60,
+            "difficulty": "novice",
+            "rating": 4.60962,
+            "date": "1355961601",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-1202220"
+          },
+          {
+            "id": 1443806,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 4,
+            "votes": 10,
+            "difficulty": "novice",
+            "rating": 4.18492,
+            "date": "1386806401",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-1443806"
+          },
+          {
+            "id": 1449003,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 5,
+            "votes": 69,
+            "difficulty": "intermediate",
+            "rating": 4.70001,
+            "date": "1387756801",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-1449003"
+          },
+          {
+            "id": 1899730,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 6,
+            "votes": 8,
+            "difficulty": "novice",
+            "rating": 4.67309,
+            "date": "1477809611",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "German version of this beautiful christmas song.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-1899730"
+          },
+          {
+            "id": 1902827,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 7,
+            "votes": 27,
+            "difficulty": "novice",
+            "rating": 4.81351,
+            "date": "1479220513",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-1902827"
+          },
+          {
+            "id": 2254871,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 8,
+            "votes": 15,
+            "difficulty": "novice",
+            "rating": 4.52242,
+            "date": "1512995766",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "C",
+            "version_description": "C major scale, all simple chords, sound perfect.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-2254871"
+          },
+          {
+            "id": 2516997,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 9,
+            "votes": 4,
+            "difficulty": "intermediate",
+            "rating": 4.48629,
+            "date": "1542729408",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "C",
+            "version_description": "It is a more jazzier approach to a Classic song everybody recognizes and it&lsquo;s also a slight reharmonisazion.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-2516997"
+          },
+          {
+            "id": 2554269,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Chords",
+            "part": "",
+            "version": 10,
+            "votes": 25,
+            "difficulty": "novice",
+            "rating": 4.693,
+            "date": "1545727412",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "This is a very simple version. Great for a new player accompany a beginner piano player.",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-chords-2554269"
+          },
+          {
+            "id": 41829,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "intro",
+            "version": 1,
+            "votes": 103,
+            "difficulty": "",
+            "rating": 4.50386,
+            "date": "1040774400",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-41829"
+          },
+          {
+            "id": 131932,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "",
+            "version": 1,
+            "votes": 402,
+            "difficulty": "",
+            "rating": 4.6282,
+            "date": "1092355200",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "E",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-131932"
+          },
+          {
+            "id": 147877,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "",
+            "version": 2,
+            "votes": 56,
+            "difficulty": "",
+            "rating": 4.15943,
+            "date": "1101254400",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-147877"
+          },
+          {
+            "id": 150608,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "intro",
+            "version": 2,
+            "votes": 24,
+            "difficulty": "",
+            "rating": 3.64462,
+            "date": "1102464000",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-150608"
+          },
+          {
+            "id": 148541,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "",
+            "version": 3,
+            "votes": 408,
+            "difficulty": "novice",
+            "rating": 4.73573,
+            "date": "1101686400",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "D",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-148541"
+          },
+          {
+            "id": 3511082,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "intro",
+            "version": 3,
+            "votes": 0,
+            "difficulty": "novice",
+            "rating": 0,
+            "date": "1610482289",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-3511082"
+          },
+          {
+            "id": 445716,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "",
+            "version": 4,
+            "votes": 34,
+            "difficulty": "novice",
+            "rating": 4.55144,
+            "date": "1165795201",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-445716"
+          },
+          {
+            "id": 449620,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "",
+            "version": 5,
+            "votes": 213,
+            "difficulty": "",
+            "rating": 4.73336,
+            "date": "1166659201",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": null,
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-449620"
+          },
+          {
+            "id": 608310,
+            "song_id": 28826,
+            "song_name": "Jingle Bells",
+            "artist_id": 933,
+            "artist_name": "Misc Christmas",
+            "type": "Tabs",
+            "part": "",
+            "version": 6,
+            "votes": 50,
+            "difficulty": "novice",
+            "rating": 4.83781,
+            "date": "1196812801",
+            "status": "approved",
+            "preset_id": 32247,
+            "tab_access_type": "public",
+            "tp_version": 0,
+            "tonality_name": "",
+            "version_description": "",
+            "verified": 0,
+            "recording": {
+              "is_acoustic": 0,
+              "tonality_name": "",
+              "performance": null,
+              "recording_artists": [],
+              "video_urls": null,
+              "album_id": null
+            },
+            "album_cover": {
+              "has_album_cover": true,
+              "web_album_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "artist_cover": {
+              "has_artist_cover": true,
+              "web_artist_cover": {
+                "small": "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300"
+              }
+            },
+            "unique_chords": "",
+            "ug_difficulty": "",
+            "artist_url": "https://www.ultimate-guitar.com/artist/misc_christmas_933",
+            "tab_url": "https://tabs.ultimate-guitar.com/tab/misc-christmas/jingle-bells-tabs-608310"
+          }
+        ],
+        "pagination": {
+          "total": 10,
+          "current": 1
+        },
+        "spellcheck": "",
+        "not_found": false,
+        "order": [
+          {
+            "name": "Relevance",
+            "is_current": true,
+            "url": "/search.php?title=hells+bells&amp;page=1&amp;order=myweight"
+          },
+          {
+            "name": "ABC",
+            "is_current": false,
+            "url": "/search.php?title=hells+bells&amp;page=1&amp;order=title_srt"
+          },
+          {
+            "name": "High rated",
+            "is_current": false,
+            "url": "/search.php?title=hells+bells&amp;page=1&amp;rating%5B0%5D=4&amp;rating%5B1%5D=5&amp;order=myweight"
+          }
+        ],
+        "filters": {
+          "types": [
+            {
+              "name": "All",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;view_state=advanced",
+              "count": []
+            },
+            {
+              "name": "Chords",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=300",
+              "count": 1312
+            },
+            {
+              "name": "Official Tab",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=900",
+              "count": 27
+            },
+            {
+              "name": "Tab",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=200",
+              "count": 451
+            },
+            {
+              "name": "Ukulele Chords",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=800",
+              "count": 326
+            },
+            {
+              "name": "Guitar Pro Tab",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=500",
+              "count": 311
+            },
+            {
+              "name": "Bass Tab",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=400",
+              "count": 186
+            },
+            {
+              "name": "Power Tab",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=600",
+              "count": 79
+            },
+            {
+              "name": "Video Tab",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=100",
+              "count": 8
+            },
+            {
+              "name": "Drum Tab",
+              "url": "/search.php?title=hells+bells&amp;page=1&amp;type=700",
+              "count": 6
+            }
+          ],
+          "bands": [
+            {
+              "name": "Eels",
+              "url": "/artist/eels_1504",
+              "count": 886,
+              "search_url": "/search.php?title=Eels+hells+bells"
+            },
+            {
+              "name": "Misc Christmas",
+              "url": "/artist/misc_christmas_933",
+              "count": 141,
+              "search_url": "/search.php?title=Misc+Christmas+hells+bells"
+            },
+            {
+              "name": "Tyrone Wells",
+              "url": "/artist/tyrone_wells_15920",
+              "count": 113,
+              "search_url": "/search.php?title=Tyrone+Wells+hells+bells"
+            },
+            {
+              "name": "Broken Bells",
+              "url": "/artist/broken_bells_27422",
+              "count": 105,
+              "search_url": "/search.php?title=Broken+Bells+hells+bells"
+            },
+            {
+              "name": "Kitty Wells",
+              "url": "/artist/kitty_wells_17209",
+              "count": 77,
+              "search_url": "/search.php?title=Kitty+Wells+hells+bells"
+            },
+            {
+              "name": "Tauren Wells",
+              "url": "/artist/tauren_wells_70339",
+              "count": 76,
+              "search_url": "/search.php?title=Tauren+Wells+hells+bells"
+            },
+            {
+              "name": "Sleigh Bells",
+              "url": "/artist/sleigh_bells_28887",
+              "count": 50,
+              "search_url": "/search.php?title=Sleigh+Bells+hells+bells"
+            },
+            {
+              "name": "AC/DC",
+              "url": "/artist/acdc_2025",
+              "count": 29,
+              "search_url": "/search.php?title=AC%2FDC+hells+bells"
+            },
+            {
+              "name": "Cory Wells",
+              "url": "/artist/cory_wells_82093",
+              "count": 28,
+              "search_url": "/search.php?title=Cory+Wells+hells+bells"
+            },
+            {
+              "name": "Mike Oldfield",
+              "url": "/artist/mike_oldfield_11037",
+              "count": 26,
+              "search_url": "/search.php?title=Mike+Oldfield+hells+bells"
+            }
+          ],
+          "current_filters": {
+            "types": [
+              "All"
+            ]
+          }
+        }
+      },
+      "header_bidding": {
+        "page_type": "search_desktop",
+        "ad_units": [
+          {
+            "code": "ad_cs_2010324_728_90",
+            "dfpCode": "UG_ATF_728",
+            "sizes": [
+              [
+                728,
+                90
+              ],
+              [
+                970,
+                250
+              ]
+            ],
+            "placementId": "8549999",
+            "layoutPlacement": "top",
+            "mediaTypes": {
+              "banner": {
+                "sizes": [
+                  [
+                    728,
+                    90
+                  ],
+                  [
+                    970,
+                    250
+                  ]
+                ]
+              }
+            },
+            "appnexusPlacementId": 12097756,
+            "mediaType": "banner",
+            "bids": [
+              {
+                "bidder": "appnexus",
+                "params": {
+                  "placementId": 8549999,
+                  "keywords": {
+                    "is_refresh": "false",
+                    "subcat": "search"
+                  }
+                }
+              },
+              {
+                "bidder": "pubmatic",
+                "params": {
+                  "publisherId": "72623",
+                  "adSlot": "3131195"
+                }
+              },
+              {
+                "bidder": "rubicon",
+                "params": {
+                  "accountId": "15178",
+                  "siteId": "93918",
+                  "zoneId": "441930"
+                }
+              },
+              {
+                "bidder": "ix",
+                "params": {
+                  "id": 2,
+                  "siteId": "179681"
+                }
+              },
+              {
+                "bidder": "sharethrough",
+                "params": {
+                  "pkey": "tO312qbWyz8wa3LshlmQJKSR"
+                }
+              },
+              {
+                "bidder": "rise",
+                "params": {
+                  "org": "63a2de6e59cc1900018d95e6"
+                }
+              },
+              {
+                "bidder": "ttd",
+                "params": {
+                  "supplySourceId": "muse",
+                  "publisherId": "1"
+                }
+              },
+              {
+                "bidder": "shemedia",
+                "params": {
+                  "accountId": "10278",
+                  "siteId": "210096",
+                  "zoneId": "3510326"
+                }
+              },
+              {
+                "bidder": "oms",
+                "params": {
+                  "publisherId": "21082"
+                }
+              }
+            ],
+            "customTargeting": {
+              "ab_var_web_UG_4488": 2,
+              "ab_var_web_UG_4701": 1,
+              "ab_var_web_UG_5891": 2,
+              "ab_var_web_UG_5945": 1,
+              "ab_var_web_UG_5957": 2,
+              "age": "0",
+              "main_instrument": "Piano",
+              "skill_level": "Garage band guitarist"
+            }
+          },
+          {
+            "code": "ad_cs_2010324_160_600",
+            "dfpCode": "UG_ATF_160",
+            "sizes": [
+              [
+                160,
+                600
+              ]
+            ],
+            "placementId": "8549999",
+            "layoutPlacement": "side",
+            "mediaTypes": {
+              "banner": {
+                "sizes": [
+                  [
+                    160,
+                    600
+                  ]
+                ]
+              }
+            },
+            "appnexusPlacementId": 12097756,
+            "mediaType": "banner",
+            "bids": [
+              {
+                "bidder": "appnexus",
+                "params": {
+                  "placementId": 8549999,
+                  "keywords": {
+                    "is_refresh": "false",
+                    "subcat": "search"
+                  }
+                }
+              },
+              {
+                "bidder": "pubmatic",
+                "params": {
+                  "publisherId": "72623",
+                  "adSlot": "3131193"
+                }
+              },
+              {
+                "bidder": "rubicon",
+                "params": {
+                  "accountId": "15178",
+                  "siteId": "93918",
+                  "zoneId": "441930"
+                }
+              },
+              {
+                "bidder": "ix",
+                "params": {
+                  "id": 1,
+                  "siteId": "177325"
+                }
+              },
+              {
+                "bidder": "sharethrough",
+                "params": {
+                  "pkey": "2DMGYqOnPeq1qmyOc10E0J7p"
+                }
+              },
+              {
+                "bidder": "rise",
+                "params": {
+                  "org": "63a2de6e59cc1900018d95e6"
+                }
+              },
+              {
+                "bidder": "ttd",
+                "params": {
+                  "supplySourceId": "muse",
+                  "publisherId": "1"
+                }
+              },
+              {
+                "bidder": "shemedia",
+                "params": {
+                  "accountId": "10278",
+                  "siteId": "210096",
+                  "zoneId": "3510326"
+                }
+              },
+              {
+                "bidder": "oms",
+                "params": {
+                  "publisherId": "21082"
+                }
+              }
+            ],
+            "customTargeting": {
+              "ab_var_web_UG_4488": 2,
+              "ab_var_web_UG_4701": 1,
+              "ab_var_web_UG_5891": 2,
+              "ab_var_web_UG_5945": 1,
+              "ab_var_web_UG_5957": 2,
+              "age": "0",
+              "main_instrument": "Piano",
+              "skill_level": "Garage band guitarist"
+            }
+          },
+          {
+            "code": "ad_cs_4219367_300_250",
+            "dfpCode": "UG_BTFL_300",
+            "sizes": [
+              [
+                300,
+                250
+              ]
+            ],
+            "placementId": "8550000",
+            "layoutPlacement": "bottom",
+            "mediaTypes": {
+              "banner": {
+                "sizes": [
+                  [
+                    300,
+                    250
+                  ]
+                ]
+              }
+            },
+            "appnexusPlacementId": 12097785,
+            "mediaType": "banner",
+            "bids": [
+              {
+                "bidder": "appnexus",
+                "params": {
+                  "placementId": 8550000,
+                  "keywords": {
+                    "is_refresh": "false",
+                    "subcat": "search"
+                  }
+                }
+              },
+              {
+                "bidder": "pubmatic",
+                "params": {
+                  "publisherId": "72623",
+                  "adSlot": "3131213"
+                }
+              },
+              {
+                "bidder": "rubicon",
+                "params": {
+                  "accountId": "15178",
+                  "siteId": "93918",
+                  "zoneId": "506318"
+                }
+              },
+              {
+                "bidder": "ix",
+                "params": {
+                  "id": 5,
+                  "siteId": "179684"
+                }
+              },
+              {
+                "bidder": "rise",
+                "params": {
+                  "org": "63a2de6e59cc1900018d95e6"
+                }
+              }
+            ],
+            "customTargeting": {
+              "ab_var_web_UG_4488": 2,
+              "ab_var_web_UG_4701": 1,
+              "ab_var_web_UG_5891": 2,
+              "ab_var_web_UG_5945": 1,
+              "ab_var_web_UG_5957": 2,
+              "age": "0",
+              "main_instrument": "Piano",
+              "skill_level": "Garage band guitarist"
+            }
+          },
+          {
+            "code": "ad_cs_2010322_300_250",
+            "dfpCode": "UG_BTFR_300",
+            "sizes": [
+              [
+                300,
+                250
+              ]
+            ],
+            "placementId": "8550001",
+            "layoutPlacement": "bottomRight",
+            "mediaTypes": {
+              "banner": {
+                "sizes": [
+                  [
+                    300,
+                    250
+                  ]
+                ]
+              }
+            },
+            "appnexusPlacementId": 12097784,
+            "mediaType": "banner",
+            "bids": [
+              {
+                "bidder": "appnexus",
+                "params": {
+                  "placementId": 8550001,
+                  "keywords": {
+                    "is_refresh": "false",
+                    "subcat": "search"
+                  }
+                }
+              },
+              {
+                "bidder": "pubmatic",
+                "params": {
+                  "publisherId": "72623",
+                  "adSlot": "3131198@300x250"
+                }
+              },
+              {
+                "bidder": "rubicon",
+                "params": {
+                  "accountId": "15178",
+                  "siteId": "93918",
+                  "zoneId": "506312"
+                }
+              }
+            ],
+            "customTargeting": {
+              "ab_var_web_UG_4488": 2,
+              "ab_var_web_UG_4701": 1,
+              "ab_var_web_UG_5891": 2,
+              "ab_var_web_UG_5945": 1,
+              "ab_var_web_UG_5957": 2,
+              "age": "0",
+              "main_instrument": "Piano",
+              "skill_level": "Garage band guitarist"
+            }
+          }
+        ]
+      },
+      "experiments": {
+        "variations": {
+          "4488": 2,
+          "4701": 1,
+          "5241": 1,
+          "5891": 2,
+          "5918": 4,
+          "5945": 1,
+          "5957": 2,
+          "824": 2,
+          "857": 2,
+          "902": 2,
+          "923": 2,
+          "947": 1,
+          "950": 2,
+          "956": 1,
+          "965": 1,
+          "992": 2,
+          "1394": 2,
+          "1430": 3,
+          "1433": 2,
+          "1436": 2,
+          "1483": 2,
+          "1492": 2,
+          "1495": 2,
+          "1522": 2,
+          "1615": 2,
+          "1618": 2,
+          "1678": 2,
+          "1750": 2,
+          "1765": 2,
+          "1816": 2,
+          "1966": 3,
+          "2084": 2,
+          "2150": 1,
+          "2153": 2,
+          "2225": 1,
+          "2513": 3,
+          "2738": 2,
+          "3115": 3,
+          "3412": 1,
+          "3442": 2,
+          "3523": 2,
+          "3775": 2,
+          "3874": 2,
+          "3922": 2,
+          "4099": 2,
+          "4195": 2,
+          "4476": 2,
+          "4491": 2,
+          "4530": 2,
+          "4569": 2,
+          "4665": 2,
+          "4752": 2,
+          "4881": 3,
+          "5124": 2,
+          "5178": 2,
+          "5274": 2,
+          "5313": 2,
+          "5526": 2,
+          "5544": 2,
+          "5562": 2,
+          "5691": 2,
+          "5700": 2,
+          "5709": 2
+        },
+        "closed_experiments": {
+          "824": 2,
+          "857": 2,
+          "902": 2,
+          "923": 2,
+          "947": 1,
+          "950": 2,
+          "956": 1,
+          "965": 1,
+          "992": 2,
+          "1394": 2,
+          "1430": 3,
+          "1433": 2,
+          "1436": 2,
+          "1483": 2,
+          "1492": 2,
+          "1495": 2,
+          "1522": 2,
+          "1615": 2,
+          "1618": 2,
+          "1678": 2,
+          "1750": 2,
+          "1765": 2,
+          "1816": 2,
+          "1966": 3,
+          "2084": 2,
+          "2150": 1,
+          "2153": 2,
+          "2225": 1,
+          "2513": 3,
+          "2738": 2,
+          "3115": 3,
+          "3412": 1,
+          "3442": 2,
+          "3523": 2,
+          "3775": 2,
+          "3874": 2,
+          "3922": 2,
+          "4099": 2,
+          "4195": 2,
+          "4476": 2,
+          "4491": 2,
+          "4530": 2,
+          "4569": 2,
+          "4665": 2,
+          "4752": 2,
+          "4881": 3,
+          "5124": 2,
+          "5178": 2,
+          "5274": 2,
+          "5313": 2,
+          "5526": 2,
+          "5544": 2,
+          "5562": 2,
+          "5691": 2,
+          "5700": 2,
+          "5709": 2
+        }
+      },
+      "template": {
+        "module": "search",
+        "controller": "search",
+        "action": "index",
+        "reactAction": ""
+      },
+      "documents": {
+        "enabled": true
+      }
+    },
+    "i18n": {
+      "locale": "en-US",
+      "language": "en",
+      "links": {
+        "default": "https://www.ultimate-guitar.com/search.php?search_type=title&amp;value=hells%20bells",
+        "pt": "https://www.ultimate-guitar.com/search.php?search_type=title&amp;value=hells%20bells",
+        "es": "https://www.ultimate-guitar.com/search.php?search_type=title&amp;value=hells%20bells"
+      }
+    },
+    "promotion": {
+      "promoType": "",
+      "promoKey": "",
+      "permBanner": {
+        "imgUrl": "https://cdn.ustatik.com/storage/marketing/images/b/b9a4efbdfcd406ae9fa4a6a4bbc512cfee52bf1a.jpeg",
+        "bannerUrl": "",
+        "title": "",
+        "subtitle": "",
+        "buttonText": "Try Now",
+        "buttonColor": "brand"
+      },
+      "heroBanner": {
+        "imgUrl": "https://cdn.ustatik.com/storage/marketing/images/a/ac403b67c67a9b89a41f2b8da347c4a76ef60c5f.png",
+        "title": "",
+        "subtitle": "SPECIAL BONUS!",
+        "notation": "ANNUAL MEMBERSHIP",
+        "buttonText": "Get Welcome Offer",
+        "buttonColor": "brand"
+      },
+      "stickyBanner": {
+        "imgUrl": "https://cdn.ustatik.com/storage/marketing/images/1/12788e77ed53aeae670e078cf6e0440c21433289.png",
+        "title": "",
+        "subtitle": "Welcome Offer!",
+        "notation": "Get annual access to Ultimate Guitar",
+        "buttonText": "Get Welcome Offer",
+        "buttonColor": "brand"
+      },
+      "heroBlock": {
+        "imgUrl": "https://cdn.ustatik.com/storage/marketing/images/0/0765833ea73655c377a4f3402e34d5ce7f03d1f6.jpeg",
+        "title": "",
+        "subtitle": "welcome offer",
+        "buttonText": "Try For Free",
+        "buttonColor": ""
+      },
+      "heroBlockOfficialTab": {
+        "buttonText": "Get Welcome Offer",
+        "buttonColor": "brand"
+      },
+      "exit": {
+        "imgUrl": "https://cdn.ustatik.com/storage/marketing/images/3/304e5d4911d065ddb3ce77b447709f8850dc4a1d.jpeg",
+        "title": "WELCOME OFFER",
+        "subtitle": "",
+        "notation": "",
+        "buttonText": "GET INSTANT ACCESS",
+        "buttonColor": "brand"
+      },
+      "payment": {
+        "left": {
+          "imgUrl": "https://cdn.ustatik.com/storage/marketing/images/6/60d1728d9e9f6288318e008245b8d1b1abb0a3eb.jpeg",
+          "text": ""
+        },
+        "right": {
+          "text": "Welcome Offer",
+          "buttonColor": "brand"
+        }
+      },
+      "emergency": {
+        "imgUrl": "https://cdn.ustatik.com/storage/marketing/images/9/9e1b735bf4e6eda08c566e0133ba77e60116e0a9.jpeg",
+        "text": "your special offer"
+      }
+    },
+    "user": {
+      "id": 3633583,
+      "pa_id": 40196558,
+      "avatarUrl": "https://www.ultimate-guitar.com/static/users/3/8/5/3633583.gif?d=d&amp;h=1744581732",
+      "username": "raziber",
+      "email": "razi.berg@gmail.com",
+      "usergroupid": 2,
+      "contributor": {
+        "isContributor": false,
+        "isTabContributor": false,
+        "first_tab": 0
+      },
+      "iq": 10,
+      "tabsCount": 108,
+      "playlistCount": 0,
+      "coursesCount": 0,
+      "messagesCount": 0,
+      "rights": [],
+      "hasExpiredCard": null,
+      "hasChargeError": null,
+      "hasActiveProPause": false,
+      "hasActiveEduPause": false,
+      "tab_try": null,
+      "content_access": [],
+      "joinDate": 1366548188,
+      "user_status": "",
+      "segment": {
+        "preview": {
+          "segment": 10,
+          "prediction": 0,
+          "group_segment": 2,
+          "segment_label": "one_time_visit_from_organic",
+          "group_segment_label": "cold"
+        },
+        "current": {
+          "segment": 1,
+          "prediction": 0,
+          "group_segment": 2,
+          "segment_label": "medium_activity_free_users",
+          "group_segment_label": "cold"
+        }
+      },
+      "uid2_token_url": null,
+      "ip": "176.228.134.210",
+      "id5_hashed": "c35ba1ee81d24b93edabb8db59994d4ac2ec2d7bf9042b90ee2b1598c84b61b0",
+      "family": null,
+      "spotify_songs_count": 0,
+      "spotify_is_connected": false
+    },
+    "notifications": {
+      "count_new": 1,
+      "data": [
+        {
+          "id": 1721,
+          "verb_group": 300,
+          "object_group": 0,
+          "date_group": 1744243200,
+          "date_create": 1744311600,
+          "date_update": 1744273801,
+          "activities": [
+            {
+              "id": "featured_shots_update:300:user:27957855:video_section:featured",
+              "verb": "featured_shots_update:300",
+              "date": 1744311600,
+              "actor": "user:27957855",
+              "actor_name": "",
+              "actor_avatar": "https://cdn.ustatik.com/users/5/5/8/27957855.gif?d=d",
+              "group_object": "",
+              "object": "video_section:featured",
+              "object_name": "",
+              "message": "Here are 15 awesome covers of popular songs for you to enjoy 🤩",
+              "iq": 0,
+              "preview": ""
+            }
+          ],
+          "status": 0,
+          "click": 0,
+          "user_id": 0,
+          "activity_count": 1,
+          "unseen_count": 1,
+          "date_seen": 0
+        }
+      ],
+      "giveaway_id": 1,
+      "texts": {
+        "markAll": "Mark all as read",
+        "settings": "Settings",
+        "thanksForVote": "Thanks for your vote"
+      }
+    },
+    "forms": [],
+    "theme": "dark",
+    "commentForm": {
+      "is_new": 0
+    },
+    "isUgOffice": 0,
+    "book": {
+      "is_top_menu": true
+    },
+    "ugSearch": {
+      "type": "tabs",
+      "value": "hells bells"
+    },
+    "sponsorsFooter": null,
+    "takeover": {
+      "show": false
+    },
+    "interstitial": false,
+    "customAlerts": []
+  },
+  "globalHelpers": [],
+  "helpers": {
+    "typeHelper": {
+      "short": {
+        "Official": "OFFICIAL",
+        "Chords": "CRD",
+        "Tabs": "TAB",
+        "Pro": "PRO",
+        "Power": "PWR",
+        "Bass Tabs": "BASS",
+        "Drum Tabs": "DRM",
+        "Video": "VID",
+        "Ukulele Chords": "UKE",
+        "Tab Pro": "TAB PRO",
+        "Chord Pro": "CRD PRO",
+        "Vocal": "VOCAL"
+      },
+      "filter": {
+        "Official": "official",
+        "Chords": "chords",
+        "Tabs": "tab",
+        "Pro": "guitar pro",
+        "Power": "power",
+        "Bass Tabs": "bass",
+        "Drum Tabs": "drums",
+        "Video": "video",
+        "Ukulele Chords": "ukulele",
+        "Tab Pro": "tab pro",
+        "Chord Pro": "chord pro",
+        "Vocal": "vocal"
+      },
+      "full": {
+        "Official": "official tab",
+        "Chords": "chords",
+        "Tabs": "tab",
+        "Pro": "guitar pro tab",
+        "Power": "power tab",
+        "Bass Tabs": "bass tab",
+        "Drum Tabs": "drum tab",
+        "Video": "video tab",
+        "Ukulele Chords": "ukulele chords",
+        "Tab Pro": "tab pro",
+        "Chord Pro": "chord pro",
+        "Vocal": "vocal tab"
+      },
+      "recommendations": {
+        "Official": "Official",
+        "Chords": "Chords",
+        "Tabs": "Tab",
+        "Pro": "Pro",
+        "Power": "Power",
+        "Bass Tabs": "Bass",
+        "Drum Tabs": "Drum",
+        "Video": "Video",
+        "Ukulele Chords": "Ukulele",
+        "Tab Pro": "Tab Pro",
+        "Chord Pro": "Chord",
+        "Vocal": "Vocal"
+      }
+    },
+    "allowedDomains": [
+      "ultimate-guitar.com",
+      "instagram.com",
+      "facebook.com",
+      "twitter.com",
+      "youtube.com",
+      "youtu.be"
+    ]
+  },
+  "cmp": {
+    "setConsentUrl": "https://www.ultimate-guitar.com/user/security/consent"
+  },
+  "bidding": {
+    "analytics": {
+      "logUrl": "//track.ultimate-guitar.com/ug/",
+      "pageType": "search_desktop",
+      "region": "MER",
+      "device": "desktop",
+      "variation": "",
+      "hasHardRefresh": true
+    },
+    "refresh": {
+      "limit": 30,
+      "maxVisibleTime": 1000,
+      "delay": 30000,
+      "delayDeviation": 10000,
+      "enabled": true,
+      "hasHardRefresh": true,
+      "availableBidders": [
+        "appnexus",
+        "ix",
+        "pubmatic",
+        "rubicon",
+        "openx",
+        "adform",
+        "sharethrough"
+      ],
+      "ignoreChangePageVisibility": false
+    },
+    "minRefreshCpm": 0.04,
+    "cpmFloor": 0.15,
+    "timeout": 2000,
+    "refreshTimeout": 1000,
+    "dfpId": 74268401,
+    "units": [
+      {
+        "code": "ad_cs_2010324_728_90",
+        "dfpCode": "UG_ATF_728",
+        "sizes": [
+          [
+            728,
+            90
+          ],
+          [
+            970,
+            250
+          ]
+        ],
+        "placementId": "8549999",
+        "layoutPlacement": "top",
+        "mediaTypes": {
+          "banner": {
+            "sizes": [
+              [
+                728,
+                90
+              ],
+              [
+                970,
+                250
+              ]
+            ]
+          }
+        },
+        "appnexusPlacementId": 12097756,
+        "mediaType": "banner",
+        "bids": [
+          {
+            "bidder": "appnexus",
+            "params": {
+              "placementId": 8549999,
+              "keywords": {
+                "is_refresh": "false",
+                "subcat": "search"
+              }
+            }
+          },
+          {
+            "bidder": "pubmatic",
+            "params": {
+              "publisherId": "72623",
+              "adSlot": "3131195"
+            }
+          },
+          {
+            "bidder": "rubicon",
+            "params": {
+              "accountId": "15178",
+              "siteId": "93918",
+              "zoneId": "441930"
+            }
+          },
+          {
+            "bidder": "ix",
+            "params": {
+              "id": 2,
+              "siteId": "179681"
+            }
+          },
+          {
+            "bidder": "sharethrough",
+            "params": {
+              "pkey": "tO312qbWyz8wa3LshlmQJKSR"
+            }
+          },
+          {
+            "bidder": "rise",
+            "params": {
+              "org": "63a2de6e59cc1900018d95e6"
+            }
+          },
+          {
+            "bidder": "ttd",
+            "params": {
+              "supplySourceId": "muse",
+              "publisherId": "1"
+            }
+          },
+          {
+            "bidder": "shemedia",
+            "params": {
+              "accountId": "10278",
+              "siteId": "210096",
+              "zoneId": "3510326"
+            }
+          },
+          {
+            "bidder": "oms",
+            "params": {
+              "publisherId": "21082"
+            }
+          }
+        ],
+        "customTargeting": {
+          "ab_var_web_UG_4488": 2,
+          "ab_var_web_UG_4701": 1,
+          "ab_var_web_UG_5891": 2,
+          "ab_var_web_UG_5945": 1,
+          "ab_var_web_UG_5957": 2,
+          "age": "0",
+          "main_instrument": "Piano",
+          "skill_level": "Garage band guitarist"
+        }
+      },
+      {
+        "code": "ad_cs_2010324_160_600",
+        "dfpCode": "UG_ATF_160",
+        "sizes": [
+          [
+            160,
+            600
+          ]
+        ],
+        "placementId": "8549999",
+        "layoutPlacement": "side",
+        "mediaTypes": {
+          "banner": {
+            "sizes": [
+              [
+                160,
+                600
+              ]
+            ]
+          }
+        },
+        "appnexusPlacementId": 12097756,
+        "mediaType": "banner",
+        "bids": [
+          {
+            "bidder": "appnexus",
+            "params": {
+              "placementId": 8549999,
+              "keywords": {
+                "is_refresh": "false",
+                "subcat": "search"
+              }
+            }
+          },
+          {
+            "bidder": "pubmatic",
+            "params": {
+              "publisherId": "72623",
+              "adSlot": "3131193"
+            }
+          },
+          {
+            "bidder": "rubicon",
+            "params": {
+              "accountId": "15178",
+              "siteId": "93918",
+              "zoneId": "441930"
+            }
+          },
+          {
+            "bidder": "ix",
+            "params": {
+              "id": 1,
+              "siteId": "177325"
+            }
+          },
+          {
+            "bidder": "sharethrough",
+            "params": {
+              "pkey": "2DMGYqOnPeq1qmyOc10E0J7p"
+            }
+          },
+          {
+            "bidder": "rise",
+            "params": {
+              "org": "63a2de6e59cc1900018d95e6"
+            }
+          },
+          {
+            "bidder": "ttd",
+            "params": {
+              "supplySourceId": "muse",
+              "publisherId": "1"
+            }
+          },
+          {
+            "bidder": "shemedia",
+            "params": {
+              "accountId": "10278",
+              "siteId": "210096",
+              "zoneId": "3510326"
+            }
+          },
+          {
+            "bidder": "oms",
+            "params": {
+              "publisherId": "21082"
+            }
+          }
+        ],
+        "customTargeting": {
+          "ab_var_web_UG_4488": 2,
+          "ab_var_web_UG_4701": 1,
+          "ab_var_web_UG_5891": 2,
+          "ab_var_web_UG_5945": 1,
+          "ab_var_web_UG_5957": 2,
+          "age": "0",
+          "main_instrument": "Piano",
+          "skill_level": "Garage band guitarist"
+        }
+      },
+      {
+        "code": "ad_cs_4219367_300_250",
+        "dfpCode": "UG_BTFL_300",
+        "sizes": [
+          [
+            300,
+            250
+          ]
+        ],
+        "placementId": "8550000",
+        "layoutPlacement": "bottom",
+        "mediaTypes": {
+          "banner": {
+            "sizes": [
+              [
+                300,
+                250
+              ]
+            ]
+          }
+        },
+        "appnexusPlacementId": 12097785,
+        "mediaType": "banner",
+        "bids": [
+          {
+            "bidder": "appnexus",
+            "params": {
+              "placementId": 8550000,
+              "keywords": {
+                "is_refresh": "false",
+                "subcat": "search"
+              }
+            }
+          },
+          {
+            "bidder": "pubmatic",
+            "params": {
+              "publisherId": "72623",
+              "adSlot": "3131213"
+            }
+          },
+          {
+            "bidder": "rubicon",
+            "params": {
+              "accountId": "15178",
+              "siteId": "93918",
+              "zoneId": "506318"
+            }
+          },
+          {
+            "bidder": "ix",
+            "params": {
+              "id": 5,
+              "siteId": "179684"
+            }
+          },
+          {
+            "bidder": "rise",
+            "params": {
+              "org": "63a2de6e59cc1900018d95e6"
+            }
+          }
+        ],
+        "customTargeting": {
+          "ab_var_web_UG_4488": 2,
+          "ab_var_web_UG_4701": 1,
+          "ab_var_web_UG_5891": 2,
+          "ab_var_web_UG_5945": 1,
+          "ab_var_web_UG_5957": 2,
+          "age": "0",
+          "main_instrument": "Piano",
+          "skill_level": "Garage band guitarist"
+        }
+      },
+      {
+        "code": "ad_cs_2010322_300_250",
+        "dfpCode": "UG_BTFR_300",
+        "sizes": [
+          [
+            300,
+            250
+          ]
+        ],
+        "placementId": "8550001",
+        "layoutPlacement": "bottomRight",
+        "mediaTypes": {
+          "banner": {
+            "sizes": [
+              [
+                300,
+                250
+              ]
+            ]
+          }
+        },
+        "appnexusPlacementId": 12097784,
+        "mediaType": "banner",
+        "bids": [
+          {
+            "bidder": "appnexus",
+            "params": {
+              "placementId": 8550001,
+              "keywords": {
+                "is_refresh": "false",
+                "subcat": "search"
+              }
+            }
+          },
+          {
+            "bidder": "pubmatic",
+            "params": {
+              "publisherId": "72623",
+              "adSlot": "3131198@300x250"
+            }
+          },
+          {
+            "bidder": "rubicon",
+            "params": {
+              "accountId": "15178",
+              "siteId": "93918",
+              "zoneId": "506312"
+            }
+          }
+        ],
+        "customTargeting": {
+          "ab_var_web_UG_4488": 2,
+          "ab_var_web_UG_4701": 1,
+          "ab_var_web_UG_5891": 2,
+          "ab_var_web_UG_5945": 1,
+          "ab_var_web_UG_5957": 2,
+          "age": "0",
+          "main_instrument": "Piano",
+          "skill_level": "Garage band guitarist"
+        }
+      }
+    ],
+    "priceGranularity": [
+      {
+        "precision": 2,
+        "min": 0,
+        "max": 1,
+        "increment": 0.01
+      },
+      {
+        "precision": 2,
+        "min": 1,
+        "max": 2,
+        "increment": 0.02
+      },
+      {
+        "precision": 2,
+        "min": 2,
+        "max": 5,
+        "increment": 0.05
+      },
+      {
+        "precision": 2,
+        "min": 5,
+        "max": 10,
+        "increment": 0.1
+      },
+      {
+        "precision": 2,
+        "min": 10,
+        "max": 20,
+        "increment": 0.2
+      },
+      {
+        "precision": 2,
+        "min": 20,
+        "max": 50,
+        "increment": 0.5
+      }
+    ],
+    "dynamicLoad": true,
+    "disableAdx": false,
+    "isGDPRAvailable": false,
+    "isShowOnTap": false,
+    "adsTargeting": null,
+    "isRegistered": 3633583,
+    "emailHash": "c35ba1ee81d24b93edabb8db59994d4ac2ec2d7bf9042b90ee2b1598c84b61b0",
+    "hasConsentCookie": false,
+    "slots": []
+  }
+}
