@@ -68,7 +68,7 @@ export default function TabTwoScreen() {
         <ThemedText>
           Open <ThemedText type="defaultSemiBold">app/_layout.tsx</ThemedText>{" "}
           to see how to load{" "}
-          <ThemedText style={{ fontFamily: "Inter_18pt-LightItalic" }}>
+          <ThemedText style={{ fontFamily: "Inter_18pt" }}>
             custom fonts such as this one.
           </ThemedText>
         </ThemedText>
