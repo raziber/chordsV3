@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   Text,
+  Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { decode } from "html-entities";
@@ -121,30 +122,88 @@ const SearchResultItem = ({ item }: { item: ParsedSearchResult }) => {
 
 // Search result item component to display an individual search result
 const TabResultItem = ({ item }: { item: any }) => {
+  // Rating and votes display
   const ratingDisplay = item.rating
     ? `★ ${parseFloat(item.rating).toFixed(1)}`
     : "";
 
   const votesDisplay = item.votes ? `(${item.votes} votes)` : "";
 
+  // Determine which cover image to show
+  let coverImageUrl = null;
+
+  // Check if album cover exists and has the album cover flag
+  if (
+    item.album_cover &&
+    item.album_cover.has_album_cover &&
+    item.album_cover.web_album_cover
+  ) {
+    // Handle the object structure correctly
+    if (typeof item.album_cover.web_album_cover === "string") {
+      coverImageUrl = item.album_cover.web_album_cover;
+    } else if (item.album_cover.web_album_cover.small) {
+      // If it's an object with a small property (as seen in the example)
+      coverImageUrl = item.album_cover.web_album_cover.small;
+    }
+  }
+  // Otherwise check if artist cover exists and has the artist cover flag
+  else if (
+    item.artist_cover &&
+    item.artist_cover.has_artist_cover &&
+    item.artist_cover.web_artist_cover
+  ) {
+    // Handle the object structure correctly
+    if (typeof item.artist_cover.web_artist_cover === "string") {
+      coverImageUrl = item.artist_cover.web_artist_cover;
+    } else if (item.artist_cover.web_artist_cover.small) {
+      // If it's an object with a small property (as seen in the example)
+      coverImageUrl = item.artist_cover.web_artist_cover.small;
+    }
+  }
+
+  // Log image URL for debugging
+  if (coverImageUrl) {
+    console.log("Using image URL:", coverImageUrl);
+  }
+
+  // Use a placeholder if no valid cover image is found
+  const placeholderImageUrl =
+    "https://www.ultimate-guitar.com/static/article/image/0/0_logo_1.png";
+
   return (
     <TouchableOpacity activeOpacity={0.7} style={styles.tabResultItem}>
-      <View style={styles.tabResultHeader}>
-        <ThemedText style={styles.tabSongName}>{item.song_name}</ThemedText>
-        <ThemedText style={styles.tabRating}>
-          {ratingDisplay} {votesDisplay}
-        </ThemedText>
-      </View>
+      <View style={styles.tabResultContainer}>
+        <View style={styles.tabImageContainer}>
+          <ThemedView style={styles.tabImagePlaceholder}>
+            <Image
+              source={{ uri: coverImageUrl || placeholderImageUrl }}
+              style={styles.tabImage}
+              resizeMode={coverImageUrl ? "cover" : "contain"}
+            />
+          </ThemedView>
+        </View>
 
-      <ThemedText style={styles.tabArtistName}>{item.artist_name}</ThemedText>
+        <View style={styles.tabContentContainer}>
+          <View style={styles.tabResultHeader}>
+            <ThemedText style={styles.tabSongName}>{item.song_name}</ThemedText>
+            <ThemedText style={styles.tabRating}>
+              {ratingDisplay} {votesDisplay}
+            </ThemedText>
+          </View>
 
-      <View style={styles.tabMetadata}>
-        <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
-        {item.difficulty && (
-          <ThemedText style={styles.tabDifficulty}>
-            • {item.difficulty}
+          <ThemedText style={styles.tabArtistName}>
+            {item.artist_name}
           </ThemedText>
-        )}
+
+          <View style={styles.tabMetadata}>
+            <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
+            {item.difficulty && (
+              <ThemedText style={styles.tabDifficulty}>
+                • {item.difficulty}
+              </ThemedText>
+            )}
+          </View>
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -372,14 +431,30 @@ export default function SearchScreen() {
       // Extract JSON data from HTML
       const extractedJson = extractSearchResultsJson(htmlContent);
       setParsedResults(extractedJson);
-
       if (extractedJson) {
         try {
           // Try to parse the JSON into an object for the FlatList
           const parsedResults = JSON.parse(extractedJson);
-          setTabResults(parsedResults);
+
+          // Define the type for search results
+          interface SearchResult {
+            tab_url?: string;
+            [key: string]: any; // For other properties
+          }
+
+          // Filter out results where tab_url starts with "https://www.ultimate-guitar.com/pro"
+          const filteredResults: SearchResult[] = parsedResults.filter(
+            (result: SearchResult) => {
+              return !(
+                result.tab_url &&
+                result.tab_url.startsWith("https://www.ultimate-guitar.com/pro")
+              );
+            }
+          );
+
+          setTabResults(filteredResults);
           console.log(
-            `Successfully processed ${parsedResults.length} search results`
+            `Successfully processed ${filteredResults.length} search results (filtered from ${parsedResults.length})`
           );
         } catch (parseError) {
           console.error("Error parsing extracted JSON:", parseError);
@@ -664,6 +739,29 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
   },
+  tabResultContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  tabImageContainer: {
+    marginRight: 16,
+  },
+  tabImagePlaceholder: {
+    width: 50,
+    height: 50,
+    borderRadius: 4,
+    overflow: "hidden",
+    backgroundColor: "#e0e0e0",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  tabImage: {
+    width: "100%",
+    height: "100%",
+  },
+  tabContentContainer: {
+    flex: 1,
+  },
   tabResultHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -672,9 +770,11 @@ const styles = StyleSheet.create({
   tabSongName: {
     fontSize: 16,
     fontFamily: "Inter_18pt-Bold",
+    flex: 1,
+    marginRight: 8,
   },
   tabRating: {
-    fontSize: 14,
+    fontSize: 12,
     fontFamily: "Inter_18pt-Regular",
     color: "#777",
   },
