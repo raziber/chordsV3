@@ -9,6 +9,7 @@ import {
   Keyboard,
   Platform,
   KeyboardAvoidingView,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -90,6 +91,8 @@ export default function SearchScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastRequestedTerm, setLastRequestedTerm] = useState("");
+  const [searchResults, setSearchResults] = useState<string | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -209,6 +212,41 @@ export default function SearchScreen() {
     [lastRequestedTerm, lastValidSuggestions, filterPreviousSuggestions]
   );
 
+  // Function to perform the actual search and get results
+  const performActualSearch = useCallback(async (term: string) => {
+    if (!term.trim()) return;
+
+    setIsSearching(true);
+    setSearchResults(null);
+
+    try {
+      // URL encode the search term
+      const encodedSearchTerm = encodeURIComponent(term.trim());
+      const searchUrl = `https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodedSearchTerm}`;
+
+      console.log("Performing actual search:", searchUrl);
+
+      const response = await fetch(searchUrl);
+
+      if (!response.ok) {
+        throw new Error(`Search request failed with status ${response.status}`);
+      }
+
+      // Get the HTML content
+      const htmlContent = await response.text();
+      setSearchResults(htmlContent);
+    } catch (err) {
+      console.error("Error fetching search results:", err);
+      setError(
+        `Failed to fetch search results: ${
+          err instanceof Error ? err.message : String(err)
+        }`
+      );
+    } finally {
+      setIsSearching(false);
+    }
+  }, []);
+
   // Debounced search to limit API calls
   useEffect(() => {
     if (!searchText.trim()) {
@@ -258,10 +296,10 @@ export default function SearchScreen() {
         searchInputRef.current.focus();
       }
 
-      // Immediately perform a search with the selected suggestion
-      fetchSuggestions(suggestion.text);
+      // Perform the actual search with the selected suggestion
+      performActualSearch(suggestion.text);
     },
-    [fetchSuggestions]
+    [performActualSearch]
   );
 
   return (
@@ -272,7 +310,7 @@ export default function SearchScreen() {
         keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
       >
         <ThemedView style={styles.container}>
-          {/* Search input */}
+          {/* Search input - always visible */}
           <View style={styles.searchBarContainer}>
             <TextInput
               ref={searchInputRef}
@@ -281,31 +319,73 @@ export default function SearchScreen() {
               placeholderTextColor={placeholderColor}
               value={searchText}
               onChangeText={handleSearchInputChange}
-              onSubmitEditing={performSearch}
+              onSubmitEditing={() => performActualSearch(searchText)}
               returnKeyType="search"
               autoFocus={true}
             />
           </View>
 
-          {/* Results or status display */}
-          {suggestions.length > 0 ? (
-            <FlatList
-              data={suggestions}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
-              )}
-              keyboardShouldPersistTaps="always"
-              keyboardDismissMode="none"
-            />
+          {/* Main content area */}
+          {isSearching ? (
+            <ThemedView style={styles.centerContent}>
+              <ActivityIndicator size="large" color={accentColor} />
+              <ThemedText style={{ marginTop: 10 }}>Searching...</ThemedText>
+            </ThemedView>
+          ) : searchResults ? (
+            <ScrollView style={styles.resultsContainer}>
+              <ThemedText style={styles.resultsTitle}>
+                Search Results:
+              </ThemedText>
+              <ThemedText style={styles.htmlContent} numberOfLines={0}>
+                {searchResults}
+              </ThemedText>
+            </ScrollView>
           ) : (
-            <SearchStateDisplay
-              isLoading={isLoading}
-              hasSearchText={!!searchText}
-              hasSuggestions={suggestions.length > 0}
-              accentColor={accentColor}
-            />
+            <View style={{ flex: 1 }}>
+              {suggestions.length > 0 ? (
+                <FlatList
+                  data={suggestions}
+                  keyExtractor={(item) => item.id}
+                  renderItem={({ item }) => (
+                    <SuggestionItem
+                      item={item}
+                      onSelect={handleSuggestionSelect}
+                    />
+                  )}
+                  keyboardShouldPersistTaps="always"
+                  keyboardDismissMode="none"
+                />
+              ) : (
+                <SearchStateDisplay
+                  isLoading={isLoading}
+                  hasSearchText={!!searchText}
+                  hasSuggestions={suggestions.length > 0}
+                  accentColor={accentColor}
+                />
+              )}
+            </View>
           )}
+
+          {/* Suggestions overlay - shown when typing after a search has been performed */}
+          {searchText.trim() !== "" &&
+            !isSearching &&
+            searchResults &&
+            suggestions.length > 0 && (
+              <View style={styles.suggestionsContainer}>
+                <FlatList
+                  data={suggestions}
+                  keyExtractor={(item) => item.id}
+                  renderItem={({ item }) => (
+                    <SuggestionItem
+                      item={item}
+                      onSelect={handleSuggestionSelect}
+                    />
+                  )}
+                  keyboardShouldPersistTaps="always"
+                  keyboardDismissMode="none"
+                />
+              </View>
+            )}
         </ThemedView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -343,5 +423,34 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: "Inter_18pt-Regular",
     textTransform: "capitalize",
+  },
+  resultsContainer: {
+    flex: 1,
+    marginTop: 16,
+  },
+  resultsTitle: {
+    fontSize: 18,
+    fontFamily: "Inter_18pt-Bold",
+    marginBottom: 8,
+  },
+  htmlContent: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+  },
+  suggestionsContainer: {
+    position: "absolute",
+    top: 66, // Just below the search input
+    left: 16,
+    right: 16,
+    maxHeight: 300,
+    backgroundColor:
+      Platform.OS === "ios" ? "rgba(255, 255, 255, 0.95)" : "#fff",
+    borderRadius: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 5,
+    zIndex: 10,
   },
 });
