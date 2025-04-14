@@ -78,21 +78,14 @@ function extractAdditionalMetadata(
   content: string,
   metadata: SongMetadata
 ): void {
-  console.log("Analyzing content for metadata extraction:");
-  console.log("Content sample (first 200 chars):", content.substring(0, 200));
-
   // More robust pattern for capo detection that handles various formats
   const capoMatch = content.match(
     /[Cc]apo(?:\s*(?::|on|at|is))?(?:\s*(?:on|at))?\s*(?:the\s*)?(\d+)(?:st|nd|rd|th)?(?:\s*(?:fret|position))?/i
   );
 
-  console.log("Capo match results:", capoMatch);
-
   if (capoMatch) {
     metadata.capo = parseInt(capoMatch[1], 10);
     console.log("Found capo at position:", metadata.capo);
-  } else {
-    console.log("No capo information found in content");
   }
 
   const tuningMatch = content.match(

@@ -9,7 +9,6 @@ import { Song } from "@/types/song";
  */
 const tabDataExtractor = (parsedJson: any): any => {
   if (parsedJson?.store?.page?.data) {
-    console.log("Successfully extracted store.page.data from tab response");
     return parsedJson.store.page.data;
   } else {
     console.warn("Could not find store.page.data in the response");
