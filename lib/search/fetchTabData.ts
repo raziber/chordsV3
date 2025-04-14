@@ -1,4 +1,6 @@
 import { extractJsonFromHtml } from "./extractJsonFromHtml";
+import { parseTabData } from "./parseTabData";
+import { Song } from "@/types/song";
 
 /**
  * Custom extractor function for tab data that extracts only store.page.data from the response
@@ -16,11 +18,11 @@ const tabDataExtractor = (parsedJson: any): any => {
 };
 
 /**
- * Fetches tab data from a specific tab URL
+ * Fetches tab data from a specific tab URL and processes it into a structured Song object
  * @param tabUrl The URL of the tab to fetch
- * @returns Promise that resolves to the parsed tab data or null if unsuccessful
+ * @returns Promise that resolves to a structured Song object or null if unsuccessful
  */
-export const fetchTabData = async (tabUrl: string): Promise<any | null> => {
+export const fetchTabData = async (tabUrl: string): Promise<Song | null> => {
   try {
     console.log("Fetching tab data from:", tabUrl);
 
@@ -48,16 +50,30 @@ export const fetchTabData = async (tabUrl: string): Promise<any | null> => {
       return null;
     }
 
-    // Log the result for now as requested
-    console.log("Extracted tab data:", extractedJson);
+    let rawData: any = null;
 
     // Parse the JSON string into an object
     try {
-      return JSON.parse(extractedJson);
+      rawData = JSON.parse(extractedJson);
     } catch (parseError) {
       console.error("Error parsing tab data JSON:", parseError);
       return null;
     }
+
+    // Process the raw data into our structured Song format
+    const song = parseTabData(rawData);
+
+    if (song) {
+      console.log("Successfully processed tab data into structured format");
+      // Make sure source URL is included in metadata
+      if (!song.metadata.sourceUrl) {
+        song.metadata.sourceUrl = tabUrl;
+      }
+    } else {
+      console.error("Failed to process tab data into structured format");
+    }
+
+    return song;
   } catch (err) {
     console.error("Error fetching tab data:", err);
     return null;
