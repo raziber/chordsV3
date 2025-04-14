@@ -86,9 +86,16 @@ export const performSearch = async (
         // Use our centralized filter function to process results
         const uniqueResults = filterResults(parsedResults);
 
-        setTabResults(uniqueResults);
+        // Sort results by votes (highest first)
+        const sortedResults = [...uniqueResults].sort((a, b) => {
+          const votesA = a.votes || 0;
+          const votesB = b.votes || 0;
+          return votesB - votesA;
+        });
+
+        setTabResults(sortedResults);
         console.log(
-          `Successfully processed ${uniqueResults.length} unique search results (filtered from ${parsedResults.length} total)`
+          `Successfully processed ${sortedResults.length} unique search results (filtered from ${parsedResults.length} total)`
         );
       } catch (parseError) {
         console.error("Error parsing extracted JSON:", parseError);
