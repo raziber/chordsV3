@@ -8,6 +8,8 @@ import {
   Keyboard,
   Platform,
   KeyboardAvoidingView,
+  TouchableOpacity,
+  Text,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -142,19 +144,35 @@ export default function SearchScreen() {
         <ThemedView style={styles.container}>
           {/* Search input - always visible */}
           <View style={styles.searchBarContainer}>
-            <TextInput
-              ref={searchInputRef}
-              style={[styles.searchInput, { color: textColor }]}
-              placeholder="Search songs, artists..."
-              placeholderTextColor={placeholderColor}
-              value={searchText}
-              onChangeText={handleSearchInputChange}
-              onSubmitEditing={() => performActualSearch(searchText)}
-              returnKeyType="search"
-              autoFocus={true}
-              onFocus={() => setIsInputFocused(true)}
-              onBlur={() => setIsInputFocused(false)}
-            />
+            <View style={styles.searchInputWrapper}>
+              <TextInput
+                ref={searchInputRef}
+                style={[styles.searchInput, { color: textColor }]}
+                placeholder="Search songs, artists..."
+                placeholderTextColor={placeholderColor}
+                value={searchText}
+                onChangeText={handleSearchInputChange}
+                onSubmitEditing={() => performActualSearch(searchText)}
+                returnKeyType="search"
+                autoFocus={true}
+                onFocus={() => setIsInputFocused(true)}
+                onBlur={() => setIsInputFocused(false)}
+              />
+              {searchText.length > 0 && (
+                <TouchableOpacity
+                  style={styles.clearButton}
+                  onPress={() => {
+                    setSearchText("");
+                    setSuggestions([]);
+                    setTabResults([]);
+                    setSearchResults(null);
+                    searchInputRef.current?.focus();
+                  }}
+                >
+                  <Text style={styles.clearButtonText}>✕</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
 
           {/* Main content area */}
@@ -230,7 +248,12 @@ const styles = StyleSheet.create({
   searchBarContainer: {
     marginBottom: 16,
   },
+  searchInputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   searchInput: {
+    flex: 1,
     height: 50,
     borderRadius: 8,
     paddingHorizontal: 16,
@@ -238,6 +261,19 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_18pt-Regular",
     borderWidth: 1,
     borderColor: "#e0e0e0",
+  },
+  clearButton: {
+    marginLeft: 8,
+    justifyContent: "center",
+    alignItems: "center",
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "#e0e0e0",
+  },
+  clearButtonText: {
+    fontSize: 16,
+    color: "#000",
   },
   centerContent: {
     flex: 1,
