@@ -30,29 +30,17 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   const renderCount = useRef(0);
   const [showModal, setShowModal] = useState(false);
 
-  console.log(
-    `[DEBUG][${instanceId}] Rendering TabResultItem (count: ${++renderCount.current})`
-  );
-  console.log(
-    `[DEBUG][${instanceId}] Song: ${item.song_name}, Artist: ${item.artist_name}, showModal: ${showModal}`
-  );
-
   // Track state changes between renders
   const prevShowModal = useRef(showModal);
   useEffect(() => {
     // Only log if state changed
     if (prevShowModal.current !== showModal) {
-      console.log(
-        `[DEBUG][${instanceId}] showModal changed: ${prevShowModal.current} → ${showModal}`
-      );
       prevShowModal.current = showModal;
     }
   }, [showModal, instanceId]);
 
   // Memoize computed values to prevent recalculation on each render
   const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(() => {
-    console.log(`[DEBUG][${instanceId}] Computing derived values`);
-
     // Rating and votes display
     const ratingText = item.rating
       ? `★ ${parseFloat(item.rating.toString()).toFixed(1)}`
@@ -110,20 +98,16 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300";
 
   const handlePress = useCallback(() => {
-    console.log(`[DEBUG][${instanceId}] Item pressed: ${item.song_name}`);
-
     // Set modal visibility to true
     setShowModal(true);
 
     // If there's an onPress handler, also call it
     if (onPress) {
-      console.log(`[DEBUG][${instanceId}] Calling parent onPress handler`);
       onPress(item);
     }
   }, [item, onPress, instanceId]);
 
   const handleClose = useCallback(() => {
-    console.log(`[DEBUG][${instanceId}] Modal closing`);
     setShowModal(false);
   }, [instanceId]);
 
