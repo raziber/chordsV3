@@ -19,6 +19,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { SuggestionItem } from "@/components/search/SuggestionItem";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
+import { OverlayModal } from "@/components/ui/OverlayModal";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -48,6 +49,7 @@ export default function SearchScreen() {
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isLoadingTab, setIsLoadingTab] = useState(false);
+  const [isOverlayVisible, setIsOverlayVisible] = useState(false);
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -103,25 +105,34 @@ export default function SearchScreen() {
       return;
     }
 
+    // Show loading state but don't show overlay yet
+    console.log(
+      "[SearchScreen] Setting loading state to true, starting tab fetch"
+    );
     setIsLoadingTab(true);
     setError(null);
 
     try {
-      // Call the new function to fetch and parse tab data
+      // Call the function to fetch and parse tab data
+      console.log(`[SearchScreen] Fetching tab data from: ${item.tab_url}`);
       const song = await fetchTabData(item.tab_url);
 
       if (song) {
-        console.log("Successfully fetched and parsed tab data");
+        console.log("[SearchScreen] Successfully fetched and parsed tab data");
+
+        console.log("[SearchScreen] Setting selectedSong state");
+        // First set the selected song
         setSelectedSong(song);
+
+        console.log("[SearchScreen] Setting isOverlayVisible to TRUE");
+        // Only show the overlay AFTER we have the full song data
+        setIsOverlayVisible(true);
 
         // Log some key metadata for verification
         console.log("Song Title:", song.metadata.title);
         console.log("Artist:", song.metadata.artist);
         console.log("Type:", song.metadata.type);
         console.log("Number of sections:", song.sections.length);
-
-        // Eventually, you would navigate to a details screen with this song
-        // navigation.navigate('TabDetail', { song });
       } else {
         console.error("Failed to fetch tab data");
         setError("Failed to load the tab. Please try again later.");
@@ -130,9 +141,59 @@ export default function SearchScreen() {
       console.error("Error in tab fetch process:", err);
       setError("An error occurred while loading the tab.");
     } finally {
+      console.log("[SearchScreen] Setting loading state to false");
       setIsLoadingTab(false);
     }
   }, []);
+
+  // Handle closing the overlay
+  const handleCloseOverlay = useCallback(() => {
+    // First, hide the modal
+    console.log("[SearchScreen] Setting isOverlayVisible to FALSE");
+    setIsOverlayVisible(false);
+
+    // After animation completes, reset the song data
+    console.log(
+      "[SearchScreen] Scheduling selectedSong cleanup after animation"
+    );
+    // This prevents the "layering" effect when reopening
+    setTimeout(() => {
+      console.log(
+        "[SearchScreen] Cleaning up selectedSong state (setting to null)"
+      );
+      setSelectedSong(null);
+    }, 300);
+  }, []);
+
+  // Effect to monitor overlay state changes
+  useEffect(() => {
+    console.log(
+      `[SearchScreen] Overlay visibility changed: ${isOverlayVisible}`
+    );
+  }, [isOverlayVisible]);
+
+  // Effect to monitor song data changes
+  useEffect(() => {
+    if (selectedSong) {
+      console.log(
+        `[SearchScreen] Selected song updated: ${selectedSong.metadata.title}`
+      );
+    } else {
+      console.log("[SearchScreen] Selected song cleared");
+    }
+  }, [selectedSong]);
+
+  // Show loading indicator separately from the overlay
+  const renderLoadingIndicator = () => {
+    if (!isLoadingTab) return null;
+
+    return (
+      <ThemedView style={styles.loadingOverlay}>
+        <ActivityIndicator size="large" color={accentColor} />
+        <ThemedText style={styles.loadingText}>Loading tab...</ThemedText>
+      </ThemedView>
+    );
+  };
 
   // Debounced search to limit API calls
   useEffect(() => {
@@ -285,6 +346,16 @@ export default function SearchScreen() {
                 />
               </View>
             )}
+
+          {/* Song Detail Overlay - Only shown when data is ready */}
+          <OverlayModal
+            isVisible={isOverlayVisible}
+            onClose={handleCloseOverlay}
+            jsonData={selectedSong}
+          />
+
+          {/* Separate loading indicator */}
+          {renderLoadingIndicator()}
         </ThemedView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -351,5 +422,21 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 5,
     zIndex: 10,
+  },
+  loadingOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    zIndex: 10,
+  },
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: "#fff",
   },
 });
