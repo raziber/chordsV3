@@ -1,9 +1,18 @@
-import React, { useState, useCallback, useMemo } from "react";
-import { TouchableOpacity, View, Image, StyleSheet } from "react-native";
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+  useEffect,
+} from "react";
+import { TouchableOpacity, View, Image, StyleSheet, Text } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
 import { OverlayModal } from "@/components/ui/OverlayModal";
+
+// Debug counter to track component instances
+let instanceCounter = 0;
 
 interface TabResultItemProps {
   item: TabResult;
@@ -17,10 +26,33 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   item,
   onPress,
 }) => {
+  const instanceId = useRef(`tabitem-${++instanceCounter}`).current;
+  const renderCount = useRef(0);
   const [showModal, setShowModal] = useState(false);
+
+  console.log(
+    `[DEBUG][${instanceId}] Rendering TabResultItem (count: ${++renderCount.current})`
+  );
+  console.log(
+    `[DEBUG][${instanceId}] Song: ${item.song_name}, Artist: ${item.artist_name}, showModal: ${showModal}`
+  );
+
+  // Track state changes between renders
+  const prevShowModal = useRef(showModal);
+  useEffect(() => {
+    // Only log if state changed
+    if (prevShowModal.current !== showModal) {
+      console.log(
+        `[DEBUG][${instanceId}] showModal changed: ${prevShowModal.current} → ${showModal}`
+      );
+      prevShowModal.current = showModal;
+    }
+  }, [showModal, instanceId]);
 
   // Memoize computed values to prevent recalculation on each render
   const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(() => {
+    console.log(`[DEBUG][${instanceId}] Computing derived values`);
+
     // Rating and votes display
     const ratingText = item.rating
       ? `★ ${parseFloat(item.rating.toString()).toFixed(1)}`
@@ -65,25 +97,35 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
       votesDisplay: votesText,
       coverImageUrl: imgUrl,
     };
-  }, [item.rating, item.votes, item.album_cover, item.artist_cover]);
+  }, [
+    item.rating,
+    item.votes,
+    item.album_cover,
+    item.artist_cover,
+    instanceId,
+  ]);
 
   // Use a placeholder if no valid cover image is found
   const placeholderImageUrl =
     "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300";
 
   const handlePress = useCallback(() => {
+    console.log(`[DEBUG][${instanceId}] Item pressed: ${item.song_name}`);
+
     // Set modal visibility to true
     setShowModal(true);
 
     // If there's an onPress handler, also call it
     if (onPress) {
+      console.log(`[DEBUG][${instanceId}] Calling parent onPress handler`);
       onPress(item);
     }
-  }, [item, onPress]);
+  }, [item, onPress, instanceId]);
 
   const handleClose = useCallback(() => {
+    console.log(`[DEBUG][${instanceId}] Modal closing`);
     setShowModal(false);
-  }, []);
+  }, [instanceId]);
 
   return (
     <>
@@ -125,6 +167,11 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
                 </ThemedText>
               )}
             </View>
+
+            {/* Small debug indicator */}
+            <Text style={styles.debugIndicator}>
+              #{instanceId.split("-")[1]} (renders: {renderCount.current})
+            </Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -205,5 +252,12 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_18pt-Regular",
     color: "#777",
     marginLeft: 4,
+  },
+  debugIndicator: {
+    fontSize: 10,
+    color: "#888",
+    fontFamily: "monospace",
+    marginTop: 4,
+    opacity: 0.7,
   },
 });
