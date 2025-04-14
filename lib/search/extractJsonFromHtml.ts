@@ -1,11 +1,15 @@
 import { decode } from "html-entities";
 
 /**
- * Extracts search results JSON from Ultimate Guitar HTML response
- * @param html HTML string from Ultimate Guitar search page
- * @returns JSON string of search results or null if extraction fails
+ * Extracts JSON data from Ultimate Guitar HTML response
+ * @param html HTML string from Ultimate Guitar page
+ * @param customExtractor Optional function to extract specific data from the parsed JSON
+ * @returns JSON string of extracted data or null if extraction fails
  */
-export const extractJsonFromHtml = (html: string): string | null => {
+export const extractJsonFromHtml = (
+  html: string,
+  customExtractor?: (parsedJson: any) => any
+): string | null => {
   try {
     // Look for data-content attribute with JSON data
     const dataContentMatch = html.match(/data-content="([^"]+)"/);
@@ -20,10 +24,16 @@ export const extractJsonFromHtml = (html: string): string | null => {
     console.log("Found and decoded JSON data");
 
     try {
-      // Parse the JSON to extract the results array
+      // Parse the JSON
       const parsedJson = JSON.parse(decodedJson);
 
-      // Check if we have the expected structure from json_test.txt
+      // If a custom extractor is provided, use it to extract the data
+      if (customExtractor) {
+        const extractedData = customExtractor(parsedJson);
+        return JSON.stringify(extractedData, null, 2);
+      }
+
+      // Default behavior for search results
       if (parsedJson?.store?.page?.data?.results) {
         console.log(
           `Found ${parsedJson.store.page.data.results.length} search results`
@@ -34,7 +44,7 @@ export const extractJsonFromHtml = (html: string): string | null => {
         return JSON.stringify(searchResults, null, 2);
       } else {
         console.log(
-          "JSON found but doesn't contain expected results structure"
+          "JSON found but doesn't contain expected results structure, returning full JSON"
         );
         return decodedJson;
       }

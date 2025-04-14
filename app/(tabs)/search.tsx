@@ -25,6 +25,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
 import { performSearch } from "@/lib/search/performSearch";
+import { fetchTabData } from "@/lib/search/fetchTabData";
 
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
@@ -83,6 +84,28 @@ export default function SearchScreen() {
         }
       },
     });
+  }, []);
+
+  // Handle tab result selection
+  const handleTabResultPress = useCallback(async (item: TabResult) => {
+    console.log("Selected tab:", item.song_name, "by", item.artist_name);
+
+    if (!item.tab_url) {
+      console.error("No tab URL available for this result");
+      return;
+    }
+
+    console.log("Fetching tab data from URL:", item.tab_url);
+
+    // Call the new function to fetch tab data
+    const tabData = await fetchTabData(item.tab_url);
+
+    // For now, just log the data
+    if (tabData) {
+      console.log("Successfully fetched tab data");
+    } else {
+      console.error("Failed to fetch tab data");
+    }
   }, []);
 
   // Debounced search to limit API calls
@@ -187,7 +210,9 @@ export default function SearchScreen() {
               keyExtractor={(item, index) =>
                 item.id?.toString() || `result-${index}`
               }
-              renderItem={({ item }) => <TabResultItem item={item} />}
+              renderItem={({ item }) => (
+                <TabResultItem item={item} onPress={handleTabResultPress} />
+              )}
               ListHeaderComponent={
                 <ThemedText style={styles.resultsTitle}>
                   Search Results ({tabResults.length})
