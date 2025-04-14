@@ -93,15 +93,6 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" />
-        <Stack.Screen
-          name="tab-details"
-          options={{
-            presentation: "modal",
-            animation: "slide_from_bottom",
-            animationDuration: 200,
-            headerShown: false,
-          }}
-        />
       </Stack>
       <StatusBar style="auto" />
     </ThemeProvider>
