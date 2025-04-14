@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, memo } from "react";
 import {
   View,
   ScrollView,
@@ -8,6 +8,7 @@ import {
   Dimensions,
   Modal,
   TouchableWithoutFeedback,
+  Platform,
 } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -20,108 +21,95 @@ interface OverlayModalProps {
 
 const { height } = Dimensions.get("window");
 
-export const OverlayModal: React.FC<OverlayModalProps> = ({
-  isVisible,
-  onClose,
-  jsonData,
-}) => {
-  const slideAnim = useRef(new Animated.Value(height)).current;
+// Using memo to prevent unnecessary re-renders
+export const OverlayModal = memo<OverlayModalProps>(
+  ({ isVisible, onClose, jsonData }) => {
+    // Initialize with height when not visible, 0 when visible (no initial offscreen position)
+    const slideAnim = useRef(
+      new Animated.Value(isVisible ? 0 : height)
+    ).current;
 
-  console.log("[OverlayModal] Rendering with isVisible:", isVisible);
-  console.log("[OverlayModal] Has jsonData:", jsonData ? "true" : "false");
+    // Run animation when visibility changes
+    useEffect(() => {
+      if (isVisible) {
+        // Reset value to height before animating if needed
+        slideAnim.setValue(height);
 
-  useEffect(() => {
-    console.log(
-      "[OverlayModal] useEffect triggered with isVisible:",
-      isVisible
-    );
+        // Slide up from bottom - fast animation (200ms)
+        Animated.timing(slideAnim, {
+          toValue: 0,
+          duration: 200,
+          useNativeDriver: true,
+        }).start();
+      } else {
+        // Slide back down - also fast
+        Animated.timing(slideAnim, {
+          toValue: height,
+          duration: 200,
+          useNativeDriver: true,
+        }).start();
+      }
+    }, [isVisible, slideAnim]);
 
-    if (isVisible) {
-      console.log("[OverlayModal] Starting slide up animation");
-      // Slide up from bottom - fast animation (200ms)
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 200, // Fast animation as requested
-        useNativeDriver: true,
-      }).start(() => {
-        console.log("[OverlayModal] Slide up animation completed");
-      });
-    } else {
-      console.log("[OverlayModal] Starting slide down animation");
-      // Slide back down - also fast
-      Animated.timing(slideAnim, {
-        toValue: height,
-        duration: 200,
-        useNativeDriver: true,
-      }).start(() => {
-        console.log("[OverlayModal] Slide down animation completed");
-      });
+    // Don't render anything if modal isn't visible
+    if (!isVisible) {
+      return null;
     }
-  }, [isVisible, slideAnim]);
 
-  if (!isVisible) {
-    console.log("[OverlayModal] Not rendering because isVisible is false");
-    return null;
-  }
-
-  console.log("[OverlayModal] Rendering modal content");
-
-  return (
-    <Modal
-      visible={isVisible}
-      transparent={true}
-      animationType="none"
-      onRequestClose={() => {
-        console.log("[OverlayModal] Modal onRequestClose triggered");
-        onClose();
-      }}
-    >
-      <TouchableWithoutFeedback
-        onPress={() => {
-          console.log("[OverlayModal] Overlay background pressed");
-          onClose();
-        }}
+    return (
+      <Modal
+        visible={true} // Always true here because we're already checking isVisible above
+        transparent={true}
+        animationType="none"
+        onRequestClose={onClose}
+        statusBarTranslucent={true}
       >
-        <View style={styles.modalOverlay}>
-          <TouchableWithoutFeedback>
-            <Animated.View
-              style={[
-                styles.modalContainer,
-                { transform: [{ translateY: slideAnim }] },
-              ]}
-            >
-              <ThemedView style={styles.container}>
-                <View style={styles.header}>
-                  <TouchableOpacity
-                    style={styles.closeButton}
-                    onPress={() => {
-                      console.log("[OverlayModal] Close button pressed");
-                      onClose();
-                    }}
-                  >
-                    <ThemedText style={styles.closeButtonText}>
-                      Close
-                    </ThemedText>
-                  </TouchableOpacity>
-                  <ThemedText style={styles.title}>Tab Details</ThemedText>
-                  <View style={styles.placeholder} />
-                </View>
+        <TouchableWithoutFeedback onPress={onClose}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <Animated.View
+                style={[
+                  styles.modalContainer,
+                  { transform: [{ translateY: slideAnim }] },
+                ]}
+              >
+                <ThemedView style={styles.container}>
+                  <View style={styles.header}>
+                    <TouchableOpacity
+                      style={styles.closeButton}
+                      onPress={onClose}
+                      activeOpacity={0.7}
+                    >
+                      <ThemedText style={styles.closeButtonText}>
+                        Close
+                      </ThemedText>
+                    </TouchableOpacity>
+                    <ThemedText style={styles.title}>Tab Details</ThemedText>
+                    <View style={styles.placeholder} />
+                  </View>
 
-                <ScrollView style={styles.content}>
-                  <ThemedText style={styles.jsonText}>
-                    {jsonData
-                      ? JSON.stringify(jsonData, null, 2)
-                      : "No data available"}
-                  </ThemedText>
-                </ScrollView>
-              </ThemedView>
-            </Animated.View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-    </Modal>
-  );
-};
+                  <ScrollView
+                    style={styles.content}
+                    contentContainerStyle={styles.contentContainer}
+                    showsVerticalScrollIndicator={true}
+                    persistentScrollbar={true}
+                    bounces={false}
+                  >
+                    <ThemedText style={styles.jsonText}>
+                      {jsonData
+                        ? JSON.stringify(jsonData, null, 2)
+                        : "No data available"}
+                    </ThemedText>
+                  </ScrollView>
+                </ThemedView>
+              </Animated.View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   modalOverlay: {
@@ -163,6 +151,9 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     marginTop: 16,
+  },
+  contentContainer: {
+    paddingBottom: 20,
   },
   jsonText: {
     fontFamily: "Inter_18pt-Regular",
