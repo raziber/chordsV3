@@ -1,5 +1,6 @@
 import React from "react";
 import { TouchableOpacity, View, Image, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
@@ -16,6 +17,8 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   item,
   onPress,
 }) => {
+  const router = useRouter();
+
   // Rating and votes display
   const ratingDisplay = item.rating
     ? `★ ${parseFloat(item.rating.toString()).toFixed(1)}`
@@ -62,6 +65,13 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   const handlePress = () => {
     if (onPress) {
       onPress(item);
+    } else {
+      // Navigate to the tab details screen with the JSON data
+      const jsonData = encodeURIComponent(JSON.stringify(item));
+      router.push({
+        pathname: "/tab-details",
+        params: { jsonData },
+      });
     }
   };
 

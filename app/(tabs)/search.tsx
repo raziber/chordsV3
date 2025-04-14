@@ -91,7 +91,12 @@ export default function SearchScreen() {
 
   // Handle tab result selection
   const handleTabResultPress = useCallback(async (item: TabResult) => {
-    console.log("Selected tab:", item.song_name, "by", item.artist_name);
+    console.log(
+      "------------- Selected tab:",
+      item.song_name,
+      "by",
+      item.artist_name
+    );
 
     if (!item.tab_url) {
       console.error("No tab URL available for this result");
@@ -100,8 +105,6 @@ export default function SearchScreen() {
 
     setIsLoadingTab(true);
     setError(null);
-
-    console.log("Fetching tab data from URL:", item.tab_url);
 
     try {
       // Call the new function to fetch and parse tab data
@@ -116,9 +119,6 @@ export default function SearchScreen() {
         console.log("Artist:", song.metadata.artist);
         console.log("Type:", song.metadata.type);
         console.log("Number of sections:", song.sections.length);
-
-        // Log the entire Song object as requested
-        console.log("Extracted Song object:", JSON.stringify(song, null, 2));
 
         // Eventually, you would navigate to a details screen with this song
         // navigation.navigate('TabDetail', { song });
