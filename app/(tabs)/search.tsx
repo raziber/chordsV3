@@ -20,12 +20,9 @@ import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { extractJsonFromHtml } from "@/lib/search/extractJsonFromHtml";
-import {
-  filterPreviousSuggestions,
-  filterResults,
-} from "@/lib/search/filterUtils";
+import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
+import { performSearch } from "@/lib/search/performSearch";
 
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
@@ -71,70 +68,19 @@ export default function SearchScreen() {
 
   // Function to perform the actual search and get results
   const performActualSearch = useCallback(async (term: string) => {
-    if (!term.trim()) return;
-
-    // Dismiss keyboard and remove focus from search input
-    Keyboard.dismiss();
-    if (searchInputRef.current) {
-      searchInputRef.current.blur();
-    }
-
-    setIsSearching(true);
-    setSearchResults(null);
-    setParsedResults(null);
-
-    try {
-      // URL encode the search term
-      const encodedSearchTerm = encodeURIComponent(term.trim());
-      const searchUrl = `https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodedSearchTerm}`;
-
-      console.log("Performing actual search:", searchUrl);
-
-      const response = await fetch(searchUrl);
-
-      if (!response.ok) {
-        throw new Error(`Search request failed with status ${response.status}`);
-      }
-
-      // Get the HTML content
-      const htmlContent = await response.text();
-      setSearchResults(htmlContent);
-
-      // Extract JSON data from HTML
-      const extractedJson = extractJsonFromHtml(htmlContent);
-      setParsedResults(extractedJson);
-
-      if (extractedJson) {
-        try {
-          // Try to parse the JSON into an object for the FlatList
-          const parsedResults = JSON.parse(extractedJson);
-
-          // Use our centralized filter function to process results
-          const uniqueResults = filterResults(parsedResults);
-
-          setTabResults(uniqueResults);
-          console.log(
-            `Successfully processed ${uniqueResults.length} unique search results (filtered from ${parsedResults.length} total)`
-          );
-        } catch (parseError) {
-          console.error("Error parsing extracted JSON:", parseError);
-          setTabResults([]);
+    await performSearch(term, {
+      setIsSearching,
+      setSearchResults,
+      setParsedResults,
+      setTabResults,
+      setError,
+      onDismissKeyboard: () => Keyboard.dismiss(),
+      onBlurInput: () => {
+        if (searchInputRef.current) {
+          searchInputRef.current.blur();
         }
-      } else {
-        console.warn("No search results JSON data found in the response");
-        setTabResults([]);
-      }
-    } catch (err) {
-      console.error("Error fetching search results:", err);
-      setError(
-        `Failed to fetch search results: ${
-          err instanceof Error ? err.message : String(err)
-        }`
-      );
-      setTabResults([]);
-    } finally {
-      setIsSearching(false);
-    }
+      },
+    });
   }, []);
 
   // Debounced search to limit API calls
@@ -168,7 +114,7 @@ export default function SearchScreen() {
   );
 
   // Handle explicit search (pressing Enter)
-  const performSearch = useCallback(() => {
+  const handleSearch = useCallback(() => {
     if (searchText.trim()) {
       fetchSuggestionsHandler(searchText);
     }
