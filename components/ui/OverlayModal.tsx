@@ -30,14 +30,7 @@ export const OverlayModal = memo<OverlayModalProps>(
   ({ isVisible, onClose, jsonData }) => {
     const componentId = useRef(`overlay-${++renderCounter}`).current;
     const renderCount = useRef(0);
-
-    // Log render count for debugging
-    console.log(
-      `[DEBUG][${componentId}] Rendering OverlayModal (count: ${++renderCount.current})`
-    );
-    console.log(
-      `[DEBUG][${componentId}] isVisible: ${isVisible}, hasJsonData: ${!!jsonData}`
-    );
+    renderCount.current++;
 
     // Initialize with height when not visible, 0 when visible (no initial offscreen position)
     const slideAnim = useRef(
@@ -47,65 +40,41 @@ export const OverlayModal = memo<OverlayModalProps>(
 
     // Run animation when visibility changes
     useEffect(() => {
-      console.log(
-        `[DEBUG][${componentId}] useEffect triggered, isVisible: ${isVisible}, previous: ${previousVisibility.current}`
-      );
-
       if (isVisible !== previousVisibility.current) {
-        console.log(
-          `[DEBUG][${componentId}] Visibility changed from ${previousVisibility.current} to ${isVisible}`
-        );
         previousVisibility.current = isVisible;
 
         if (isVisible) {
           // Reset value to height before animating if needed
           slideAnim.setValue(height);
-          console.log(`[DEBUG][${componentId}] Starting slide UP animation`);
 
           // Slide up from bottom - fast animation (200ms)
           Animated.timing(slideAnim, {
             toValue: 0,
             duration: 200,
             useNativeDriver: true,
-          }).start(({ finished }) => {
-            console.log(
-              `[DEBUG][${componentId}] Slide UP animation finished: ${finished}`
-            );
-          });
+          }).start();
         } else {
-          console.log(`[DEBUG][${componentId}] Starting slide DOWN animation`);
-
           // Slide back down - also fast
           Animated.timing(slideAnim, {
             toValue: height,
             duration: 200,
             useNativeDriver: true,
-          }).start(({ finished }) => {
-            console.log(
-              `[DEBUG][${componentId}] Slide DOWN animation finished: ${finished}`
-            );
-          });
+          }).start();
         }
       }
     }, [isVisible, slideAnim, componentId]);
 
     // Don't render anything if modal isn't visible
     if (!isVisible) {
-      console.log(`[DEBUG][${componentId}] Not rendering - isVisible is false`);
       return null;
     }
-
-    console.log(`[DEBUG][${componentId}] Rendering modal content`);
 
     return (
       <Modal
         visible={true}
         transparent={true}
         animationType="none"
-        onRequestClose={() => {
-          console.log(`[DEBUG][${componentId}] Modal onRequestClose triggered`);
-          onClose();
-        }}
+        onRequestClose={onClose}
         statusBarTranslucent={true}
       >
         <View style={styles.modalOverlay}>
@@ -125,10 +94,7 @@ export const OverlayModal = memo<OverlayModalProps>(
               <View style={styles.header}>
                 <TouchableOpacity
                   style={styles.closeButton}
-                  onPress={() => {
-                    console.log(`[DEBUG][${componentId}] Close button pressed`);
-                    onClose();
-                  }}
+                  onPress={onClose}
                   activeOpacity={0.7}
                 >
                   <ThemedText style={styles.closeButtonText}>Close</ThemedText>
