@@ -29,6 +29,7 @@ import { fetchTabData } from "@/lib/search/fetchTabData";
 
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
+import { Song } from "@/types/song";
 
 export default function SearchScreen() {
   // State
@@ -45,6 +46,8 @@ export default function SearchScreen() {
   const [tabResults, setTabResults] = useState<TabResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
+  const [selectedSong, setSelectedSong] = useState<Song | null>(null);
+  const [isLoadingTab, setIsLoadingTab] = useState(false);
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -95,16 +98,39 @@ export default function SearchScreen() {
       return;
     }
 
+    setIsLoadingTab(true);
+    setError(null);
+
     console.log("Fetching tab data from URL:", item.tab_url);
 
-    // Call the new function to fetch tab data
-    const tabData = await fetchTabData(item.tab_url);
+    try {
+      // Call the new function to fetch and parse tab data
+      const song = await fetchTabData(item.tab_url);
 
-    // For now, just log the data
-    if (tabData) {
-      console.log("Successfully fetched tab data");
-    } else {
-      console.error("Failed to fetch tab data");
+      if (song) {
+        console.log("Successfully fetched and parsed tab data");
+        setSelectedSong(song);
+
+        // Log some key metadata for verification
+        console.log("Song Title:", song.metadata.title);
+        console.log("Artist:", song.metadata.artist);
+        console.log("Type:", song.metadata.type);
+        console.log("Number of sections:", song.sections.length);
+
+        // Log the entire Song object as requested
+        console.log("Extracted Song object:", JSON.stringify(song, null, 2));
+
+        // Eventually, you would navigate to a details screen with this song
+        // navigation.navigate('TabDetail', { song });
+      } else {
+        console.error("Failed to fetch tab data");
+        setError("Failed to load the tab. Please try again later.");
+      }
+    } catch (err) {
+      console.error("Error in tab fetch process:", err);
+      setError("An error occurred while loading the tab.");
+    } finally {
+      setIsLoadingTab(false);
     }
   }, []);
 
