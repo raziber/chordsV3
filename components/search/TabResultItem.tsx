@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { TouchableOpacity, View, Image, StyleSheet } from "react-native";
-import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
+import { OverlayModal } from "@/components/ui/OverlayModal";
 
 interface TabResultItemProps {
   item: TabResult;
@@ -17,7 +17,7 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   item,
   onPress,
 }) => {
-  const router = useRouter();
+  const [showModal, setShowModal] = useState(false);
 
   // Rating and votes display
   const ratingDisplay = item.rating
@@ -63,58 +63,75 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300";
 
   const handlePress = () => {
+    console.log("[TabResultItem] Item pressed:", item.song_name);
+
+    // Always show the modal overlay with the item data
+    setShowModal(true);
+    console.log("[TabResultItem] setShowModal called with:", true);
+
+    // If there's an onPress handler, also call it
     if (onPress) {
+      console.log("[TabResultItem] onPress prop exists, calling it");
       onPress(item);
-    } else {
-      // Navigate to the tab details screen with the JSON data
-      const jsonData = encodeURIComponent(JSON.stringify(item));
-      router.push({
-        pathname: "/tab-details",
-        params: { jsonData },
-      });
     }
   };
 
+  console.log("[TabResultItem] Rendering with showModal state:", showModal);
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      style={styles.tabResultItem}
-      onPress={handlePress}
-    >
-      <View style={styles.tabResultContainer}>
-        <View style={styles.tabImageContainer}>
-          <ThemedView style={styles.tabImagePlaceholder}>
-            <Image
-              source={{ uri: coverImageUrl || placeholderImageUrl }}
-              style={styles.tabImage}
-              resizeMode={coverImageUrl ? "cover" : "contain"}
-            />
-          </ThemedView>
-        </View>
-
-        <View style={styles.tabContentContainer}>
-          <View style={styles.tabResultHeader}>
-            <ThemedText style={styles.tabSongName}>{item.song_name}</ThemedText>
-            <ThemedText style={styles.tabRating}>
-              {ratingDisplay} {votesDisplay}
-            </ThemedText>
+    <>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        style={styles.tabResultItem}
+        onPress={handlePress}
+      >
+        <View style={styles.tabResultContainer}>
+          <View style={styles.tabImageContainer}>
+            <ThemedView style={styles.tabImagePlaceholder}>
+              <Image
+                source={{ uri: coverImageUrl || placeholderImageUrl }}
+                style={styles.tabImage}
+                resizeMode={coverImageUrl ? "cover" : "contain"}
+              />
+            </ThemedView>
           </View>
 
-          <ThemedText style={styles.tabArtistName}>
-            {item.artist_name}
-          </ThemedText>
-
-          <View style={styles.tabMetadata}>
-            <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
-            {item.difficulty && (
-              <ThemedText style={styles.tabDifficulty}>
-                • {item.difficulty}
+          <View style={styles.tabContentContainer}>
+            <View style={styles.tabResultHeader}>
+              <ThemedText style={styles.tabSongName}>
+                {item.song_name}
               </ThemedText>
-            )}
+              <ThemedText style={styles.tabRating}>
+                {ratingDisplay} {votesDisplay}
+              </ThemedText>
+            </View>
+
+            <ThemedText style={styles.tabArtistName}>
+              {item.artist_name}
+            </ThemedText>
+
+            <View style={styles.tabMetadata}>
+              <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
+              {item.difficulty && (
+                <ThemedText style={styles.tabDifficulty}>
+                  • {item.difficulty}
+                </ThemedText>
+              )}
+            </View>
           </View>
         </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+
+      {/* Overlay Modal */}
+      <OverlayModal
+        isVisible={showModal}
+        onClose={() => {
+          console.log("[TabResultItem] Modal onClose triggered");
+          setShowModal(false);
+        }}
+        jsonData={item}
+      />
+    </>
   );
 };
 
