@@ -113,13 +113,6 @@ export default function SearchScreen() {
     [lastValidSuggestions]
   );
 
-  // Handle explicit search (pressing Enter)
-  const handleSearch = useCallback(() => {
-    if (searchText.trim()) {
-      fetchSuggestionsHandler(searchText);
-    }
-  }, [searchText, fetchSuggestionsHandler]);
-
   // Handle suggestion selection
   const handleSuggestionSelect = useCallback(
     (suggestion: Suggestion) => {
