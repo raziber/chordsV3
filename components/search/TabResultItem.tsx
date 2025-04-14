@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { TouchableOpacity, View, Image, StyleSheet } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -19,64 +19,71 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
 }) => {
   const [showModal, setShowModal] = useState(false);
 
-  // Rating and votes display
-  const ratingDisplay = item.rating
-    ? `★ ${parseFloat(item.rating.toString()).toFixed(1)}`
-    : "";
+  // Memoize computed values to prevent recalculation on each render
+  const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(() => {
+    // Rating and votes display
+    const ratingText = item.rating
+      ? `★ ${parseFloat(item.rating.toString()).toFixed(1)}`
+      : "";
 
-  const votesDisplay = item.votes ? `(${item.votes} votes)` : "";
+    const votesText = item.votes ? `(${item.votes} votes)` : "";
 
-  // Determine which cover image to show
-  let coverImageUrl = null;
+    // Determine which cover image to show
+    let imgUrl = null;
 
-  // Check if album cover exists and has the album cover flag
-  if (
-    item.album_cover &&
-    item.album_cover.has_album_cover &&
-    item.album_cover.web_album_cover
-  ) {
-    // Handle the object structure correctly
-    if (typeof item.album_cover.web_album_cover === "string") {
-      coverImageUrl = item.album_cover.web_album_cover;
-    } else if (item.album_cover.web_album_cover.small) {
-      // If it's an object with a small property
-      coverImageUrl = item.album_cover.web_album_cover.small;
+    // Check if album cover exists and has the album cover flag
+    if (
+      item.album_cover &&
+      item.album_cover.has_album_cover &&
+      item.album_cover.web_album_cover
+    ) {
+      // Handle the object structure correctly
+      if (typeof item.album_cover.web_album_cover === "string") {
+        imgUrl = item.album_cover.web_album_cover;
+      } else if (item.album_cover.web_album_cover.small) {
+        // If it's an object with a small property
+        imgUrl = item.album_cover.web_album_cover.small;
+      }
     }
-  }
-  // Otherwise check if artist cover exists and has the artist cover flag
-  else if (
-    item.artist_cover &&
-    item.artist_cover.has_artist_cover &&
-    item.artist_cover.web_artist_cover
-  ) {
-    // Handle the object structure correctly
-    if (typeof item.artist_cover.web_artist_cover === "string") {
-      coverImageUrl = item.artist_cover.web_artist_cover;
-    } else if (item.artist_cover.web_artist_cover.small) {
-      // If it's an object with a small property
-      coverImageUrl = item.artist_cover.web_artist_cover.small;
+    // Otherwise check if artist cover exists and has the artist cover flag
+    else if (
+      item.artist_cover &&
+      item.artist_cover.has_artist_cover &&
+      item.artist_cover.web_artist_cover
+    ) {
+      // Handle the object structure correctly
+      if (typeof item.artist_cover.web_artist_cover === "string") {
+        imgUrl = item.artist_cover.web_artist_cover;
+      } else if (item.artist_cover.web_artist_cover.small) {
+        // If it's an object with a small property
+        imgUrl = item.artist_cover.web_artist_cover.small;
+      }
     }
-  }
+
+    return {
+      ratingDisplay: ratingText,
+      votesDisplay: votesText,
+      coverImageUrl: imgUrl,
+    };
+  }, [item.rating, item.votes, item.album_cover, item.artist_cover]);
 
   // Use a placeholder if no valid cover image is found
   const placeholderImageUrl =
     "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300";
 
-  const handlePress = () => {
-    console.log("[TabResultItem] Item pressed:", item.song_name);
-
-    // Always show the modal overlay with the item data
+  const handlePress = useCallback(() => {
+    // Set modal visibility to true
     setShowModal(true);
-    console.log("[TabResultItem] setShowModal called with:", true);
 
     // If there's an onPress handler, also call it
     if (onPress) {
-      console.log("[TabResultItem] onPress prop exists, calling it");
       onPress(item);
     }
-  };
+  }, [item, onPress]);
 
-  console.log("[TabResultItem] Rendering with showModal state:", showModal);
+  const handleClose = useCallback(() => {
+    setShowModal(false);
+  }, []);
 
   return (
     <>
@@ -98,7 +105,7 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
 
           <View style={styles.tabContentContainer}>
             <View style={styles.tabResultHeader}>
-              <ThemedText style={styles.tabSongName}>
+              <ThemedText style={styles.tabSongName} numberOfLines={1}>
                 {item.song_name}
               </ThemedText>
               <ThemedText style={styles.tabRating}>
@@ -106,7 +113,7 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
               </ThemedText>
             </View>
 
-            <ThemedText style={styles.tabArtistName}>
+            <ThemedText style={styles.tabArtistName} numberOfLines={1}>
               {item.artist_name}
             </ThemedText>
 
@@ -122,13 +129,10 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
         </View>
       </TouchableOpacity>
 
-      {/* Overlay Modal */}
+      {/* Always render the modal but control visibility with isVisible prop */}
       <OverlayModal
         isVisible={showModal}
-        onClose={() => {
-          console.log("[TabResultItem] Modal onClose triggered");
-          setShowModal(false);
-        }}
+        onClose={handleClose}
         jsonData={item}
       />
     </>
