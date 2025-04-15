@@ -47,14 +47,14 @@ export function TabResultItem({ item, onPress }: TabResultItemProps) {
             <ThemedText style={styles.tabType}>{item.type}</ThemedText>
             <View style={styles.separator} />
             <ThemedText style={styles.rating}>
-              {formatRating(parseFloat(item.rating || "0"))}
+              {formatRating(item.rating || 0)}
             </ThemedText>
           </View>
         </View>
 
-        {typeIcons[item.type?.toLowerCase()] && (
+        {item.type && typeIcons[item.type.toLowerCase()] && (
           <Image
-            source={typeIcons[item.type?.toLowerCase()]}
+            source={typeIcons[item.type.toLowerCase()]}
             style={styles.typeIcon}
           />
         )}
