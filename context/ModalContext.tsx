@@ -13,6 +13,7 @@ const { height } = Dimensions.get("window");
 export type ModalContent = {
   type: "tabDetails";
   data: any;
+  callback?: () => void;
 } | null;
 
 // Interface for the modal context
@@ -35,8 +36,8 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<ModalContent>(null);
   const [isAnimating, setIsAnimating] = useState(false);
 
-  // Animation value - created once and initialized with screen height
-  const slideAnim = React.useRef(new Animated.Value(height)).current;
+  // Animation value - created once and reused
+  const slideAnim = useState(() => new Animated.Value(height))[0];
 
   // Logger for debugging
   useEffect(() => {
@@ -50,8 +51,20 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         newContent?.data ? JSON.stringify(newContent.data).length : 0
       } bytes`
     );
+
+    // First set the content
     setContent(newContent);
-    setIsVisible(true);
+
+    // Then trigger visibility change which will start the animation
+    setTimeout(() => {
+      setIsVisible(true);
+
+      // Execute callback when modal becomes visible
+      if (newContent?.callback) {
+        console.log(`[ModalContext] Executing visibility callback`);
+        setTimeout(newContent.callback, 250);
+      }
+    }, 50);
   };
 
   const hideModal = () => {
@@ -63,7 +76,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
       if (!isVisible) {
         setContent(null);
       }
-    }, 300); // Match animation duration
+    }, 350); // A bit longer than animation duration to ensure completion
   };
 
   const value = {

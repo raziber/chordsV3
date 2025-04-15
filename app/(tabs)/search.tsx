@@ -128,10 +128,19 @@ export default function SearchScreen() {
           // Store the song data locally for possible future use
           setSelectedSong(song);
 
-          // Show the modal using our context
+          // Show the modal using our context, then remove loading state
           showModal({
             type: "tabDetails",
             data: song,
+            callback: () => {
+              // Only hide the loading state after modal is visible
+              setTimeout(() => {
+                console.log(
+                  "[SearchScreen] Hiding loading state after modal is shown"
+                );
+                setIsLoadingTab(false);
+              }, 100);
+            },
           });
 
           // Log some key metadata for verification
@@ -142,12 +151,11 @@ export default function SearchScreen() {
         } else {
           console.error("Failed to fetch tab data");
           setError("Failed to load the tab. Please try again later.");
+          setIsLoadingTab(false);
         }
       } catch (err) {
         console.error("Error in tab fetch process:", err);
         setError("An error occurred while loading the tab.");
-      } finally {
-        console.log("[SearchScreen] Setting loading state to false");
         setIsLoadingTab(false);
       }
     },
