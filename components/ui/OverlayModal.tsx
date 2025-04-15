@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect } from "react";
 import {
   View,
   ScrollView,
@@ -12,114 +12,73 @@ import {
 } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-
-// Single instance counter - we should only have one instance of this component
-let instanceCounter = 0;
-
-interface OverlayModalProps {
-  isVisible: boolean;
-  onClose: () => void;
-  jsonData: any;
-}
+import { useModal } from "@/context/ModalContext";
 
 const { height } = Dimensions.get("window");
 
-// Track if component is mounted to avoid memory leaks
-let isComponentMounted = false;
-
-export function OverlayModal({
-  isVisible,
-  onClose,
-  jsonData,
-}: OverlayModalProps) {
-  // Use a instance ID to track this specific instance
-  const instanceId = useRef(`overlay-${++instanceCounter}`).current;
-  const [isAnimating, setIsAnimating] = useState(false);
-
-  // Animation value
-  const slideAnim = useRef(new Animated.Value(height)).current;
-
-  // Log when component is first created
-  useEffect(() => {
-    console.log(
-      `[OverlayModal ${instanceId}] Component mounted, isVisible=${isVisible}`
-    );
-
-    // Set module-level mounted flag
-    if (isComponentMounted) {
-      console.warn(
-        `WARNING: Multiple OverlayModal instances detected! This one is: ${instanceId}`
-      );
-    } else {
-      isComponentMounted = true;
-    }
-
-    // Cleanup when component unmounts
-    return () => {
-      console.log(`[OverlayModal ${instanceId}] Component unmounting`);
-      isComponentMounted = false;
-    };
-  }, [instanceId]);
+export function OverlayModal() {
+  // Use the modal context instead of props
+  const {
+    isVisible,
+    content,
+    hideModal,
+    slideAnim,
+    isAnimating,
+    setIsAnimating,
+  } = useModal();
+  const jsonData = content?.data;
 
   // Handle visibility changes and animations
   useEffect(() => {
-    console.log(
-      `[OverlayModal ${instanceId}] Visibility changed to: ${isVisible}`
-    );
+    console.log(`[OverlayModal] Visibility changed to: ${isVisible}`);
 
     if (isVisible) {
       // Reset position before animating in
       slideAnim.setValue(height);
       setIsAnimating(true);
 
-      console.log(`[OverlayModal ${instanceId}] Starting show animation`);
+      console.log(`[OverlayModal] Starting show animation`);
       Animated.timing(slideAnim, {
         toValue: 0,
         duration: 300,
         useNativeDriver: true,
       }).start(({ finished }) => {
         setIsAnimating(false);
-        console.log(
-          `[OverlayModal ${instanceId}] Show animation finished: ${finished}`
-        );
+        console.log(`[OverlayModal] Show animation finished: ${finished}`);
       });
     } else if (isAnimating) {
-      console.log(`[OverlayModal ${instanceId}] Starting hide animation`);
+      console.log(`[OverlayModal] Starting hide animation`);
       Animated.timing(slideAnim, {
         toValue: height,
         duration: 300,
         useNativeDriver: true,
       }).start(({ finished }) => {
         setIsAnimating(false);
-        console.log(
-          `[OverlayModal ${instanceId}] Hide animation finished: ${finished}`
-        );
+        console.log(`[OverlayModal] Hide animation finished: ${finished}`);
       });
     }
-  }, [isVisible, slideAnim, instanceId]);
+  }, [isVisible, slideAnim]);
 
   // Log data updates
   useEffect(() => {
     if (jsonData) {
       console.log(
-        `[OverlayModal ${instanceId}] Data updated, size: ${
+        `[OverlayModal] Data updated, size: ${
           JSON.stringify(jsonData).length
         } bytes`
       );
     } else {
-      console.log(`[OverlayModal ${instanceId}] No data present`);
+      console.log(`[OverlayModal] No data present`);
     }
-  }, [jsonData, instanceId]);
+  }, [jsonData]);
 
   // Don't render the Modal at all if not visible and not animating
   if (!isVisible && !isAnimating) {
-    console.log(
-      `[OverlayModal ${instanceId}] Skipping render - not visible or animating`
-    );
+    console.log(`[OverlayModal] Skipping render - not visible or animating`);
     return null;
   }
 
-  console.log(`[OverlayModal ${instanceId}] Rendering modal`);
+  console.log(`[OverlayModal] Rendering modal`);
 
   return (
     <Modal
@@ -127,10 +86,8 @@ export function OverlayModal({
       transparent={true}
       animationType="none"
       onRequestClose={() => {
-        console.log(
-          `[OverlayModal ${instanceId}] Modal request close (back button/gesture)`
-        );
-        onClose();
+        console.log(`[OverlayModal] Modal request close (back button/gesture)`);
+        hideModal();
       }}
       statusBarTranslucent={true}
     >
@@ -138,8 +95,8 @@ export function OverlayModal({
         {/* Background press handler - separate from content */}
         <TouchableWithoutFeedback
           onPress={() => {
-            console.log(`[OverlayModal ${instanceId}] Background pressed`);
-            onClose();
+            console.log(`[OverlayModal] Background pressed`);
+            hideModal();
           }}
         >
           <View style={styles.backdropTouchable} />
@@ -157,10 +114,8 @@ export function OverlayModal({
               <TouchableOpacity
                 style={styles.closeButton}
                 onPress={() => {
-                  console.log(
-                    `[OverlayModal ${instanceId}] Close button pressed`
-                  );
-                  onClose();
+                  console.log(`[OverlayModal] Close button pressed`);
+                  hideModal();
                 }}
                 activeOpacity={0.7}
               >
@@ -168,18 +123,6 @@ export function OverlayModal({
               </TouchableOpacity>
               <ThemedText style={styles.title}>Tab Details</ThemedText>
               <View style={styles.placeholder} />
-            </View>
-
-            {/* Debug view - can be removed once we're confident the issue is fixed */}
-            <View style={styles.debugContainer}>
-              <Text style={styles.debugText}>
-                Instance ID: {instanceId}
-                {"\n"}
-                Modal visible: {isVisible ? "Yes" : "No"}
-                {"\n"}
-                Data size: {jsonData ? JSON.stringify(jsonData).length : 0}{" "}
-                bytes
-              </Text>
             </View>
 
             <ScrollView

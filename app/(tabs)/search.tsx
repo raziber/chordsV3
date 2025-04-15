@@ -19,7 +19,6 @@ import { ThemedText } from "@/components/ThemedText";
 import { SuggestionItem } from "@/components/search/SuggestionItem";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
-import { OverlayModal } from "@/components/ui/OverlayModal";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -27,12 +26,16 @@ import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
 import { performSearch } from "@/lib/search/performSearch";
 import { fetchTabData } from "@/lib/search/fetchTabData";
+import { useModal } from "@/context/ModalContext";
 
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
 import { Song } from "@/types/song";
 
 export default function SearchScreen() {
+  // Modal context
+  const { showModal, hideModal } = useModal();
+
   // State
   const [searchText, setSearchText] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -49,7 +52,6 @@ export default function SearchScreen() {
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isLoadingTab, setIsLoadingTab] = useState(false);
-  const [isOverlayVisible, setIsOverlayVisible] = useState(false);
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -91,109 +93,66 @@ export default function SearchScreen() {
     });
   }, []);
 
-  // Handle tab result selection
-  const handleTabResultPress = useCallback(async (item: TabResult) => {
-    console.log(
-      "------------- Selected tab:",
-      item.song_name,
-      "by",
-      item.artist_name
-    );
+  // Handle tab result selection - updated to use modal context
+  const handleTabResultPress = useCallback(
+    async (item: TabResult) => {
+      console.log(
+        "------------- Selected tab:",
+        item.song_name,
+        "by",
+        item.artist_name
+      );
 
-    if (!item.tab_url) {
-      console.error("No tab URL available for this result");
-      return;
-    }
-
-    // Show loading state but don't show overlay yet
-    console.log(
-      "[SearchScreen] Setting loading state to true, starting tab fetch"
-    );
-    setIsLoadingTab(true);
-    setError(null);
-
-    try {
-      // Call the function to fetch and parse tab data
-      console.log(`[SearchScreen] Fetching tab data from: ${item.tab_url}`);
-      const song = await fetchTabData(item.tab_url);
-
-      if (song) {
-        console.log("[SearchScreen] Successfully fetched and parsed tab data");
-
-        console.log("[SearchScreen] Setting selectedSong state");
-        // First set the selected song
-        setSelectedSong(song);
-
-        console.log("[SearchScreen] Setting isOverlayVisible to TRUE");
-        // Only show the overlay AFTER we have the full song data
-        setIsOverlayVisible(true);
-
-        // Log some key metadata for verification
-        console.log("Song Title:", song.metadata.title);
-        console.log("Artist:", song.metadata.artist);
-        console.log("Type:", song.metadata.type);
-        console.log("Number of sections:", song.sections.length);
-      } else {
-        console.error("Failed to fetch tab data");
-        setError("Failed to load the tab. Please try again later.");
+      if (!item.tab_url) {
+        console.error("No tab URL available for this result");
+        return;
       }
-    } catch (err) {
-      console.error("Error in tab fetch process:", err);
-      setError("An error occurred while loading the tab.");
-    } finally {
-      console.log("[SearchScreen] Setting loading state to false");
-      setIsLoadingTab(false);
-    }
-  }, []);
 
-  // Handle closing the overlay
-  const handleCloseOverlay = useCallback(() => {
-    // First, hide the modal
-    console.log("[SearchScreen] Setting isOverlayVisible to FALSE");
-    setIsOverlayVisible(false);
-
-    // After animation completes, reset the song data
-    console.log(
-      "[SearchScreen] Scheduling selectedSong cleanup after animation"
-    );
-    // This prevents the "layering" effect when reopening
-    setTimeout(() => {
+      // Show loading state
       console.log(
-        "[SearchScreen] Cleaning up selectedSong state (setting to null)"
+        "[SearchScreen] Setting loading state to true, starting tab fetch"
       );
-      setSelectedSong(null);
-    }, 300);
-  }, []);
+      setIsLoadingTab(true);
+      setError(null);
 
-  // Effect to monitor overlay state changes
-  useEffect(() => {
-    console.log(
-      `[SearchScreen] Overlay visibility changed: ${isOverlayVisible}`
-    );
-  }, [isOverlayVisible]);
+      try {
+        // Call the function to fetch and parse tab data
+        console.log(`[SearchScreen] Fetching tab data from: ${item.tab_url}`);
+        const song = await fetchTabData(item.tab_url);
 
-  // Effect to monitor song data changes
-  useEffect(() => {
-    if (selectedSong) {
-      console.log(
-        `[SearchScreen] Selected song updated: ${selectedSong.metadata.title}`
-      );
-    } else {
-      console.log("[SearchScreen] Selected song cleared");
-    }
-  }, [selectedSong]);
+        if (song) {
+          console.log(
+            "[SearchScreen] Successfully fetched and parsed tab data"
+          );
 
-  // Show loading indicator separately from the overlay
-  const renderLoadingIndicator = () => {
-    if (!isLoadingTab) return null;
+          // Store the song data locally for possible future use
+          setSelectedSong(song);
 
-    return (
-      <ThemedView style={styles.loadingOverlay}>
-        <ActivityIndicator size="large" color={accentColor} />
-        <ThemedText style={styles.loadingText}>Loading tab...</ThemedText>
-      </ThemedView>
-    );
-  };
+          // Show the modal using our context
+          showModal({
+            type: "tabDetails",
+            data: song,
+          });
+
+          // Log some key metadata for verification
+          console.log("Song Title:", song.metadata.title);
+          console.log("Artist:", song.metadata.artist);
+          console.log("Type:", song.metadata.type);
+          console.log("Number of sections:", song.sections.length);
+        } else {
+          console.error("Failed to fetch tab data");
+          setError("Failed to load the tab. Please try again later.");
+        }
+      } catch (err) {
+        console.error("Error in tab fetch process:", err);
+        setError("An error occurred while loading the tab.");
+      } finally {
+        console.log("[SearchScreen] Setting loading state to false");
+        setIsLoadingTab(false);
+      }
+    },
+    [showModal]
+  );
 
   // Debounced search to limit API calls
   useEffect(() => {
@@ -243,6 +202,18 @@ export default function SearchScreen() {
     },
     [performActualSearch]
   );
+
+  // Show loading indicator separately from the overlay
+  const renderLoadingIndicator = () => {
+    if (!isLoadingTab) return null;
+
+    return (
+      <ThemedView style={styles.loadingOverlay}>
+        <ActivityIndicator size="large" color={accentColor} />
+        <ThemedText style={styles.loadingText}>Loading tab...</ThemedText>
+      </ThemedView>
+    );
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor }}>
@@ -346,13 +317,6 @@ export default function SearchScreen() {
                 />
               </View>
             )}
-
-          {/* Song Detail Overlay - Only shown when data is ready */}
-          <OverlayModal
-            isVisible={isOverlayVisible}
-            onClose={handleCloseOverlay}
-            jsonData={selectedSong}
-          />
 
           {/* Separate loading indicator */}
           {renderLoadingIndicator()}
