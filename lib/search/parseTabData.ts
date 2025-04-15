@@ -37,23 +37,20 @@ function extractMetadata(tabData: any): SongMetadata {
     title: tabData.tab.song_name || "Unknown Title",
     artist: tabData.tab.artist_name || "Unknown Artist",
     sourceUrl: tabData.tab.tab_url || "",
+    songId: tabData.tab.song_id || "",
+    version: tabData.tab.version || "",
   };
 
   // Add other available fields
-  if (tabData.tab.song_id) metadata.songId = tabData.tab.song_id;
   if (tabData.tab.artist_id) metadata.artistId = tabData.tab.artist_id;
   if (tabData.tab.date) metadata.creationDate = tabData.tab.date;
   if (tabData.tab.date_update) metadata.updateDate = tabData.tab.date_update;
   if (tabData.tab.difficulty) metadata.difficulty = tabData.tab.difficulty;
   if (tabData.tab.tonality_name) metadata.key = tabData.tab.tonality_name;
   if (tabData.tab.type) metadata.type = tabData.tab.type;
-  if (tabData.tab.version) metadata.version = tabData.tab.version;
   if (tabData.tab.votes) metadata.votes = tabData.tab.votes;
   if (tabData.tab.rating) metadata.rating = tabData.tab.rating;
   if (tabData.tab.artist_url) metadata.artistUrl = tabData.tab.artist_url;
-  if (tabData.tab.username) metadata.username = tabData.tab.username;
-  if (tabData.tab.user_iq) metadata.userIq = tabData.tab.user_iq;
-
   if (tabData.tab_view.meta.capo) metadata.capo = tabData.tab_view.meta.capo;
 
   if (tabData.tab_view.meta.tuning) {
@@ -63,6 +60,7 @@ function extractMetadata(tabData: any): SongMetadata {
       index: tabData.tab_view.meta.tuning.index || 1,
     };
   }
+
   // Extract additional metadata if available
   if (tabData.tab_view.wiki_tab.content) {
     extractAdditionalMetadata(tabData.tab_view.wiki_tab.content, metadata);
