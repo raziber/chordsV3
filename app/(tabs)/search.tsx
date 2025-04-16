@@ -19,6 +19,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { SuggestionItem } from "@/components/search/SuggestionItem";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
+import { SongDetailModal } from "@/components/modals/SongDetailModal";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -48,6 +49,7 @@ export default function SearchScreen() {
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isLoadingTab, setIsLoadingTab] = useState(false);
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -113,6 +115,7 @@ export default function SearchScreen() {
       if (song) {
         console.log("Successfully fetched and parsed tab data");
         setSelectedSong(song);
+        setIsDetailModalVisible(true);
 
         // Log some key metadata for verification
         console.log("Song Title:", song.metadata.title);
@@ -287,6 +290,15 @@ export default function SearchScreen() {
             )}
         </ThemedView>
       </KeyboardAvoidingView>
+
+      {/* Song Detail Modal */}
+      {selectedSong && (
+        <SongDetailModal
+          isVisible={isDetailModalVisible}
+          song={selectedSong}
+          onClose={() => setIsDetailModalVisible(false)}
+        />
+      )}
     </SafeAreaView>
   );
 }

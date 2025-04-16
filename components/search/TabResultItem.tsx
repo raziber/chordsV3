@@ -1,15 +1,8 @@
-import React, {
-  useState,
-  useCallback,
-  useMemo,
-  useRef,
-  useEffect,
-} from "react";
+import React, { useCallback, useMemo, useRef, useEffect } from "react";
 import { TouchableOpacity, View, Image, StyleSheet, Text } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
-import { OverlayModal } from "@/components/ui/OverlayModal";
 
 // Debug counter to track component instances
 let instanceCounter = 0;
@@ -28,26 +21,13 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
 }) => {
   const instanceId = useRef(`tabitem-${++instanceCounter}`).current;
   const renderCount = useRef(0);
-  const [showModal, setShowModal] = useState(false);
 
   console.log(
     `[DEBUG][${instanceId}] Rendering TabResultItem (count: ${++renderCount.current})`
   );
   console.log(
-    `[DEBUG][${instanceId}] Song: ${item.song_name}, Artist: ${item.artist_name}, showModal: ${showModal}`
+    `[DEBUG][${instanceId}] Song: ${item.song_name}, Artist: ${item.artist_name}`
   );
-
-  // Track state changes between renders
-  const prevShowModal = useRef(showModal);
-  useEffect(() => {
-    // Only log if state changed
-    if (prevShowModal.current !== showModal) {
-      console.log(
-        `[DEBUG][${instanceId}] showModal changed: ${prevShowModal.current} → ${showModal}`
-      );
-      prevShowModal.current = showModal;
-    }
-  }, [showModal, instanceId]);
 
   // Memoize computed values to prevent recalculation on each render
   const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(() => {
@@ -112,9 +92,6 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   const handlePress = useCallback(() => {
     console.log(`[DEBUG][${instanceId}] Item pressed: ${item.song_name}`);
 
-    // Set modal visibility to true
-    setShowModal(true);
-
     // If there's an onPress handler, also call it
     if (onPress) {
       console.log(`[DEBUG][${instanceId}] Calling parent onPress handler`);
@@ -122,67 +99,53 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     }
   }, [item, onPress, instanceId]);
 
-  const handleClose = useCallback(() => {
-    console.log(`[DEBUG][${instanceId}] Modal closing`);
-    setShowModal(false);
-  }, [instanceId]);
-
   return (
-    <>
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={styles.tabResultItem}
-        onPress={handlePress}
-      >
-        <View style={styles.tabResultContainer}>
-          <View style={styles.tabImageContainer}>
-            <ThemedView style={styles.tabImagePlaceholder}>
-              <Image
-                source={{ uri: coverImageUrl || placeholderImageUrl }}
-                style={styles.tabImage}
-                resizeMode={coverImageUrl ? "cover" : "contain"}
-              />
-            </ThemedView>
-          </View>
-
-          <View style={styles.tabContentContainer}>
-            <View style={styles.tabResultHeader}>
-              <ThemedText style={styles.tabSongName} numberOfLines={1}>
-                {item.song_name}
-              </ThemedText>
-              <ThemedText style={styles.tabRating}>
-                {ratingDisplay} {votesDisplay}
-              </ThemedText>
-            </View>
-
-            <ThemedText style={styles.tabArtistName} numberOfLines={1}>
-              {item.artist_name}
-            </ThemedText>
-
-            <View style={styles.tabMetadata}>
-              <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
-              {item.difficulty && (
-                <ThemedText style={styles.tabDifficulty}>
-                  • {item.difficulty}
-                </ThemedText>
-              )}
-            </View>
-
-            {/* Small debug indicator */}
-            <Text style={styles.debugIndicator}>
-              #{instanceId.split("-")[1]} (renders: {renderCount.current})
-            </Text>
-          </View>
+    <TouchableOpacity
+      activeOpacity={0.7}
+      style={styles.tabResultItem}
+      onPress={handlePress}
+    >
+      <View style={styles.tabResultContainer}>
+        <View style={styles.tabImageContainer}>
+          <ThemedView style={styles.tabImagePlaceholder}>
+            <Image
+              source={{ uri: coverImageUrl || placeholderImageUrl }}
+              style={styles.tabImage}
+              resizeMode={coverImageUrl ? "cover" : "contain"}
+            />
+          </ThemedView>
         </View>
-      </TouchableOpacity>
 
-      {/* Always render the modal but control visibility with isVisible prop */}
-      <OverlayModal
-        isVisible={showModal}
-        onClose={handleClose}
-        jsonData={item}
-      />
-    </>
+        <View style={styles.tabContentContainer}>
+          <View style={styles.tabResultHeader}>
+            <ThemedText style={styles.tabSongName} numberOfLines={1}>
+              {item.song_name}
+            </ThemedText>
+            <ThemedText style={styles.tabRating}>
+              {ratingDisplay} {votesDisplay}
+            </ThemedText>
+          </View>
+
+          <ThemedText style={styles.tabArtistName} numberOfLines={1}>
+            {item.artist_name}
+          </ThemedText>
+
+          <View style={styles.tabMetadata}>
+            <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
+            {item.difficulty && (
+              <ThemedText style={styles.tabDifficulty}>
+                • {item.difficulty}
+              </ThemedText>
+            )}
+          </View>
+
+          {/* Small debug indicator */}
+          <Text style={styles.debugIndicator}>
+            #{instanceId.split("-")[1]} (renders: {renderCount.current})
+          </Text>
+        </View>
+      </View>
+    </TouchableOpacity>
   );
 };
 
