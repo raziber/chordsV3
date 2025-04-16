@@ -56,7 +56,7 @@ export interface SongMetadata {
 
 export interface Song {
   metadata: SongMetadata;
-  preIntro?: Section;
+  preIntro?: String | null; // Optional pre-intro content
   sections: Section[];
   rawData?: any; // Store the original raw data for reference
 }
