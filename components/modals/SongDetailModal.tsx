@@ -161,6 +161,16 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 </View>
               </View>
 
+              {/* Pre-intro content if available */}
+              {song.preIntro && (
+                <View style={styles.section}>
+                  <ThemedText style={styles.sectionName}>Pre-Intro</ThemedText>
+                  <ThemedText style={styles.lineContent}>
+                    {song.preIntro}
+                  </ThemedText>
+                </View>
+              )}
+
               {/* Song Sections */}
               {song.sections.map((section, index) => (
                 <View key={`section-${index}`} style={styles.section}>
@@ -273,7 +283,7 @@ const styles = StyleSheet.create({
   sectionName: {
     fontSize: 16,
     fontFamily: "Inter_18pt-Bold",
-    backgroundColor: "#f0f0f0",
+    backgroundColor: "#3e3e3e",
     padding: 8,
     borderRadius: 4,
     marginBottom: 8,

@@ -15,11 +15,15 @@ export function parseTabData(tabData: any): Song | null {
     // Extract metadata
     const metadata = extractMetadata(tabData);
 
+    // Extract pre intro content if available
+    const preIntro = extractPreIntroContent(tabData);
+
     // Extract content sections
     const sections = extractSections(tabData);
 
     return {
       metadata,
+      preIntro,
       sections,
       rawData: tabData, // Save original data for reference
     };
@@ -102,6 +106,34 @@ function extractAdditionalMetadata(
   if (timeSignatureMatch) {
     metadata.timeSignature = timeSignatureMatch[1];
   }
+}
+
+/**
+ * @abstract Extract pre-intro content if available
+ *
+ * This function looks for a [Intro]] in the content string.
+ * Anything before the first [Intro] is considered pre-intro content.
+ * It returns the pre-intro content as a string or null if not found.
+ */
+function extractPreIntroContent(tabData: any): string | null {
+  if (tabData.tab_view.wiki_tab.content) {
+    const contentStr =
+      typeof tabData.tab_view.wiki_tab.content === "string"
+        ? tabData.tab_view.wiki_tab.content
+        : JSON.stringify(tabData.tab_view.wiki_tab.content);
+
+    // Find the first [Intro] section, could be uppercase or lowercase, could have extra spaces
+    const introRegex = /\[Intro\s*\]/i;
+    const introMatch = contentStr.match(introRegex);
+    if (introMatch) {
+      const introIndex = introMatch.index || -1;
+      console.log("Found intro at index:", introIndex);
+      // Extract everything before the first [Intro]
+      return contentStr.substring(0, introIndex).trim();
+    }
+  }
+  console.log("No pre intro found in content.");
+  return null;
 }
 
 /**
