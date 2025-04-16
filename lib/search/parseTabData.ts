@@ -25,8 +25,11 @@ export function parseTabData(tabData: any): Song | null {
     // Split content into pre-intro and main parts
     const { preIntro, mainContent } = splitContentAtIntro(content);
 
+    // Remove the footer section if it exists
+    const cleanContent = removeFooterSection(mainContent);
+
     // Extract content sections
-    const sections = extractSections(mainContent);
+    const sections = extractSections(cleanContent);
 
     return {
       metadata,
@@ -38,6 +41,25 @@ export function parseTabData(tabData: any): Song | null {
     console.error("Error parsing tab data:", error);
     return null;
   }
+}
+
+/**
+ * Remove the footer section that's surrounded by asterisks
+ * @param content The content string to process
+ * @returns The content string with the footer section removed
+ */
+function removeFooterSection(content: string): string {
+  // Look for a pattern of multiple asterisks followed by content and then multiple asterisks
+  const footerRegex = /\*{3,}[\s\S]*?\*{3,}/;
+  const footerMatch = content.match(footerRegex);
+
+  if (footerMatch) {
+    // Remove the footer section
+    console.log("Found and removing footer section");
+    return content.replace(footerRegex, "").trim();
+  }
+
+  return content;
 }
 
 /**
