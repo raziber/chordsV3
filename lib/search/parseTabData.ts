@@ -1,4 +1,5 @@
 import { Song, SongMetadata, Section, Line } from "@/types/song";
+import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 /**
  * Parse the raw tab data into a structured Song object
@@ -15,11 +16,13 @@ export function parseTabData(tabData: any): Song | null {
     // Extract metadata
     const metadata = extractMetadata(tabData);
 
+    const content = getContent(tabData);
+
     // Extract pre intro content if available
-    const preIntro = extractPreIntroContent(tabData);
+    const preIntro = extractPreIntroContent(content);
 
     // Extract content sections
-    const sections = extractSections(tabData);
+    const sections = extractSections(content);
 
     return {
       metadata,
@@ -31,6 +34,27 @@ export function parseTabData(tabData: any): Song | null {
     console.error("Error parsing tab data:", error);
     return null;
   }
+}
+
+/**
+ * Get the content from the tab data
+ * @param tabData The raw tab data from the API
+ * @returns The content string or null if not found
+ */
+function getContent(tabData: any): string | null {
+  if (tabData.tab_view.wiki_tab.content) {
+    const contentStr =
+      typeof tabData.tab_view.wiki_tab.content === "string"
+        ? tabData.tab_view.wiki_tab.content
+        : JSON.stringify(tabData.tab_view.wiki_tab.content);
+
+    // Check if the content is empty or not
+    if (contentStr.trim()) {
+      return contentStr;
+    }
+  }
+  console.log("No content found in tab data.");
+  return null;
 }
 
 /**
@@ -115,25 +139,16 @@ function extractAdditionalMetadata(
  * Anything before the first [Intro] is considered pre-intro content.
  * It returns the pre-intro content as a string or null if not found.
  */
-function extractPreIntroContent(tabData: any): string | null {
-  if (tabData.tab_view.wiki_tab.content) {
-    const contentStr =
-      typeof tabData.tab_view.wiki_tab.content === "string"
-        ? tabData.tab_view.wiki_tab.content
-        : JSON.stringify(tabData.tab_view.wiki_tab.content);
-
-    // Find the first [Intro] section, could be uppercase or lowercase, could have extra spaces
-    const introRegex = /\[Intro\s*\]/i;
-    const introMatch = contentStr.match(introRegex);
-    if (introMatch) {
-      const introIndex = introMatch.index || -1;
-      console.log("Found intro at index:", introIndex);
-      // Extract everything before the first [Intro]
-      return contentStr.substring(0, introIndex).trim();
-    }
+function extractPreIntroContent(content: String): string | null {
+  // Find the first [Intro] section, could be uppercase or lowercase, could have extra spaces
+  const introRegex = /\[Intro\s*\]/i;
+  const introMatch = content.match(introRegex);
+  if (introMatch) {
+    const introIndex = introMatch.index || -1;
+    console.log("Found intro at index:", introIndex);
+    // Extract everything before the first [Intro]
+    return content.substring(0, introIndex).trim();
   }
-  console.log("No pre intro found in content.");
-  return null;
 }
 
 /**
