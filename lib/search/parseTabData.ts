@@ -17,12 +17,16 @@ export function parseTabData(tabData: any): Song | null {
     const metadata = extractMetadata(tabData);
 
     const content = getContent(tabData);
+    if (!content) {
+      console.error("No content found in tab data");
+      return null;
+    }
 
-    // Extract pre intro content if available
-    const preIntro = extractPreIntroContent(content);
+    // Split content into pre-intro and main parts
+    const { preIntro, mainContent } = splitContentAtIntro(content);
 
     // Extract content sections
-    const sections = extractSections(content);
+    const sections = extractSections(mainContent);
 
     return {
       metadata,
@@ -34,6 +38,40 @@ export function parseTabData(tabData: any): Song | null {
     console.error("Error parsing tab data:", error);
     return null;
   }
+}
+
+/**
+ * Split content into pre-intro and main content parts
+ * @param content The full content string
+ * @returns An object with preIntro and mainContent parts
+ */
+function splitContentAtIntro(content: string): {
+  preIntro: string | null;
+  mainContent: string;
+} {
+  // Find the first [Intro] section, could be uppercase or lowercase, could have extra spaces
+  const introRegex = /\[Intro\s*\]/i;
+  const introMatch = content.match(introRegex);
+
+  if (introMatch) {
+    const introIndex = introMatch.index || 0;
+    console.log("Found intro at index:", introIndex);
+    // Extract everything before the first [Intro]
+    const preIntro = content.substring(0, introIndex).trim();
+    // Extract everything from [Intro] onwards
+    const mainContent = content.substring(introIndex);
+
+    return {
+      preIntro: preIntro.length > 0 ? preIntro : null,
+      mainContent,
+    };
+  }
+
+  console.log("No intro found in content.");
+  return {
+    preIntro: null,
+    mainContent: content,
+  };
 }
 
 /**
@@ -133,57 +171,35 @@ function extractAdditionalMetadata(
 }
 
 /**
- * @abstract Extract pre-intro content if available
- *
- * This function looks for a [Intro]] in the content string.
- * Anything before the first [Intro] is considered pre-intro content.
- * It returns the pre-intro content as a string or null if not found.
- */
-function extractPreIntroContent(content: String): string | null {
-  // Find the first [Intro] section, could be uppercase or lowercase, could have extra spaces
-  const introRegex = /\[Intro\s*\]/i;
-  const introMatch = content.match(introRegex);
-  if (introMatch) {
-    const introIndex = introMatch.index || -1;
-    console.log("Found intro at index:", introIndex);
-    // Extract everything before the first [Intro]
-    return content.substring(0, introIndex).trim();
-  }
-}
-
-/**
  * Extract content sections from the tab data
+ * @param content The content string to parse (should start from the first section)
+ * @returns Array of parsed sections
  */
-function extractSections(tabData: any): Section[] {
+function extractSections(content: string): Section[] {
   const sections: Section[] = [];
 
   // If there's a content field, parse it into sections
-  if (tabData.content) {
-    const contentStr =
-      typeof tabData.content === "string"
-        ? tabData.content
-        : JSON.stringify(tabData.content);
-
+  if (content) {
     // Split content by common section headers (e.g., [Verse], [Chorus])
     const sectionRegex = /\[(.*?)\]/g;
     let sectionMatch;
     let lastIndex = 0;
 
-    while ((sectionMatch = sectionRegex.exec(contentStr)) !== null) {
+    while ((sectionMatch = sectionRegex.exec(content)) !== null) {
       const sectionName = sectionMatch[1].trim();
       const startIndex = sectionMatch.index + sectionMatch[0].length;
 
       // If this is not the first section, add the previous section content
       if (sectionMatch.index > 0 && lastIndex < sectionMatch.index) {
-        const previousContent = contentStr
+        const previousContent = content
           .substring(lastIndex, sectionMatch.index)
           .trim();
 
         if (previousContent) {
           if (lastIndex === 0) {
-            // This would be pre-intro content
+            // This is content before the first section tag but after [Intro]
             sections.push({
-              name: "Pre-Intro",
+              name: "Pre-Section",
               lines: parseContentIntoLines(previousContent),
             });
           } else {
@@ -199,11 +215,11 @@ function extractSections(tabData: any): Section[] {
       }
 
       // Find where the next section starts, or use the end of string
-      const nextMatch = sectionRegex.exec(contentStr);
-      let endIndex = nextMatch ? nextMatch.index : contentStr.length;
+      const nextMatch = sectionRegex.exec(content);
+      let endIndex = nextMatch ? nextMatch.index : content.length;
       sectionRegex.lastIndex = sectionMatch.index + 1; // Reset regex to find next section from current position
 
-      const sectionContent = contentStr.substring(startIndex, endIndex).trim();
+      const sectionContent = content.substring(startIndex, endIndex).trim();
 
       sections.push({
         name: sectionName,
@@ -214,10 +230,10 @@ function extractSections(tabData: any): Section[] {
     }
 
     // If there are no section markers but there is content
-    if (sections.length === 0 && contentStr.trim()) {
+    if (sections.length === 0 && content.trim()) {
       sections.push({
         name: "Main",
-        lines: parseContentIntoLines(contentStr),
+        lines: parseContentIntoLines(content),
       });
     }
   }
