@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   metadataDetails: {
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#3e3e3e",
     borderRadius: 8,
     padding: 12,
   },
