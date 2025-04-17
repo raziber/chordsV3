@@ -11,7 +11,10 @@ module.exports = {
       },
     ],
   },
-  testMatch: ['**/lib/search/parsing/song/__tests__/**/*.test.ts'],
+  testMatch: [
+    '**/lib/search/parsing/song/__tests__/**/*.test.ts',
+    '**/lib/search/parsing/song/**/__tests__/**/*.test.ts',
+  ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
