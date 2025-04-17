@@ -19,6 +19,7 @@ export interface Line {
 export interface Section {
   name: string;
   lines: Line[];
+  value?: string; // Raw content of the section
   instructions?: string; // e.g., "x2", "let ring", etc.
 }
 

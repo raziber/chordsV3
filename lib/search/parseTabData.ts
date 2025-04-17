@@ -202,60 +202,52 @@ function extractSections(content: string): Section[] {
 
   // If there's a content field, parse it into sections
   if (content) {
-    // Split content by common section headers (e.g., [Verse], [Chorus])
-    const sectionRegex = /\[(.*?)\]/g;
-    let sectionMatch;
-    let lastIndex = 0;
+    // Find section titles by finding square brackets [] excluding the tags [ch], [/ch], [tab], [/tab]
+    // The negative lookahead (?!(?:\/)?(?:ch|tab)) prevents matching [ch], [/ch], [tab], [/tab]
+    const sectionRegex = /\[((?!(?:\/)?(?:ch|tab)).*?)\]/g;
 
-    while ((sectionMatch = sectionRegex.exec(content)) !== null) {
-      const sectionName = sectionMatch[1].trim();
-      const startIndex = sectionMatch.index + sectionMatch[0].length;
+    // Store all section matches for processing
+    const sectionMatches: { index: number; title: string; length: number }[] =
+      [];
+    let match;
 
-      // If this is not the first section, add the previous section content
-      if (sectionMatch.index > 0 && lastIndex < sectionMatch.index) {
-        const previousContent = content
-          .substring(lastIndex, sectionMatch.index)
-          .trim();
-
-        if (previousContent) {
-          if (lastIndex === 0) {
-            // This is content before the first section tag but after [Intro]
-            sections.push({
-              name: "Pre-Section",
-              lines: parseContentIntoLines(previousContent),
-            });
-          } else {
-            // Add content to the previous section
-            const prevSection = sections[sections.length - 1];
-            if (prevSection) {
-              prevSection.lines = prevSection.lines.concat(
-                parseContentIntoLines(previousContent)
-              );
-            }
-          }
-        }
-      }
-
-      // Find where the next section starts, or use the end of string
-      const nextMatch = sectionRegex.exec(content);
-      let endIndex = nextMatch ? nextMatch.index : content.length;
-      sectionRegex.lastIndex = sectionMatch.index + 1; // Reset regex to find next section from current position
-
-      const sectionContent = content.substring(startIndex, endIndex).trim();
-
-      sections.push({
-        name: sectionName,
-        lines: parseContentIntoLines(sectionContent),
+    // Find all section markers and store their positions
+    while ((match = sectionRegex.exec(content)) !== null) {
+      sectionMatches.push({
+        index: match.index,
+        title: match[1].trim(),
+        length: match[0].length,
       });
-
-      lastIndex = endIndex;
     }
 
-    // If there are no section markers but there is content
+    // Process each section
+    for (let i = 0; i < sectionMatches.length; i++) {
+      const currentMatch = sectionMatches[i];
+      const rawSectionName = currentMatch.title;
+      const formattedSectionName = formatSectionTitle(rawSectionName);
+
+      // Content starts after the section title bracket
+      const startIndex = currentMatch.index + currentMatch.length;
+
+      // Content ends right before the next section marker, or at the end of the content
+      const endIndex =
+        i < sectionMatches.length - 1
+          ? sectionMatches[i + 1].index
+          : content.length;
+
+      // Extract this specific section's content, do not trim
+      const sectionContent = content.substring(startIndex, endIndex);
+
+      // Process the section and add it to our collection
+      sections.push(processSection(formattedSectionName, sectionContent));
+    }
+
+    // If there are no section markers but there is content, create a default "Main" section, do not trim
     if (sections.length === 0 && content.trim()) {
       sections.push({
         name: "Main",
         lines: parseContentIntoLines(content),
+        value: content,
       });
     }
   }
@@ -264,37 +256,136 @@ function extractSections(content: string): Section[] {
 }
 
 /**
+ * Format section title according to requirements
+ * @param title Raw section title
+ * @returns Formatted section title
+ */
+function formatSectionTitle(title: string): string {
+  // Split by spaces and hyphens, keeping the delimiters
+  return title
+    .split(/(\s+|-+)/)
+    .map((part) => {
+      // If this is a delimiter (space or hyphen), keep it as is
+      if (part.match(/^\s+$/) || part === "-") {
+        return part;
+      }
+      // Otherwise, capitalize the first letter and lowercase the rest
+      if (part.length > 0) {
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+      }
+      return part;
+    })
+    .join("");
+}
+
+/**
+ * Process a single section
+ * @param name Formatted section name
+ * @param content Section content
+ * @returns Processed section object
+ */
+function processSection(name: string, content: string): Section {
+  // Extract any instructions from the section name (e.g., "Verse 1 x2")
+  let instructions: string | undefined;
+  let cleanName = name;
+
+  const instructionMatch = name.match(
+    /\s+(\(?[xX]\d+\)?|\(\s*repeat\s*\d+\s*\))$/i
+  );
+  if (instructionMatch) {
+    instructions = instructionMatch[1];
+    cleanName = name.substring(0, instructionMatch.index);
+  }
+
+  return {
+    name: cleanName.trim(),
+    lines: parseContentIntoLines(content),
+    value: content, // Store the raw content in the value field
+    instructions: instructions,
+  };
+}
+
+/**
  * Parse content string into lines
+ * Handles [tab] tags as single lines and splits content outside of tags by newlines
  */
 function parseContentIntoLines(content: string): Line[] {
   const lines: Line[] = [];
-  const contentLines = content.split("\n");
 
-  for (const line of contentLines) {
-    const trimmedLine = line.trim();
-    if (!trimmedLine) continue;
+  // Find all occurrences of content inside [tab] tags
+  const tabRegex = /\[tab\]([\s\S]*?)\[\/tab\]/g;
+  let match;
+  let lastIndex = 0;
 
-    // Try to determine line type
-    if (trimmedLine.includes("|")) {
-      // Likely a tab line
-      lines.push({ type: "tabs", content: trimmedLine });
-    } else if (
-      /^[A-G][#b]?m?(aj)?[0-9]?(\s+[A-G][#b]?m?(aj)?[0-9]?)*$/.test(trimmedLine)
-    ) {
-      // Likely a chord line
-      lines.push({ type: "chords", content: trimmedLine });
-    } else if (
-      trimmedLine.startsWith("*") ||
-      trimmedLine.startsWith("(") ||
-      /x\d+/i.test(trimmedLine)
-    ) {
-      // Likely an instruction
-      lines.push({ type: "instruction", content: trimmedLine });
-    } else {
-      // Default to lyrics
-      lines.push({ type: "lyrics", content: trimmedLine });
+  // Process each tab section and content between tab sections
+  while ((match = tabRegex.exec(content)) !== null) {
+    // Process any content before the current [tab] tag
+    if (match.index > lastIndex) {
+      const contentBeforeTag = content.substring(lastIndex, match.index).trim();
+      if (contentBeforeTag) {
+        // Split non-tab content by newlines
+        const contentLines = contentBeforeTag.split(/\r?\n/);
+        for (const line of contentLines) {
+          const trimmedLine = line.trim();
+          if (trimmedLine) {
+            lines.push(determineLineType(trimmedLine));
+          }
+        }
+      }
+    }
+
+    // Process the content inside the [tab] tag as a single line
+    const tabContent = match[1].trim();
+    if (tabContent) {
+      lines.push({ type: "tabs", content: tabContent });
+    }
+
+    // Update the lastIndex to continue after this [/tab] tag
+    lastIndex = match.index + match[0].length;
+  }
+
+  // Process any remaining content after the last [/tab] tag
+  if (lastIndex < content.length) {
+    const remainingContent = content.substring(lastIndex).trim();
+    if (remainingContent) {
+      // Split non-tab content by newlines
+      const contentLines = remainingContent.split(/\r?\n/);
+      for (const line of contentLines) {
+        const trimmedLine = line.trim();
+        if (trimmedLine) {
+          lines.push(determineLineType(trimmedLine));
+        }
+      }
     }
   }
 
   return lines;
+}
+
+/**
+ * Determine the type of a line based on its content
+ * @param line The line content to analyze
+ * @returns A Line object with the appropriate type and content
+ */
+function determineLineType(line: string): Line {
+  // Try to determine line type
+  if (line.includes("|")) {
+    // Likely a tab line
+    return { type: "tabs", content: line };
+  } else if (
+    /^[A-G][#b]?m?(aj)?[0-9]?(\s+[A-G][#b]?m?(aj)?[0-9]?)*$/.test(line)
+  ) {
+    // Likely a chord line
+    return { type: "chords", content: line };
+  } else if (
+    line.startsWith("*") ||
+    line.startsWith("(") ||
+    /x\d+/i.test(line)
+  ) {
+    // Likely an instruction
+    return { type: "instruction", content: line };
+  } else {
+    // Default to lyrics
+    return { type: "lyrics", content: line };
+  }
 }
