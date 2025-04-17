@@ -111,6 +111,7 @@ export default function SearchScreen() {
     try {
       // Call the new function to fetch and parse tab data
       const song = await fetchTabData(item.tab_url);
+      console.log("Fetched tab data:", song?.sections[1]);
 
       if (song) {
         console.log("Successfully fetched and parsed tab data");

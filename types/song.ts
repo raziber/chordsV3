@@ -11,7 +11,7 @@ export interface ChordData {
 }
 
 export interface Line {
-  type: "lyrics" | "chords" | "tabs" | "instruction";
+  type: "lyrics" | "chords" | "tabs" | "instruction" | "misc";
   content: string;
   chords?: ChordData[];
 }

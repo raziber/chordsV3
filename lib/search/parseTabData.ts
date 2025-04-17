@@ -1,5 +1,11 @@
 import { Song, SongMetadata, Section, Line } from "@/types/song";
 import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
+import { SubLineClassifier } from "./parsing/song/SubLineClassifier";
+import { parseSongLine } from "./parsing/song/SongLineParser";
+import { parseChord } from "./parsing/song/chord/parseChord";
+import { parseTabRow } from "./parsing/song/tab/parseTabRow";
+import { rStripUnlessTab } from "./parsing/song/utils/strip";
+import { RE_REPEAT, RE_CHORD_TAG } from "./parsing/song/utils/regex";
 
 /**
  * Parse the raw tab data into a structured Song object
@@ -308,6 +314,7 @@ function processSection(name: string, content: string): Section {
 /**
  * Parse content string into lines
  * Handles [tab] tags as single lines and splits content outside of tags by newlines
+ * Uses enhanced parsing logic from SongLineParser and SubLineClassifier
  */
 function parseContentIntoLines(content: string): Line[] {
   const lines: Line[] = [];
@@ -363,29 +370,37 @@ function parseContentIntoLines(content: string): Line[] {
 }
 
 /**
- * Determine the type of a line based on its content
+ * Determine the type of a line based on its content using the enhanced SubLineClassifier
  * @param line The line content to analyze
  * @returns A Line object with the appropriate type and content
  */
 function determineLineType(line: string): Line {
-  // Try to determine line type
-  if (line.includes("|")) {
-    // Likely a tab line
-    return { type: "tabs", content: line };
-  } else if (
-    /^[A-G][#b]?m?(aj)?[0-9]?(\s+[A-G][#b]?m?(aj)?[0-9]?)*$/.test(line)
-  ) {
-    // Likely a chord line
-    return { type: "chords", content: line };
-  } else if (
-    line.startsWith("*") ||
-    line.startsWith("(") ||
-    /x\d+/i.test(line)
-  ) {
-    // Likely an instruction
-    return { type: "instruction", content: line };
-  } else {
-    // Default to lyrics
-    return { type: "lyrics", content: line };
+  const kind = SubLineClassifier.classify(line);
+  
+  switch (kind) {
+    case 'TAB':
+      return { type: "tabs", content: line };
+    
+    case 'CHORD':
+      return { type: "chords", content: line };
+    
+    case 'INSTRUCTION':
+      return { type: "instruction", content: line };
+    
+    case 'MIXED':
+      // For mixed lines, we default to lyrics but keep the chord tags for later parsing
+      return { type: "lyrics", content: line };
+    
+    case 'LYRICS':
+      return { type: "lyrics", content: line };
+    
+    case 'NOISE':
+      // Treat noise as a miscellaneous line
+      return { type: "misc", content: line };
+    
+    case 'UNKNOWN':
+    default:
+      // Default to lyrics for unknown content
+      return { type: "lyrics", content: line };
   }
 }
