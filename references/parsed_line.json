@@ -1,0 +1,74 @@
+{
+  "example": "        [ch]Gm/C[/ch]               [ch]Am7b5/G[/ch]                    [ch]F#9[/ch]             x2 \ne|---------------------------------------------------------------------------|\nB|---------------------------------------------------------------------------|\nG|---------------------------------x-x-x-x-----------------------------------|\nD|---------------------------5h7-4p3-3--------3~-----------------------------|\nA|---2------2b3-5---3/8---------------------------6\\4-5------------1---------|\nE|-------------------------------------------------------------4-------------|\n        I found a love                          for me   ",
+  "parsed": {
+    "lyrics": "        I found a love                          for me   ",
+    "chords": [
+      {
+        "root": "G",
+        "quality": "m",
+        "extensions": [],
+        "bass": "C",
+        "position": 10
+      },
+      {
+        "root": "A",
+        "quality": "m7b5",
+        "extensions": [],
+        "bass": "G",
+        "position": 30.5
+      },
+      {
+        "root": "F#",
+        "quality": "",
+        "extensions": ["9"],
+        "bass": null,
+        "position": 55.5
+      }
+    ],
+    "instructions": {
+      "repeat": 2
+    },
+    "tabs": [
+      {
+        "stringName": "e",
+        "notes": []
+      },
+      {
+        "stringName": "B",
+        "notes": []
+      },
+      {
+        "stringName": "G",
+        "notes": [
+          { "note": "x", "position": 33 },
+          { "note": "x", "position": 35 },
+          { "note": "x", "position": 37 },
+          { "note": "x", "position": 39 }
+        ]
+      },
+      {
+        "stringName": "D",
+        "notes": [
+          { "note": "5h7", "position": 27 },
+          { "note": "4p3", "position": 31 },
+          { "note": "3", "position": 33 },
+          { "note": "3~", "position": 40 }
+        ]
+      },
+      {
+        "stringName": "A",
+        "notes": [
+          { "note": "2", "position": 3 },
+          { "note": "2b3-5", "position": 6 },
+          { "note": "3/8", "position": 12 },
+          { "note": "6\\4-5", "position": 39 },
+          { "note": "1", "position": 54 }
+        ]
+      },
+      {
+        "stringName": "E",
+        "notes": [{ "note": "4", "position": 60 }]
+      }
+    ]
+  }
+}
