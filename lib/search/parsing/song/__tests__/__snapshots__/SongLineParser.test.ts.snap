@@ -1,0 +1,178 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SongLineParser snapshot tests should correctly parse Ed Sheeran lyrics block 1`] = `
+{
+  "chords": [
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 0.5,
+      "quality": "",
+      "root": "G",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 18.5,
+      "quality": "",
+      "root": "D",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 37,
+      "quality": "m",
+      "root": "E",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 56.5,
+      "quality": "",
+      "root": "C",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 0.5,
+      "quality": "",
+      "root": "G",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 19.5,
+      "quality": "",
+      "root": "D",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 40,
+      "quality": "m",
+      "root": "E",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 63.5,
+      "quality": "",
+      "root": "C",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 0.5,
+      "quality": "",
+      "root": "G",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 18.5,
+      "quality": "",
+      "root": "D",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 37,
+      "quality": "m",
+      "root": "E",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 59.5,
+      "quality": "",
+      "root": "C",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 0.5,
+      "quality": "",
+      "root": "G",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 16.5,
+      "quality": "",
+      "root": "D",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 33,
+      "quality": "m",
+      "root": "E",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 61.5,
+      "quality": "",
+      "root": "C",
+    },
+    {
+      "bass": null,
+      "extensions": [],
+      "position": 91.5,
+      "quality": "",
+      "root": "G",
+    },
+  ],
+  "lyrics": "Oh, I never knew you were the someone waiting for me",
+}
+`;
+
+exports[`SongLineParser snapshot tests should correctly parse chord bars 1`] = `
+{
+  "bars": [
+    [
+      {
+        "bass": null,
+        "extensions": [],
+        "position": 1,
+        "quality": "m",
+        "root": "E",
+      },
+      {
+        "bass": null,
+        "extensions": [],
+        "position": 3.5,
+        "quality": "",
+        "root": "G",
+      },
+    ],
+    [
+      {
+        "bass": null,
+        "extensions": [],
+        "position": 0.5,
+        "quality": "",
+        "root": "D",
+      },
+    ],
+    [
+      {
+        "bass": null,
+        "extensions": [],
+        "position": 0.5,
+        "quality": "",
+        "root": "D",
+      },
+    ],
+    [
+      {
+        "bass": null,
+        "extensions": [],
+        "position": 0.5,
+        "quality": "",
+        "root": "C",
+      },
+    ],
+  ],
+}
+`;
