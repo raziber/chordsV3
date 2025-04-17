@@ -1,28 +1,31 @@
 import { parseSongLine } from '../SongLineParser';
 import { aiFallback } from '../../../../ai/fallback';
+import { ENV } from '../../../../../utils/env';
+
+// Mock the utils/env module
+jest.mock('../../../../../utils/env', () => ({
+  ENV: {
+    apiKey: 'test-api-key',
+    appEnv: 'test',
+    openaiApiKey: 'test-openai-key',
+    useAi: false,
+  }
+}));
 
 // Mock the aiFallback function
 jest.mock('../../../../ai/fallback', () => ({
   aiFallback: jest.fn()
 }));
 
-// Store the original environment
-const originalEnv = process.env;
-
 describe('SongLineParser with AI Fallback', () => {
-  // Reset mocks and environment before each test
+  // Reset mocks before each test
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env = { ...originalEnv };
   });
 
-  // Restore original environment after all tests
-  afterAll(() => {
-    process.env = originalEnv;
-  });
-
-  it('should not call aiFallback when USE_AI is not set', async () => {
-    delete process.env.USE_AI;
+  it('should not call aiFallback when useAi is not set', async () => {
+    // Ensure useAi is false
+    (ENV as any).useAi = false;
     
     // Use content that will definitely cause parsing errors
     const result = await parseSongLine('123&*% INVALID CONTENT @#$');
@@ -30,12 +33,13 @@ describe('SongLineParser with AI Fallback', () => {
     // We expect errors since this is invalid content
     expect(result.errors).toBeDefined();
     expect(result.errors?.length).toBeGreaterThan(0);
-    // But aiFallback should not be called when USE_AI isn't set
+    // But aiFallback should not be called when useAi isn't set
     expect(aiFallback).not.toHaveBeenCalled();
   });
 
-  it('should not call aiFallback when USE_AI=false', async () => {
-    process.env.USE_AI = 'false';
+  it('should not call aiFallback when useAi=false', async () => {
+    // Explicitly set useAi to false
+    (ENV as any).useAi = false;
     
     // Use content that will definitely cause parsing errors
     const result = await parseSongLine('123&*% INVALID CONTENT @#$');
@@ -43,13 +47,13 @@ describe('SongLineParser with AI Fallback', () => {
     // We expect errors since this is invalid content
     expect(result.errors).toBeDefined();
     expect(result.errors?.length).toBeGreaterThan(0);
-    // But aiFallback should not be called when USE_AI=false
+    // But aiFallback should not be called when useAi=false
     expect(aiFallback).not.toHaveBeenCalled();
   });
 
-  it('should call aiFallback when USE_AI=true and there are errors', async () => {
+  it('should call aiFallback when useAi=true and there are errors', async () => {
     // Set up environment and mock
-    process.env.USE_AI = 'true';
+    (ENV as any).useAi = true;
     const mockAiResult = { lyrics: 'AI parsed content' };
     (aiFallback as jest.Mock).mockResolvedValue(mockAiResult);
     
@@ -66,7 +70,7 @@ describe('SongLineParser with AI Fallback', () => {
 
   it('should merge AI results with parser results', async () => {
     // Set up environment and mock
-    process.env.USE_AI = 'true';
+    (ENV as any).useAi = true;
     const mockAiResult = { 
       lyrics: 'AI lyrics',
       misc: ['AI misc item'] 
@@ -90,7 +94,7 @@ describe('SongLineParser with AI Fallback', () => {
 
   it('should handle aiFallback errors gracefully', async () => {
     // Set up environment and mock
-    process.env.USE_AI = 'true';
+    (ENV as any).useAi = true;
     (aiFallback as jest.Mock).mockRejectedValue(new Error('AI service unavailable'));
     
     // Call parser with content that will cause errors

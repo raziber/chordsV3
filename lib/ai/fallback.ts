@@ -1,8 +1,9 @@
 import OpenAI from 'openai';
 import { ParsedSongLine } from '../search/parsing/song/SongLineParser';
+import { ENV } from '../../utils/env';
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY, // Using environment variable for API key
+  apiKey: ENV.openaiApiKey, // Using Expo environment variable system
 });
 
 /**
@@ -12,8 +13,9 @@ const openai = new OpenAI({
  * @returns A ParsedSongLine object with the AI's interpretation
  */
 export const aiFallback = async (raw: string): Promise<ParsedSongLine> => {
-  // If not in production or API key not available, return simple fallback
-  if (process.env.NODE_ENV === 'test' || !process.env.OPENAI_API_KEY) {
+  // If API key not available or AI usage is disabled, return simple fallback
+  if (!ENV.openaiApiKey || !ENV.useAi) {
+    console.log('AI fallback skipped: API key missing or AI disabled');
     return { misc: [raw] };
   }
 
@@ -45,7 +47,7 @@ Return ONLY valid JSON matching the ParsedSongLine interface without any explana
     // Fallback if no content
     return { misc: [raw] };
   } catch (error) {
-    console.error('AI fallback error:', error);
+    console.error('Error using AI fallback:', error);
     // If there's an error with the AI service, return simple fallback
     return { misc: [raw] };
   }

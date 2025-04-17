@@ -4,6 +4,7 @@ import { parseTabRow, TabRow } from './tab/parseTabRow';
 import { rStripUnlessTab } from './utils/strip';
 import { RE_REPEAT } from './utils/regex';
 import { aiFallback } from '../../../ai/fallback';
+import { ENV } from '../../../../utils/env';
 
 /**
  * Represents a parsed line from a song with its various components
@@ -254,7 +255,7 @@ export async function parseSongLine(songLine: string): Promise<ParsedSongLine> {
     result.errors = errors;
     
     // 7. If enabled, use AI fallback for lines with parsing errors
-    if (process.env.USE_AI === 'true') {
+    if (ENV.useAi) {
       try {
         // Call AI to parse the content
         const aiResult = await aiFallback(songLine);

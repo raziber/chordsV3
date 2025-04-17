@@ -1,5 +1,8 @@
 import { parseSongLine } from '../SongLineParser';
 
+// Mock the utils/env module
+jest.mock('../../../../../utils/env');
+
 // Mock the aiFallback to prevent actual API calls
 jest.mock('../../../../ai/fallback', () => ({
   aiFallback: jest.fn().mockResolvedValue({ misc: ['Fallback content'] })
