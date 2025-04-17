@@ -21,9 +21,10 @@ export class SubLineClassifier {
    * 3. contains '[ch]' -> strip tags & check for letters
    *    - letters present -> 'MIXED'
    *    - none -> 'CHORD'
-   * 4. letters present -> 'LYRICS'
-   * 5. only punctuation/- -> 'NOISE'
-   * 6. else -> 'UNKNOWN'
+   * 4. High percentage of special characters -> 'UNKNOWN'
+   * 5. letters present -> 'LYRICS'
+   * 6. only punctuation/- -> 'NOISE'
+   * 7. else -> 'UNKNOWN'
    * 
    * @param raw The raw text line to classify
    * @returns A SubLineKind classification
@@ -62,17 +63,23 @@ export class SubLineClassifier {
       }
     }
 
-    // 4. Check for lyrics (presence of letters)
+    // 4. Check for high percentage of special characters (likely not valid lyrics)
+    const specialChars = line.match(/[^a-zA-Z0-9\s.,;:!?'"()-]/g);
+    if (specialChars && specialChars.length > line.length * 0.15) {
+      return 'UNKNOWN';
+    }
+
+    // 5. Check for lyrics (presence of letters)
     if (/[a-zA-Z]/.test(line)) {
       return 'LYRICS';
     }
 
-    // 5. Check if it's just noise (punctuation or hyphens)
+    // 6. Check if it's just noise (punctuation or hyphens)
     if (/^[-.,;:!?'"()\s]+$/.test(line)) {
       return 'NOISE';
     }
 
-    // 6. Default case
+    // 7. Default case
     return 'UNKNOWN';
   }
 }

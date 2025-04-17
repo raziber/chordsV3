@@ -3,6 +3,7 @@ import { parseChord, ParsedChord } from './chord/parseChord';
 import { parseTabRow, TabRow } from './tab/parseTabRow';
 import { rStripUnlessTab } from './utils/strip';
 import { RE_REPEAT } from './utils/regex';
+import { aiFallback } from '../../../ai/fallback';
 
 /**
  * Represents a parsed line from a song with its various components
@@ -51,11 +52,12 @@ function getErrorMessage(error: unknown): string {
  *      - If '|' present, use explicit bars
  *      - Else use implicit 1-bar-per-sub-line
  * 6. Unknown lines → errors[]
+ * 7. If parsing errors and USE_AI=true, call aiFallback
  * 
  * @param songLine A multi-line string containing song elements
  * @returns A ParsedSongLine object
  */
-export function parseSongLine(songLine: string): ParsedSongLine {
+export async function parseSongLine(songLine: string): Promise<ParsedSongLine> {
   // If empty, return an empty result
   if (!songLine.trim()) {
     return {};
@@ -75,7 +77,6 @@ export function parseSongLine(songLine: string): ParsedSongLine {
   
   // Process each sub-line
   for (const subLine of subLines) {
-    // 2. Classify the sub-line
     try {
       // Special case for explicit bars notation (| Em G | D | D | C |)
       if (subLine.trim().startsWith('|') && subLine.trim().endsWith('|')) {
@@ -231,6 +232,7 @@ export function parseSongLine(songLine: string): ParsedSongLine {
           
         case 'UNKNOWN':
         default:
+          // For UNKNOWN lines, we add them as errors instead of treating them as lyrics
           errors.push({ reason: `Unknown line format: ${trimmedLine}` });
           break;
       }
@@ -250,6 +252,50 @@ export function parseSongLine(songLine: string): ParsedSongLine {
   // Add errors if any
   if (errors.length > 0) {
     result.errors = errors;
+    
+    // 7. If enabled, use AI fallback for lines with parsing errors
+    if (process.env.USE_AI === 'true') {
+      try {
+        // Call AI to parse the content
+        const aiResult = await aiFallback(songLine);
+        
+        // Merge AI result with our partial result (keeping our successful parsing)
+        return mergeResults(result, aiResult);
+      } catch (error) {
+        console.error('Error using AI fallback:', getErrorMessage(error));
+        // Even if AI fails, return the original result
+      }
+    }
+  }
+  
+  return result;
+}
+
+/**
+ * Merges two ParsedSongLine objects, preferring non-empty values from the primary result
+ * 
+ * @param primary The primary parsing result (from regular parser)
+ * @param secondary The secondary parsing result (from AI)
+ * @returns A merged ParsedSongLine object
+ */
+function mergeResults(primary: ParsedSongLine, secondary: ParsedSongLine): ParsedSongLine {
+  const result: ParsedSongLine = { ...primary };
+  
+  // Only use secondary values when primary doesn't have them
+  if (!result.lyrics && secondary.lyrics) result.lyrics = secondary.lyrics;
+  if (!result.chords && secondary.chords) result.chords = secondary.chords;
+  if (!result.tabs && secondary.tabs) result.tabs = secondary.tabs;
+  if (!result.bars && secondary.bars) result.bars = secondary.bars;
+  if (!result.instructions && secondary.instructions) result.instructions = secondary.instructions;
+  
+  // For arrays, concatenate unique values
+  if (secondary.misc && secondary.misc.length > 0) {
+    if (!result.misc) result.misc = [];
+    secondary.misc.forEach(item => {
+      if (!result.misc!.includes(item)) {
+        result.misc!.push(item);
+      }
+    });
   }
   
   return result;
