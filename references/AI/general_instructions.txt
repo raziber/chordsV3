@@ -273,5 +273,74 @@ Find and extract this interesting content, decode it using the html-entities lib
 there are additional fields but they do not interest me at the moment.
 
 TAB PARSING:
+Tab parsing will take the <song_tab_content> from the tab fetching and find features in it that will make it easier to render later.
 
 SONG DISPLAY:
+Overview:
+The mini player is a persistent, interactive media control overlay that remains anchored at the bottom of the screen. It provides quick access to essential functions (e.g., track info, next sont, add to favorites, etc'), and can be expanded to a full-screen view for enhanced interaction (e.g., lyrics, queue, chords, etc').
+
+States
+1. Collapsed State (Mini Player)
+Position: Anchored to bottom of the screen, above nav bar
+Height: ~60–80px (mobile-standard)
+Contents:
+- album (or artist) cover - (left)
+- Song title + artist(s)
+- next song button (right)
+- add to favorites button
+- devices button
+Interaction:
+- Tap: expands to full player
+- Persistent across all app screens
+
+2. Expanded State (Full Player View)
+Position: Full-screen modal overlay
+Contents:
+- Album cover
+- song title + artist(s)
+- scrollable song lyrics + chords
+- queue button
+Interaction:
+- Swipe left: next song
+- Swipe right: previous song
+- Swipe down: collapses to mini player
+- Tap down chevron or back gesture: collapses to mini player
+- App content underneath is no longer interactable
+
+Transition Behavior
+- Animate upward expansion from mini to full-screen
+- Animate downward collapse to return to mini player
+- Transition should be smooth and gesture-responsive
+
+Behavioral Notes
+- Persistence: Player remains mounted while navigating between app tabs or screens.
+- Modal layering: Full-screen player overlays the entire UI; mini player overlays only the lower portion, non-blocking to the rest of the UI.
+
+Technical Implementation (React Native)
+- Collapsed State: Animated.View positioned absolutely at the bottom
+- Expanded State: Modal or Animated.View expanding to full-screen
+- Animation: Use react-native-reanimated + react-native-gesture-handler
+- Gesture Support: Add pan gestures for swipe up/down/left.right expand/collapse
+- Persistence Across Screens: Implement player inside a top-level layout wrapper, outside of navigation stack (e.g., using React Context + a top-level Portal)
+
+APP UI:
+Bottom navigation bar:
+There will be a navigation bar at the bottom of the screen.
+Whenever a keyboard is shown the navigation ber will be hidden behind the keyboard (will not move to be above the keyboard).
+Whenever there is an overlay it will be displayed over the navigation bar.
+The items in the navigation bar will be:
+1. (left most) Home
+2. (center) Search
+3. (right most) Library
+
+Home page:
+keep blank for now.
+
+Search page:
+Will have a search bar at the top of the page.
+When the search bar is not empty there will be an X on the right side of it to clear the search phrase.
+Whenever i click the nav bar search icon the keyboard will be automatically open and the search bar will have focus.
+When a search phrase is entered suggestions will be displayed in a drop menu under the search bar, clicking a suggestion will fill the search bar with that phrase and perform a search.
+
+Library page:
+keep blank for now.
