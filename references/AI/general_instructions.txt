@@ -1,0 +1,167 @@
+I am building an app for displaying song's chords.
+The overall promise is to get the data from another website and display it in a better way.
+
+SEARCH:
+Search phrase suggestions:
+On search bar update (each time a character is entered or deleted), an api call will be sent to Ultimate Guitar to get search suggestions using the following API: "https://www.ultimate-guitar.com/static/article/suggestions/${firstLetter}/${encodedSearchTerm}.js".
+The response will be a json list of suggestions for search phrases, the JSON form will be:
+{
+  "suggestions": [
+    "suggestion 1",
+    "suggestion 2",
+    "suggestion 3",
+    ...
+  ]
+}
+The API only handles search terms that are 5 characters or less so if the search phrase is longer then use the previous suggestions filtered to include only the ones that still match.
+The suggestions will be shown under the search bar and clicking a suggestion will enter that phrase into the search bar and perform a search.
+
+Search request:
+when a search is performed an API call will be initiated using the following form: "https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodedSearchTerm}".
+The response will be an HTML, in that HTML there will be the text: 
+<div class="js-store" data-content="<content_that_i_am _interested_in>"
+find this interesting content, decode the HTML using the html-entities library and you should get a JSON, from this JSON only save JSON->store->page->data as a variable, this holds all of the information about that search in the following form:
+"data":
+{
+  "search_query": "",
+  "search_query_type": "",
+  "results_count": ,
+  "results":
+  [
+    {<result_item_0>},
+    {<result_item_1>},
+    ...
+  ],
+  "pagination": 
+  {
+    "total": ,
+    "current":
+  },
+  "spellcheck": "",
+  "not_found": bool,
+  "order": 
+  [
+    {
+      "name": "Relevance",
+      "is_current": bool,
+      "url": "/search.php?title=<search_phrase>&page=1&order=myweight"
+    },
+    {
+      "name": "ABC",
+      "is_current": bool,
+      "url": "/search.php?title=<search_phrase>&page=1&order=title_srt"
+    },
+    {
+      "name": "High rated",
+      "is_current": bool,
+      "url": "/search.php?title=<search_phrase>&page=1&rating%5B0%5D=4&rating%5B1%5D=5&order=myweight"
+    }
+  ],
+  "filters":
+  {
+    "types":
+    [
+      {
+        "name": "All",
+        "count": ,
+        "url": "/search.php?title=perfect&page=1&view_state=advanced"
+      },
+      {
+        "name": "Chords",
+        "count": <how_many_of_this_type_were_found>,
+        "url": "/search.php?title=perfect&page=1&type=300"
+      },
+      ... ("Official Tab" type=900, "Tab" type=200, "Ukulele Chords" type=800, "Guitar Pro Tab" type=500, "Bass Tab" type=400, "Power Tab" type=600, "Video Tab" type=100, "Drum Tab" type=700)
+    ],
+    "bands":
+    [
+      {
+        "name": "A Perfect Circle",
+        "url": "/artist/a_perfect_circle_2008",
+        "count": <how_many_of_this_band_were_found>,
+        "Search_url": "/search.php?title=A+Perfect+Circle+perfect"
+      },
+      {
+        <another_band's_data>
+      },
+      ...
+    ],
+    "current_filters":
+    {
+      "types":
+      [
+        0: "All"
+      ]
+    }
+  }
+}
+
+<result_item> will have a bunch of fields in it, some of them don't have the field "id", we are only interested in the ones that do have that field.
+The ones that do have that field will look something like this:
+{
+  "id": ,
+  "song_id": ,
+  "song_name": "",
+  "artist_id": ,
+  "artist_name": "",
+  "type": "",
+  "part": "",
+  "version": ,
+  "votes": ,
+  "difficulty": "",
+  "rating": ,
+  "date": ,
+  "status": "",
+  "preset_id": ,
+  "tab_access_type": "",
+  "tp_version": ,
+  "tonality_name": "",
+  "version_description": "",
+  "verified": ,
+  "unique_chords": "",
+  "ug_difficulty": "",
+  "artist_url": "",
+  "tab_url": "",
+  "recording": 
+  {
+    "is_acoustic": ,
+    "tonality_name": "",
+    "performance": ,
+    "video_urls": ,
+    "album_id": ,
+    "recording_artists": 
+    [
+      {
+        "join_field": " feat. ",
+        "artist":
+        {
+          "id": ,
+          "name": "",
+          "artist_url": ""
+        }
+      }
+    ]
+  },
+  "album_cover": 
+  {
+    "has_album_cover": bool,
+    "web_album_cover": 
+    {
+      "small": ""
+    }
+  },
+  "artist_cover":
+  {
+    "has_artist_cover": bool,
+    "web_artist_cover": 
+    {
+      "small": ""
+    }
+  }
+}
+
+
+
+PARSING:
+
+SONG DISPLAY:
