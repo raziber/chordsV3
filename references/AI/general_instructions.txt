@@ -255,11 +255,41 @@ TAB PARSING
 
     Each line is further split into subLines using newline characters.
 
-  Stage 5: SubLine Classification
+  Stage 5: SubLine Comment Extraction
 
-    Each subLine will be classified (details to follow in next step).
+    Check if the subline ends with a "comment" or repetition hint such as:
 
-    After classification, parsing continues accordingly.
+    - "x2", "x4", "times 5", "play 6 times", "repeat 4 times", etc.
+
+    If found:
+
+    - Remove the comment from the subline
+    - Attach it to the parent line's metadata as a comment or modifier
+
+  Stage 6: SubLine Classification
+
+    SubLine Type Detection:
+
+    Chords:
+
+    - If the subline consists only of [ch]...[/ch] tags and pipe characters |
+
+    - Classified as chords
+
+    Tabs:
+
+    - If the trimmed subline starts with a note (e.g., G, Eb, C, etc.), followed by a pipe |, and then contains a mix of:
+      - hyphens -, digits [0-9], x, g, (n), h, p, r, >, t, b, br, pb, pbr, /, \, ~, s, P, PM, TR, N  
+      - And ends with another pipe |
+
+    - Example:  
+      E|------------3---0---2--1---12--x---g----4p2--2/3---------------------|
+
+    - Classified as tabs
+
+    Fallback:
+
+    - Any other non-empty subline is classified as lyrics
 
 ---
 
