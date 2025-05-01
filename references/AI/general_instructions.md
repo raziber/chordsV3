@@ -309,6 +309,15 @@ After all sublines are classified, each full line is assembled into a structured
 
 **Line Structure:**
 
+for the example line:
+
+```
+G             Dm     Ebm7b5
+E|----------3-|-0---2--1---12--x---g----4p2--2/3---------------------|
+A|----------3-|-0---2--1---12--x-------------------------------------|
+     This is the    line of the song
+```
+
 ```json
 {
   "modifiers": {
@@ -349,11 +358,11 @@ After all sublines are classified, each full line is assembled into a structured
     }
   ],
   "chords": [
-    { "chord": "G", "position": 0 },
-    { "chord": "D", "position": 5.5 },
-    { "chord": "Ebm7b5", "position": 10 }
+    { "chord": "G", "position": 0.5 },
+    { "chord": "Dm", "position": 15 },
+    { "chord": "Ebm7b5", "position": 24 }
   ],
-  "lyrics": "This is the line of the song",
+  "lyrics": "     This is the    line of the song",
   "is_bar_line": false
 }
 ```
