@@ -4,248 +4,250 @@
 
 APP OVERVIEW
 
-A mobile application for discovering and displaying guitar song chords with a modern, streamlined user experience. The app retrieves data from Ultimate Guitar and re-renders it with improved clarity, usability, and design.
+  A mobile application for discovering and displaying guitar song chords with a modern, streamlined user experience. The app retrieves data from Ultimate Guitar and re-renders it with improved clarity, usability, and design.
 
 ---
 
 SEARCH FUNCTIONALITY
 
-Search Suggestions
+  Search Suggestions
 
-- Behavior: On every input change (character added/removed), an API call is made to:  
-  https://www.ultimate-guitar.com/static/article/suggestions/${firstLetter}/${encodedSearchTerm}.js
+  - Behavior: On every input change (character added/removed), an API call is made to:  
+    https://www.ultimate-guitar.com/static/article/suggestions/${firstLetter}/${encodedSearchTerm}.js
 
-- Response Format:
+  - Response Format:
 
-  {
-    "suggestions": ["suggestion 1", "suggestion 2", ...]
-  }
+    {
+      "suggestions": ["suggestion 1", "suggestion 2", ...]
+    }
 
-- Limitation: API only handles terms ≤ 5 characters. For longer terms, filter previous suggestions locally.
-- Display: Suggestions appear in a dropdown under the search bar. Clicking one fills the search bar and initiates a search.
+  - Limitation: API only handles terms ≤ 5 characters. For longer terms, filter previous suggestions locally.
+  - Display: Suggestions appear in a dropdown under the search bar. Clicking one fills the search bar and initiates a search.
 
-Search Request
+  Search Request
 
-- URL:  
-  https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodedSearchTerm}
+  - URL:  
+    https://www.ultimate-guitar.com/search.php?search_type=title&value=${encodedSearchTerm}
 
-- Response: HTML with embedded JSON in:  
-  <div class="js-store" data-content="...">
-  - Decode with html-entities
-  - Extract store.page.data
+  - Response: HTML with embedded JSON in:  
+    <div class="js-store" data-content="...">
+    - Decode with html-entities
+    - Extract store.page.data
 
-  {
-    "results_count": int,
-    "results": [ {<result_item_0>}, {<result_item_1>}, ... ],
-    "pagination": {
-      "total": int,
-      "current": int
-    },
-    "not_found": bool
-  }
+    {
+      "results_count": int,
+      "results": [ {<result_item_0>}, {<result_item_1>}, ... ],
+      "pagination": {
+        "total": int,
+        "current": int
+      },
+      "not_found": bool
+    }
 
-<result_item> format (only items with an `id` field are kept):
+  <result_item> format (only items with an `id` field are kept):
 
-  {
-    "id": int,
-    "song_id": int,
-    "song_name": "",
-    "artist_id": int,
-    "artist_name": "",
-    "type": "",
-    "part": "",
-    "version": int,
-    "votes": int,
-    "difficulty": "",
-    "rating": float,
-    "date": <unix_timestamp>,
-    "status": "",
-    "preset_id": int,
-    "tab_access_type": "",
-    "tp_version": int,
-    "tonality_name": "",
-    "version_description": "",
-    "verified": 0,
-    "unique_chords": "",
-    "ug_difficulty": "",
-    "artist_url": "",
-    "tab_url": "",
-    "recording": {
-      "is_acoustic": 1,
+    {
+      "id": int,
+      "song_id": int,
+      "song_name": "",
+      "artist_id": int,
+      "artist_name": "",
+      "type": "",
+      "part": "",
+      "version": int,
+      "votes": int,
+      "difficulty": "",
+      "rating": float,
+      "date": <unix_timestamp>,
+      "status": "",
+      "preset_id": int,
+      "tab_access_type": "",
+      "tp_version": int,
       "tonality_name": "",
-      "performance": null,
-      "video_urls": null,
-      "album_id": int,
-      "recording_artists": [
-        {
-          "join_field": " feat. ",
-          "artist": {
-            "id": int,
-            "name": "",
-            "artist_url": ""
+      "version_description": "",
+      "verified": 0,
+      "unique_chords": "",
+      "ug_difficulty": "",
+      "artist_url": "",
+      "tab_url": "",
+      "recording": {
+        "is_acoustic": 1,
+        "tonality_name": "",
+        "performance": null,
+        "video_urls": null,
+        "album_id": int,
+        "recording_artists": [
+          {
+            "join_field": " feat. ",
+            "artist": {
+              "id": int,
+              "name": "",
+              "artist_url": ""
+            }
           }
+        ]
+      },
+      "album_cover": {
+        "has_album_cover": true,
+        "web_album_cover": {
+          "small": ""
         }
-      ]
-    },
-    "album_cover": {
-      "has_album_cover": true,
-      "web_album_cover": {
-        "small": ""
-      }
-    },
-    "artist_cover": {
-      "has_artist_cover": true,
-      "web_artist_cover": {
-        "small": ""
+      },
+      "artist_cover": {
+        "has_artist_cover": true,
+        "web_artist_cover": {
+          "small": ""
+        }
       }
     }
-  }
 
-Post-processing
+  Post-processing
 
-1. Keep only entries with an `id` field
-2. Sort by `votes` (descending)
-3. Keep only one entry per `song_id` (most voted version)
+  1. Keep only entries with an `id` field
+  2. Sort by `votes` (descending)
+  3. Keep only one entry per `song_id` (most voted version)
 
-Display Result Cards
+  Display Result Cards
 
-Each card shows:
-- Song name
-- Artist(s), using `join_field` if needed
-- Vote count
-- Album cover, fallback to artist cover, fallback to default image
-- Click action: On click, the app initiates a fetch request using the selected result's `tab_url`.
+  Each card shows:
+  - Song name
+  - Artist(s), using `join_field` if needed
+  - Vote count
+  - Album cover, fallback to artist cover, fallback to default image
+  - Click action: On click, the app initiates a fetch request using the selected result's `tab_url`.
 
 ---
 
 TAB FETCHING
 
-- Trigger: Initiated immediately when a search result is clicked
-- UX Behavior: While fetching and parsing, the full player modal begins expanding with a smooth animation. If content isn't ready by the end of the animation, a loading indicator is displayed until the parsed content is available.
-- Source: The `tab_url` field from the search result
-- Response: HTML containing:
-  <div class="js-store" data-content="...">
+  - Trigger: Initiated immediately when a search result is clicked
+  - UX Behavior: While fetching and parsing, the full player modal begins expanding with a smooth animation. If content isn't ready by the end of the animation, a loading indicator is displayed until the parsed content is available.
+  - Source: The `tab_url` field from the search result
+  - Response: HTML containing:
+    <div class="js-store" data-content="...">
   - Decode the content using the html-entities library, then extract store.page.data.tab_view
 
-Relevant Fields from tab_view:
+  Relevant Fields from tab_view:
 
-  {
-    "wiki_tab": {
-      "content": "<song_tab_content>",
-      "date": <unix_timestamp>
-    },
-    "strummings": [
-      {
-        "part": "",
-        "denuminator": int,
-        "bpm": int,
-        "is_triplet": 0/1,
-        "measures": [
-          { "measure": 3 },
-          { "measure": 202 }
-        ]
-      }
-    ],
-    "meta": {
-      "capo": int,
-      "tonality": "",
-      "difficulty": "",
-      "tuning": {
-        "name": "",
-        "value": "",
-        "index": int
-      }
-    },
-    "versions": [ {<result_item_0>}, {<result_item_1>}, ... ],
-    "applicature": {
-      "G": [
+    {
+      "wiki_tab": {
+        "content": "<song_tab_content>",
+        "date": <unix_timestamp>
+      },
+      "strummings": [
         {
-          "frets": [2, 3, 2, ...],
-          "fingers": [0, 2, 0, ...],
-          "type": "MAJOR",
-          "baseDisplayNote": ""
+          "part": "",
+          "denuminator": int,
+          "bpm": int,
+          "is_triplet": 0/1,
+          "measures": [
+            { "measure": 3 },
+            { "measure": 202 }
+          ]
         }
       ],
-      "Em": [ ... ]
+      "meta": {
+        "capo": int,
+        "tonality": "",
+        "difficulty": "",
+        "tuning": {
+          "name": "",
+          "value": "",
+          "index": int
+        }
+      },
+      "versions": [ {<result_item_0>}, {<result_item_1>}, ... ],
+      "applicature": {
+        "G": [
+          {
+            "frets": [2, 3, 2, ...],
+            "fingers": [0, 2, 0, ...],
+            "type": "MAJOR",
+            "baseDisplayNote": ""
+          }
+        ],
+        "Em": [ ... ]
+      }
     }
-  }
 
-These fields include the raw song tab (wiki_tab.content), update date, strumming patterns, tuning and difficulty metadata, alternative versions, and chord fingering diagrams.
+  These fields include the raw song tab (wiki_tab.content), update date, strumming patterns, tuning and difficulty metadata, alternative versions, and chord fingering diagrams.
 
 ---
 
 SONG DISPLAY
 
-Mini Player (Collapsed State)
+  Mini Player (Collapsed State)
 
-- Position: Anchored 5px above the bottom nav bar
-- Height: ~60–80px
-- Contents:
-  - Album/Artist cover (left)
-  - Song title + artist(s)
-  - Next song button (right)
-  - Add to favorites button
-  - Devices button
-- Interaction:
-  - Tap: Expand to full player
-  - Persistent across all screens
+  - Position: Anchored 5px above the bottom nav bar
+  - Height: ~60–80px
+  - Contents:
+    - Album/Artist cover (left)
+    - Song title + artist(s)
+    - Next song button (right)
+    - Add to favorites button
+    - Devices button
+  - Interaction:
+    - Tap: Expand to full player
+    - Persistent across all screens
 
-Full Player (Expanded State)
+  Full Player (Expanded State)
 
-- Position: Full-screen modal overlay
-- Contents:
-  - Album cover
-  - Title + artist(s)
-  - relevant metadata such as capo, tonality, tuning
-  - Scrollable lyrics + chords
-  - Queue button
-- Gestures:
-  - Swipe left: Next song
-  - Swipe right: Previous song
-  - Swipe down / tap chevron: Collapse to mini player
-- Behavior: Blocks UI underlay while expanded
+  - Position: Full-screen modal overlay
+  - Contents:
+    - Album cover
+    - Title + artist(s)
+    - relevant metadata such as capo, tonality, tuning
+    - Scrollable lyrics + chords
+    - Queue button
+  - Gestures:
+    - Swipe left: Next song
+    - Swipe right: Previous song
+    - Swipe down / tap chevron: Collapse to mini player
+  - Behavior: Blocks UI underlay while expanded
 
-Transitions
+  Transitions
 
-- Smooth animated transition between mini and full player views
-- Modal begins expanding immediately when a result is selected
-- If content is not yet ready, a loading spinner is shown inside the modal
-- Once parsing completes, tab content is rendered dynamically
-- Smooth animated transition between states
-- Use react-native-reanimated + react-native-gesture-handler
+  - Smooth animated transition between mini and full player views
+  - Modal begins expanding immediately when a result is selected
+  - If content is not yet ready, a loading spinner is shown inside the modal
+  - Once parsing completes, tab content is rendered dynamically
+  - Smooth animated transition between states
+  - Use react-native-reanimated + react-native-gesture-handler
 
 ---
 
 APP UI
 
-Display Layering and Visibility Hierarchy
+  Display Layering and Visibility Hierarchy
 
-This section describes the visual stacking order of major UI components from back to front:
+  This section describes the visual stacking order of major UI components from back to front:
 
-1. App Pages (Home, Search, Library)  
-   - furthest back
-2. Navigation Bar
-3. Mini Player + Full Player Modal
-4. Keyboard  
-   - Always the topmost UI layer.  
-   - Appears above all app UI, including modals and the navigation bar.
+  1. App Pages (Home, Search, Library)  
+    - furthest back
+  2. Navigation Bar
+  3. Mini Player + Full Player Modal
+  4. Keyboard  
+    - Always the topmost UI layer.  
+    - Appears above all app UI, including modals and the navigation bar.
 
-Navigation Bar
+  Navigation Bar
 
-- Position: Fixed at screen bottom
-- Tabs:
-  1. Home (left)
-  2. Search (center)
-  3. Library (right)
+  - Position: Fixed at screen bottom
+  - Tabs:
+    1. Home (left)
+    2. Search (center)
+    3. Library (right)
 
-Search Page
+  Search Page
 
-- Search bar at top
-- 'X' appears when not empty to clear input
-- Keyboard opens and input focused when entering page
-- Dropdown with suggestions on input
-- Clicking a suggestion runs search
+  - Search bar at top
+  - 'X' appears when not empty to clear input
+  - Keyboard opens and input focused when entering page
+  - Dropdown with suggestions on input
+  - Clicking a suggestion runs search
 
-Home and Library Pages
+  Home and Library Pages
 
-- Blank for now
+  - Blank for now
+
+---
