@@ -221,13 +221,72 @@ Each card shows:
   - Album cover
   - Title + artist(s)
   - relevant metadata such as capo, tonality, tuning
-  - Scrollable lyrics + chords
+  - Scrollable lyrics + chords (see Song Rendering for more detail)
   - Queue button
+  - Context menu
 - **Gestures**:
   - Swipe left: Next song
   - Swipe right: Previous song
   - Swipe down / tap chevron: Collapse to mini player
 - **Behavior**: Blocks UI underlay while expanded
+- **Song Rendering**
+
+  #### **Pre-Intro Section**
+
+  - This is a **text-only block** that appears **before** the first labeled section (e.g., `[Intro]`).
+  - By default, it is **collapsed**.
+  - The user must **click a button** to expand and view it.
+  - When displayed, it is shown as **plain text**, with no special formatting or interactions.
+
+  ***
+
+  #### **Song Sections**
+
+  Each song is composed of multiple sections, each containing:
+
+  - A **section title** (e.g., `[Verse 1]`, `[Chorus]`), and
+  - A list of **lines**, which may include chords, tabs, and lyrics.
+
+  ***
+
+  #### **Line Rendering Rules**
+
+  Each line is rendered based on its content and the `is_bar_line` flag:
+
+  ##### If `is_bar_line` is `true`:
+
+  - The line contains **only chords**, with **no lyrics or tabs**.
+  - Chords are displayed in a **horizontal row** with **constant spacing** between them (not aligned to lyrics).
+  - Each chord is:
+    - Displayed inside a **frame or pill-shaped container**
+    - **Clickable** — tapping the chord opens a **popup overlay** displaying a chord diagram (fingering, frets, etc.)
+
+  ##### If `is_bar_line` is `false`:
+
+  - The line includes **lyrics**, and may also contain chords and/or tabs.
+  - The visual layout follows a **three-layer vertical stack**:
+
+    ```
+    ┌──────────────────────────┐
+    │ Chords Line              │ ← Chords positioned above specific characters in the lyrics
+    ├──────────────────────────┤
+    │ Tabs Line (optional)     │ ← Rendered in the middle
+    ├──────────────────────────┤
+    │ Lyrics Line              │ ← Always at the bottom
+    └──────────────────────────┘
+    ```
+
+  - **Chord Positioning**:
+
+    - Each chord has a `position` field specifying the **character index** in the lyrics line over which its **center** should be placed.
+    - The chord is rendered at that exact horizontal offset.
+    - Each chord is shown inside a **clickable frame**, which opens a **popup overlay** showing how to play the chord (fingering, frets, etc.)
+
+  - **Overflow Handling**:
+    - If a chord’s **left edge** would extend past the beginning of the lyrics line (i.e., negative space),  
+      the **lyrics line** and any **tab lines** are **shifted to the right** to keep all elements visible and aligned properly.
+
+---
 
 ### Transitions
 
