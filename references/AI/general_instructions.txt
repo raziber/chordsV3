@@ -40,19 +40,103 @@ A mobile application for discovering and displaying guitar song chords with a mo
   - Decode with `html-entities`
   - Extract `store.page.data`
 
-````json
+```json
 {
-  "results_count": ,
+  "results_count": int,
   "results": [ {<result_item_0>}, {<result_item_1>}, ... ],
   "pagination": {
-    "total": ,
-    "current": 
+    "total": int,
+    "current": int
   },
   "not_found": bool,
 }
+```
 
-<result_item> format (only items with an `id` field are kept):
+**\<result\_item> format** (only items with an `id` field are kept):
+
 ```json
+{
+  "id": int,
+  "song_id": int,
+  "song_name": "",
+  "artist_id": int,
+  "artist_name": "",
+  "type": "",
+  "part": "",
+  "version": int,
+  "votes": int,
+  "difficulty": "",
+  "rating": float,
+  "date": <unix_timestamp>,
+  "status": "",
+  "preset_id": int,
+  "tab_access_type": "",
+  "tp_version": int,
+  "tonality_name": "",
+  "version_description": "",
+  "verified": 0,
+  "unique_chords": "",
+  "ug_difficulty": "",
+  "artist_url": "",
+  "tab_url": "",
+  "recording": {
+    "is_acoustic": 1,
+    "tonality_name": "",
+    "performance": null,
+    "video_urls": null,
+    "album_id": int,
+    "recording_artists": [
+      {
+        "join_field": " feat. ",
+        "artist": {
+          "id": int,
+          "name": "",
+          "artist_url": ""
+        }
+      }
+    ]
+  },
+  "album_cover": {
+    "has_album_cover": true,
+    "web_album_cover": {
+      "small": ""
+    }
+  },
+  "artist_cover": {
+    "has_artist_cover": true,
+    "web_artist_cover": {
+      "small": ""
+    }
+  }
+}
+```
+
+{
+
+&#x20; "results\_count": ,
+
+&#x20; "results": [ {\<result\_item\_0>}, {\<result\_item\_1>}, ... ],
+
+&#x20; "pagination": {
+
+&#x20;   "total": ,
+
+&#x20;   "current":&#x20;
+
+&#x20; },
+
+&#x20; "not\_found": bool
+
+}
+
+
+
+// \<result\_item> format (only items with an \`id\` field are kept):
+
+\`\`\`json
+
+```json
+
 {
   "id": int,
   "song_id": int,
@@ -107,7 +191,7 @@ A mobile application for discovering and displaying guitar song chords with a mo
     }
   }
 }
-````
+```
 
 ### ⚡ Post-processing
 
@@ -273,5 +357,5 @@ This section describes the visual stacking order of major UI components from bac
 
 ---
 
-Let me know if you'd like this converted into a visual spec or component map.
+Let me know if you'd like this converted into a visual spec or component map, or if you'd like collapsible sections for all JSON structures to enhance readability.
 
