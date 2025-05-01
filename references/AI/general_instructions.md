@@ -1,0 +1,350 @@
+**Chords App - Functional and UX Specification**
+
+---
+
+## APP OVERVIEW
+
+A mobile application for displaying guitar song chords with a modern, streamlined user experience. The app retrieves data from Ultimate Guitar and re-renders it with improved clarity, usability, and design. In the future more websites might be included in addition to Ultimate Guitar for which the fetching and parsing might be a little different but the data saving format and displaying will remain the same.
+
+---
+
+## SEARCH FUNCTIONALITY
+
+### Search Suggestions
+
+- **Behavior**: On every input change (character added/removed), an API call is made to:  
+  `https://www.ultimate-guitar.com/static/article/suggestions/${firstLetter}/${encodedSearchTerm}.js`
+
+- **Response Format**:
+
+  ```json
+  {
+    "suggestions": ["suggestion 1", "suggestion 2", ...]
+  }
+  ```
+
+- **Limitation**: API only handles terms ≤ 5 characters. For longer terms, filter previous suggestions locally.
+- **Display**: Suggestions appear in a dropdown under the search bar. Clicking one fills the search bar and initiates a search.
+
+### Search Request
+
+- **URL**:  
+  `https://www.ultimate-guitar.com/search.php?search_type=title&page=${pageToSearch}&value=${encodedSearchTerm}`
+
+- **Response**: HTML with embedded JSON in:  
+  `<div class="js-store" data-content="...">`
+
+  - Decode with html-entities
+  - Extract `store.page.data`
+
+  ```json
+  {
+    "results_count": int,
+    "results": [ {<result_item_0>}, {<result_item_1>}, ... ],
+    "pagination": {
+      "total": int,
+      "current": int
+    },
+    "not_found": bool
+  }
+  ```
+
+#### `<result_item>` format (only items with an `id` field are kept):
+
+```json
+{
+  "id": int,
+  "song_id": int,
+  "song_name": "",
+  "artist_id": int,
+  "artist_name": "",
+  "type": "",
+  "part": "",
+  "version": int,
+  "votes": int,
+  "difficulty": "",
+  "rating": float,
+  "date": <unix_timestamp>,
+  "status": "",
+  "preset_id": int,
+  "tab_access_type": "",
+  "tp_version": int,
+  "tonality_name": "",
+  "version_description": "",
+  "verified": 0,
+  "unique_chords": "",
+  "ug_difficulty": "",
+  "artist_url": "",
+  "tab_url": "",
+  "recording": {
+    "is_acoustic": 1,
+    "tonality_name": "",
+    "performance": null,
+    "video_urls": null,
+    "album_id": int,
+    "recording_artists": [
+      {
+        "join_field": " feat. ",
+        "artist": {
+          "id": int,
+          "name": "",
+          "artist_url": ""
+        }
+      }
+    ]
+  },
+  "album_cover": {
+    "has_album_cover": true,
+    "web_album_cover": {
+      "small": ""
+    }
+  },
+  "artist_cover": {
+    "has_artist_cover": true,
+    "web_artist_cover": {
+      "small": ""
+    }
+  }
+}
+```
+
+### Post-processing
+
+1. Keep only entries with an `id` field
+2. Sort by `votes` (descending)
+3. Keep only one entry per `song_id` (most voted version)
+
+### Display Result Cards
+
+Each card shows:
+
+- Song name
+- Artist(s), using `join_field` if needed
+- Vote count
+- Album cover, fallback to artist cover, fallback to default image
+- Click action: On click, the app initiates a fetch request using the selected result's `tab_url`.
+
+---
+
+## TAB FETCHING
+
+- **Trigger**: Initiated immediately when a search result is clicked
+- **UX Behavior**: While fetching and parsing, the full player modal begins expanding with a smooth animation. If content isn't ready by the end of the animation, a loading indicator is displayed until the parsed content is available.
+- **Source**: The `tab_url` field from the search result
+- **Response**: HTML containing:  
+  `<div class="js-store" data-content="...">`
+- **Decode** the content using the html-entities library, then extract `store.page.data.tab_view`
+
+### Relevant Fields from `tab_view`:
+
+```json
+{
+  "wiki_tab": {
+    "content": "<song_tab_content>",
+    "date": <unix_timestamp>
+  },
+  "strummings": [
+    {
+      "part": "",
+      "denuminator": int,
+      "bpm": int,
+      "is_triplet": 0/1,
+      "measures": [
+        { "measure": 3 },
+        { "measure": 202 }
+      ]
+    }
+  ],
+  "meta": {
+    "capo": int,
+    "tonality": "",
+    "difficulty": "",
+    "tuning": {
+      "name": "",
+      "value": "",
+      "index": int
+    }
+  },
+  "versions": [ {<result_item_0>}, {<result_item_1>}, ... ],
+  "applicature": {
+    "G": [
+      {
+        "frets": [2, 3, 2, ...],
+        "fingers": [0, 2, 0, ...],
+        "type": "MAJOR",
+        "baseDisplayNote": ""
+      }
+    ],
+    "Em": [ ... ]
+  }
+}
+```
+
+---
+
+## SONG DISPLAY
+
+### Mini Player (Collapsed State)
+
+- **Position**: Anchored 5px above the bottom nav bar
+- **Height**: ~60–80px
+- **Contents**:
+  - Album/Artist cover (left)
+  - Song title + artist(s)
+  - Next song button (right)
+  - Add to favorites button
+  - Devices button
+- **Interaction**:
+  - Tap: Expand to full player
+  - Persistent across all screens
+
+### Full Player (Expanded State)
+
+- **Position**: Full-screen modal overlay
+- **Contents**:
+  - Album cover
+  - Title + artist(s)
+  - relevant metadata such as capo, tonality, tuning
+  - Scrollable lyrics + chords
+  - Queue button
+- **Gestures**:
+  - Swipe left: Next song
+  - Swipe right: Previous song
+  - Swipe down / tap chevron: Collapse to mini player
+- **Behavior**: Blocks UI underlay while expanded
+
+### Transitions
+
+- Smooth animated transition between mini and full player views
+- Modal begins expanding immediately when a result is selected
+- If content is not yet ready, a loading spinner is shown inside the modal
+- Once parsing completes, tab content is rendered dynamically
+- Smooth animated transition between states
+- Use `react-native-reanimated` + `react-native-gesture-handler`
+
+---
+
+## TAB PARSING
+
+After the tab content is fetched, the parsing is performed in stages from large blocks to smaller parts.
+
+### Stage 1: Pre-Intro and Song Part Split
+
+- Search the song tab content (`wiki_tab.content`) for the first appearance of `[Intro]` (case insensitive, and whitespace insensitive).
+- Split the content into:
+  - **Pre-Intro**: Everything before the first `[Intro]` tag.
+  - **Song Part**: Everything from `[Intro]` and onward, including the tag.
+
+### Stage 2: Section Splitting
+
+- A section title is defined as any line that contains only a square-bracketed tag (e.g., `[Chorus]`, `[Verse 1]`) except for `[tab]`, `[/tab]`, `[ch]`, and `[/ch]`.
+- Titles may include leading/trailing whitespace and should still be recognized (e.g., `  [ chorus ]`).
+- The song part is split into sections at each such title.
+- Each section has:
+  - A title (trimmed, normalized capitalization)
+  - A content block: everything until the next title or end of the song
+
+### Stage 3: Line Splitting
+
+Lines are defined as:
+
+- Content enclosed in `[tab]...[/tab]`
+- OR any standalone line outside those tags, split by newline characters
+
+### Stage 4: SubLine Splitting
+
+Each line is further split into subLines using newline characters.
+
+### Stage 5: SubLine Comment Extraction
+
+- Check if the subline ends with a "comment" or repetition hint such as:
+  - "x2", "x4", "times 5", "play 6 times", "repeat 4 times", etc.
+- If found:
+  - Remove the comment from the subline
+  - Attach it to the parent line's metadata as a comment or modifier
+
+### Stage 6: SubLine Classification
+
+#### Chords
+
+- If the subline consists only of `[ch]...[/ch]` tags and pipe characters `|`
+- **Classified as chords**
+
+#### Tabs
+
+- If the trimmed subline starts with a note (e.g., G, Eb, C, etc.), followed by a pipe `|`, and then contains a mix of:
+
+  - `-`, digits `0-9`, `x`, `g`, `(n)`, `h`, `p`, `r`, `>`, `t`, `b`, `br`, `pb`, `pbr`, `/`, `\`, `~`, `s`, `P`, `PM`, `TR`, `N`
+  - And ends with another pipe `|`
+
+- **Example**:  
+  `E|------------3---0---2--1---12--x---g----4p2--2/3---------------------|`
+- **Classified as tabs**
+
+#### Fallback
+
+- Any other non-empty subline is classified as **lyrics**
+
+### Stage 7: Line Object Construction
+
+After all sublines are classified, the line object is assembled with the following structure:
+
+- **modifiers**:
+
+  - A list of repeat or comment indicators extracted in Stage 5.
+
+- **tabs**:
+
+  - A list of sublines classified as tabs.
+  - These will later be parsed to extract string and fret info.
+
+- **chords**:
+
+  - A list of chords found in chords sublines.
+  - Each chord has:
+    - `chord`: the actual chord symbol (e.g., G, Am7b5, D#)
+    - `position`: the character index in the associated lyrics line where this chord was placed above.
+
+- **bars**:
+
+  - If the line contains only chord sublines (and no lyrics), the chords are stored here instead of in chords.
+  - Bar chords are grouped by bar lines and do not have position information.
+
+- **lyrics**:
+  - Contains the lyric text associated with this line, if any.
+
+---
+
+## APP UI
+
+### Display Layering and Visibility Hierarchy
+
+This section describes the visual stacking order of major UI components from back to front:
+
+1. **App Pages** (Home, Search, Library)
+   - Furthest back
+2. **Navigation Bar**
+3. **Mini Player + Full Player Modal**
+4. **Keyboard**
+   - Always the topmost UI layer
+   - Appears above all app UI, including modals and the navigation bar
+
+### Navigation Bar
+
+- **Position**: Fixed at screen bottom
+- **Tabs**:
+  1. Home (left)
+  2. Search (center)
+  3. Library (right)
+
+### Search Page
+
+- Search bar at top
+- 'X' appears when not empty to clear input
+- Keyboard opens and input focused when entering page
+- Dropdown with suggestions on input
+- Clicking a suggestion runs search
+
+### Home and Library Pages
+
+- Blank for now
