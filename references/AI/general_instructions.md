@@ -31,23 +31,29 @@ A mobile application for displaying guitar song chords with a modern, streamline
 - **URL**:  
   `https://www.ultimate-guitar.com/search.php?search_type=title&page=${pageToSearch}&value=${encodedSearchTerm}`
 
-- **Response**: HTML with embedded JSON in:  
-  `<div class="js-store" data-content="...">`
+- **Initial Fetch**:  
+  On search submission, the app fetches and processes **page 1** of results immediately. These results are parsed and displayed without delay.
 
-  - Decode with html-entities
+- **Progressive Fetching**:  
+  After rendering the first page, the app continues to asynchronously fetch additional result pages (e.g., page 2, page 3, etc.) until all pages are retrieved or a predefined cap is reached.
+
+- **Response Format** (HTML with embedded JSON in `<div class="js-store" data-content="...">`):
+  - Decode with `html-entities`
   - Extract `store.page.data`
 
-  ```json
-  {
-    "results_count": int,
-    "results": [ {<result_item_0>}, {<result_item_1>}, ... ],
-    "pagination": {
-      "total": int,
-      "current": int
-    },
-    "not_found": bool
-  }
-  ```
+```json
+{
+  "results_count": int,
+  "results": [{...}],
+  "pagination": {
+    "total": int,
+    "current": int
+  },
+  "not_found": bool
+}
+```
+
+- **Result Item Structure**:
 
 #### `<result_item>` format (only items with an `id` field are kept):
 
@@ -110,9 +116,19 @@ A mobile application for displaying guitar song chords with a modern, streamline
 
 ### Post-processing
 
-1. Keep only entries with an `id` field
-2. Sort by `votes` (descending)
-3. Keep only one entry per `song_id` (most voted version)
+1. **Filter Valid Entries**:  
+   Only results containing an `id` field are kept.
+
+2. **De-duplicate**:  
+   From all collected results (including later pages), only one version per unique `song_id` is retained.
+
+   - The selected version is the one with the highest number of `votes`.
+
+3. **Sort Results**:  
+   The resulting list is sorted in descending order by `votes`.
+
+4. **Display**:  
+   Songs are displayed as flat, unified result cards in the UI — no distinction is made between which page they were originally fetched from.
 
 ### Display Result Cards
 
