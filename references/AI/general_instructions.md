@@ -312,10 +312,10 @@ After all sublines are classified, each full line is assembled into a structured
 for the example line:
 
 ```
-G             Dm     Ebm7b5
-E|----------3-|-0---2--1---12--x---g----4p2--2/3---------------------|
-A|----------3-|-0---2--1---12--x-------------------------------------|
-     This is the    line of the song
+[tab][ch]G[/ch]             [ch]Dm[/ch]     [ch]Ebm7b5[/ch]\n
+E|----------3-|-0---2--1---12--x---g----4p2--2/3---------------------|\n
+A|----------3-|-0---2--1---12--x-------------------------------------|\n
+     This is the    line of the song[/tab]
 ```
 
 ```json
