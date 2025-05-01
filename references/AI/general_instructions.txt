@@ -216,6 +216,53 @@ SONG DISPLAY
 
 ---
 
+TAB PARSING
+
+  After the tab content is fetched, the parsing is performed in stages from large blocks to smaller parts.
+
+  Stage 1: Pre-Intro and Song Part Split
+
+    Search the song tab content (wiki_tab.content) for the first appearance of "[Intro]" (case insensitive, and whitespace insensitive).
+
+    Split the content into:
+
+    - Pre-Intro: Everything before the first [Intro] tag.
+    - Song Part: Everything from [Intro] and onward, including the tag.
+
+  Stage 2: Section Splitting
+
+    A section title is defined as any line that contains only a square-bracketed tag (e.g., [Chorus], [Verse 1]) except for [tab], [/tab], [ch], and [/ch].
+
+    Titles may include leading/trailing whitespace and should still be recognized (e.g.,   [ chorus ] ).
+
+    The song part is split into sections at each such title.
+
+    Each section has:
+
+    - A title (trimmed, normalized capitalization)
+    - A content block: everything until the next title or end of the song
+
+  Stage 3: Line Splitting
+
+    Lines are defined as:
+
+    - Content enclosed in [tab]...[/tab]
+    - OR any standalone line outside those tags, split by newline characters
+
+    Each section’s content is split into these lines.
+
+  Stage 4: SubLine Splitting
+
+    Each line is further split into subLines using newline characters.
+
+  Stage 5: SubLine Classification
+
+    Each subLine will be classified (details to follow in next step).
+
+    After classification, parsing continues accordingly.
+
+---
+
 APP UI
 
   Display Layering and Visibility Hierarchy
