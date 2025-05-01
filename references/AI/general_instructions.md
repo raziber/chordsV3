@@ -142,7 +142,7 @@ Each card shows:
 
 ---
 
-## TAB FETCHING
+### TAB FETCHING
 
 - **Trigger**: Initiated immediately when a search result is clicked
 - **UX Behavior**: While fetching and parsing, the full player modal begins expanding with a smooth animation. If content isn't ready by the end of the animation, a loading indicator is displayed until the parsed content is available.
@@ -290,44 +290,101 @@ Each line is further split into subLines using newline characters.
 
 - If the trimmed subline starts with a note (e.g., G, Eb, C, etc.), followed by a pipe `|`, and then contains a mix of:
 
-  - `-`, digits `0-9`, `x`, `g`, `(n)`, `h`, `p`, `r`, `>`, `t`, `b`, `br`, `pb`, `pbr`, `/`, `\`, `~`, `s`, `P`, `PM`, `TR`, `N`
+  - `-`, digits `0-9`, `x`, `g`, `(n)`, `h`, `p`, `r`, `>`, `t`, `b`, `br`, `pb`, `pbr`, `/`, `\`, `~`, `s`, `P`, `PM`, `TR`, `N`, `|`
   - And ends with another pipe `|`
 
 - **Example**:  
-  `E|------------3---0---2--1---12--x---g----4p2--2/3---------------------|`
+  `E|------------3-|-0---2--1---12--x---g----4p2--2/3---------------------|`
 - **Classified as tabs**
 
 #### Fallback
 
-- Any other non-empty subline is classified as **lyrics**
+- Any other non-empty subline is **classified as lyrics**
 
 ### Stage 7: Line Object Construction
 
-After all sublines are classified, the line object is assembled with the following structure:
+After all sublines are classified, each full line is assembled into a structured object containing musical, lyrical, and display-relevant metadata.
 
-- **modifiers**:
+---
 
-  - A list of repeat or comment indicators extracted in Stage 5.
+**Line Structure:**
 
-- **tabs**:
+```json
+{
+  "modifiers": {
+    "repeat": 2
+  },
+  "tabs": [
+    {
+      "string": "E",
+      "length": 68,
+      "notes": [
+        { "fret": "3", "position": 12 },
+        { "fret": "|", "position": 14 },
+        { "fret": "0", "position": 16 },
+        { "fret": "2", "position": 20 },
+        { "fret": "1", "position": 23 },
+        { "fret": "12", "position": 27 },
+        { "fret": "x", "position": 31 },
+        { "fret": "g", "position": 35 },
+        { "fret": "4", "position": 40 },
+        { "fret": "p", "position": 41 },
+        { "fret": "2", "position": 42 },
+        { "fret": "2", "position": 45 },
+        { "fret": "/", "position": 46 },
+        { "fret": "3", "position": 47 }
+      ]
+    },
+    {
+      "string": "A",
+      "length": 68,
+      "notes": [
+        { "fret": "3", "position": 12 },
+        { "fret": "0", "position": 16 },
+        { "fret": "2", "position": 20 },
+        { "fret": "1", "position": 23 },
+        { "fret": "12", "position": 27 },
+        { "fret": "x", "position": 31 }
+      ]
+    }
+  ],
+  "chords": [
+    { "chord": "G", "position": 0 },
+    { "chord": "D", "position": 5.5 },
+    { "chord": "Ebm7b5", "position": 10 }
+  ],
+  "lyrics": "This is the line of the song",
+  "is_bar_line": false
+}
+```
 
-  - A list of sublines classified as tabs.
-  - These will later be parsed to extract string and fret info.
+---
 
-- **chords**:
+**Field Descriptions:**
 
-  - A list of chords found in chords sublines.
-  - Each chord has:
-    - `chord`: the actual chord symbol (e.g., G, Am7b5, D#)
-    - `position`: the character index in the associated lyrics line where this chord was placed above.
+- **modifiers:**  
+  A dictionary of repeat indicators or structural annotations extracted from subline comments (e.g., `"repeat": 2` for “x2” endings).
 
-- **bars**:
+- **tabs:**  
+  A list of tab lines (string-specific), parsed from sublines classified as tab content. Each entry holds note positions and fret values per string.
 
-  - If the line contains only chord sublines (and no lyrics), the chords are stored here instead of in chords.
-  - Bar chords are grouped by bar lines and do not have position information.
+- **chords:**  
+  A list of chord symbols found in chord sublines.  
+  Each item includes:
 
-- **lyrics**:
-  - Contains the lyric text associated with this line, if any.
+  - `chord`: The chord name (e.g., G, D#, Ebm7b5)
+  - `position`: The character index in the corresponding lyrics subline where the chord was placed.
+
+- **lyrics:**  
+  A string representing the lyrics in this line, if any.
+
+- **is_bar_line:**  
+  A boolean flag. `true` means this line contains only chords, with no lyrics or tab content, and should be rendered as a horizontal chord bar.  
+  This value is determined during parsing using:
+
+```ts
+is_bar_line = lyrics === "" && tabs.length === 0 && chords.length > 0;
+```
 
 ---
 
