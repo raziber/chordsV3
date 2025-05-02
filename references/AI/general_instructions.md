@@ -551,3 +551,56 @@ interface PlaybackHistoryItem {
 ### Home and Library Pages
 
 - Blank for now
+
+---
+
+## ADDITIONAL NOTES AND CLARIFICATIONS
+
+---
+
+### 📶 Offline Mode Behavior
+
+- Cached songs remain available offline and are accessible via a **context menu** (e.g., "Offline Songs").
+- Search and network requests require a connection.
+- Cached data persists for 24 hours and expires unless manually removed.
+
+---
+
+### 🌍 RTL Lyrics Support
+
+- The app supports **right-to-left (RTL)** lyrics in songs (e.g., Hebrew).
+- Chords are correctly aligned above their associated characters even in RTL text.
+- The rest of the UI remains in English and is not mirrored.
+
+---
+
+### 🔄 Cloud Syncing
+
+- When logged in with **Google Sign-In**, user data (liked songs, playlists, history) is **synced across devices** using Firebase.
+- When not logged in, all state is stored locally using `IndexedDB` or `localStorage`.
+
+---
+
+### 🧪 Testing Approach
+
+- Emphasis is on **integration-level tests** to validate the full flow: fetching → parsing → rendering.
+- **Unit tests** are used where logic is self-contained and deterministic (e.g., `parseChordLine()`).
+- Parsing should handle malformed content gracefully using the AI-based recovery system.
+
+---
+
+### 🎯 Chord Center Alignment Clarification
+
+- The `position` field in `ChordPosition` denotes the **visual center** of the chord above the lyrics.
+- Chords with **odd character length** may have a **fractional position** (e.g., `12.5`) to reflect proper centering.
+- Rendering should use sub-character alignment where supported.
+
+---
+
+### 📐 UI Units
+
+- Use **`dp` (density-independent pixels)** for layout spacing and dimensions.
+- Use **`sp` (scale-independent pixels)** for text sizes to support font scaling and accessibility.
+- Avoid raw `px` except for static assets or explicit pixel-perfect alignment.
+
+---
