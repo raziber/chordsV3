@@ -6,6 +6,8 @@
 
 A mobile application for displaying guitar song chords with a modern, streamlined user experience. The app retrieves data from Ultimate Guitar and re-renders it with improved clarity, usability, and design. In the future more websites might be included in addition to Ultimate Guitar for which the fetching and parsing might be a little different but the data saving format and displaying will remain the same.
 
+This app supports Google Sign-In (via Firebase). No behavior tracking is done at this stage. Cached data persists for 24 hours before being re-fetched.
+
 ---
 
 ## SEARCH FUNCTIONALITY
@@ -31,13 +33,22 @@ A mobile application for displaying guitar song chords with a modern, streamline
 - **URL**:  
   `https://www.ultimate-guitar.com/search.php?search_type=title&page=${pageToSearch}&value=${encodedSearchTerm}`
 
-- **Initial Fetch**:  
-  On search submission, the app fetches and processes **page 1** of results immediately. These results are parsed and displayed without delay.
+- **Initial Fetch**:
 
-- **Progressive Fetching**:  
-  After rendering the first page, the app continues to asynchronously fetch additional result pages (e.g., page 2, page 3, etc.) until all pages are retrieved or a predefined cap is reached.
+  - On search submission, the app fetches and processes page 1 of results immediately.
+  - These results are parsed and displayed without delay.
 
-- **Response Format** (HTML with embedded JSON in `<div class="js-store" data-content="...">`):
+- **Progressive Fetching**:
+
+  - After rendering the first page, the app continues to asynchronously fetch additional result pages (e.g., page 2, page 3, etc.) until all pages are retrieved, a predefined cap is reached, the user clicks on a result, or navigates away from the search page.
+
+- **Caching Policy**:
+
+  - Parsed search results and parsed song data are cached for 24 hours.
+  - Before making a fetch, the app checks the cache.
+  - If a parsed entry is found and is less than 24 hours old, it is used directly.
+
+- **Response Format**: (HTML with embedded JSON in `<div class="js-store" data-content="...">`):
   - Decode with `html-entities`
   - Extract `store.page.data`
 
@@ -145,7 +156,11 @@ Each card shows:
 ### TAB FETCHING
 
 - **Trigger**: Initiated immediately when a search result is clicked
-- **UX Behavior**: While fetching and parsing, the full player modal begins expanding with a smooth animation. If content isn't ready by the end of the animation, a loading indicator is displayed until the parsed content is available.
+- **UX Behavior**:
+  - While fetching and parsing, the full player modal begins expanding with a smooth animation.
+  - If content isn't ready by the end of the animation, a loading indicator is displayed.
+- **Failure Handling**:
+  - If fetching fails, a clear message is displayed in the player: "Failed to fetch this song. Please try again later."
 - **Source**: The `tab_url` field from the search result
 - **Response**: HTML containing:  
   `<div class="js-store" data-content="...">`
@@ -250,6 +265,11 @@ Each card shows:
   ***
 
   #### **Line Rendering Rules**
+
+  ##### Chords display
+
+  - Chords are shown inside a clickable frame. When tapped, the chord diagram is rendered on-demand using its ChordShape data.
+  - Diagrams for visible chords in the viewport are rendered in the background after the main content loads.
 
   Each line is rendered based on its content and the `is_bar_line` flag:
 
@@ -456,6 +476,22 @@ is_bar_line = lyrics === "" && tabs.length === 0 && chords.length > 0;
 
 ---
 
+### Error Recovery
+
+- If parsing fails due to malformed or unexpected content (e.g., broken tags, unbalanced sections), the app invokes an AI-powered recovery mechanism.
+- The AI is given only the specific portion that failed (e.g., a single line or section) along with a custom prompt instructing how to fix or normalize it so that the existing parser can process it successfully.
+- Each parsing error is wrapped in an object like:
+
+```ts
+interface ParsingError {
+  errorType: "UnclosedTag" | "InvalidChordLine" | "MalformedTabBlock";
+  rawText: string;
+  prompt: string;
+}
+```
+
+- This structure allows custom prompts per failure type for AI-based re-parsing.
+
 ## APP UI
 
 ### Display Layering and Visibility Hierarchy
@@ -485,6 +521,32 @@ This section describes the visual stacking order of major UI components from bac
 - Keyboard opens and input focused when entering page
 - Dropdown with suggestions on input
 - Clicking a suggestion runs search
+
+### User State
+
+```ts
+interface UserPreferences {
+  playlists: Playlist[];
+  playbackHistory: PlaybackHistoryItem[];
+}
+
+interface Playlist {
+  id: string;
+  name: string;
+  songIds: number[];
+  isDefaultFavorite?: boolean; // true for the built-in "Favorites" playlist
+}
+
+interface PlaybackHistoryItem {
+  songId: number;
+  timestamp: number; // last played time
+}
+```
+
+- Each user has one built-in playlist named "Liked Songs", which behaves like any other playlist but is initialized by default, cannot be deleted, and can be added to with a special button.
+- Users can create and manage additional custom playlists.
+- Playback history is stored and used to derive recently viewed songs.
+- All local state is stored in IndexedDB or localStorage if the user is not logged in.
 
 ### Home and Library Pages
 
