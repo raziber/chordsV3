@@ -32,6 +32,8 @@ import { fetchTabData } from "@/lib/search/fetchTabData";
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
 import { Song } from "@/types/song";
 
+const DEBOUNCE_DELAY = 500;
+
 export default function SearchScreen() {
   // State
   const [searchText, setSearchText] = useState("");
@@ -59,6 +61,18 @@ export default function SearchScreen() {
   const textColor = useThemeColor({}, "text");
   const placeholderColor = useThemeColor({}, "tabIconDefault");
   const accentColor = useThemeColor({}, "tint");
+
+  const handleClearSearch = useCallback(() => {
+    setSearchText("");
+    setSuggestions([]);
+    setTabResults([]);
+    // searchResults and parsedResults are managed by performSearch,
+    // but clearing them here if needed would be:
+    // setSearchResults(null);
+    // setParsedResults(null);
+    setError(null); // Clear any previous errors
+    searchInputRef.current?.focus();
+  }, []);
 
   // Custom hook to handle fetching suggestions
   const fetchSuggestionsHandler = useCallback(
@@ -93,15 +107,16 @@ export default function SearchScreen() {
 
   // Handle tab result selection
   const handleTabResultPress = useCallback(async (item: TabResult) => {
-    console.log(
-      "------------- Selected tab:",
-      item.song_name,
-      "by",
-      item.artist_name
-    );
+    // console.log(
+    //   "------------- Selected tab:",
+    //   item.song_name,
+    //   "by",
+    //   item.artist_name
+    // );
 
     if (!item.tab_url) {
-      console.error("No tab URL available for this result");
+      // console.error("No tab URL available for this result");
+      setError("No tab URL available for this result. Cannot fetch details."); // Provide user feedback
       return;
     }
 
@@ -113,24 +128,21 @@ export default function SearchScreen() {
       const song = await fetchTabData(item.tab_url);
 
       if (song) {
-        console.log("Successfully fetched and parsed tab data");
+        // console.log("Successfully fetched and parsed tab data");
         setSelectedSong(song);
         setIsDetailModalVisible(true);
 
-        // Log some key metadata for verification
-        console.log("Song Title:", song.metadata.title);
-        console.log("Artist:", song.metadata.artist);
-        console.log("Type:", song.metadata.type);
-        console.log("Number of sections:", song.sections.length);
-
-        // Eventually, you would navigate to a details screen with this song
-        // navigation.navigate('TabDetail', { song });
+        // Log some key metadata for verification (corrected access)
+        // console.log("Song Title:", song.title);
+        // console.log("Artist:", song.artist);
+        // console.log("Type of clicked item:", item.type); // 'item' is TabResult, 'song' is the parsed Song object
+        // console.log("Number of sections:", song.sections.length);
       } else {
-        console.error("Failed to fetch tab data");
+        // console.error("Failed to fetch tab data");
         setError("Failed to load the tab. Please try again later.");
       }
     } catch (err) {
-      console.error("Error in tab fetch process:", err);
+      // console.error("Error in tab fetch process:", err);
       setError("An error occurred while loading the tab.");
     } finally {
       setIsLoadingTab(false);
@@ -146,7 +158,7 @@ export default function SearchScreen() {
 
     const debounceTimeout = setTimeout(() => {
       fetchSuggestionsHandler(searchText.trim());
-    }, 500);
+    }, DEBOUNCE_DELAY);
 
     return () => clearTimeout(debounceTimeout);
   }, [searchText, fetchSuggestionsHandler]);
@@ -170,7 +182,7 @@ export default function SearchScreen() {
   // Handle suggestion selection
   const handleSuggestionSelect = useCallback(
     (suggestion: Suggestion) => {
-      console.log("Selected suggestion:", suggestion.text);
+      // console.log("Selected suggestion:", suggestion.text);
 
       // Set the selected suggestion as the search text
       setSearchText(suggestion.text);
@@ -185,6 +197,94 @@ export default function SearchScreen() {
     },
     [performActualSearch]
   );
+
+  const renderMainContent = () => {
+    if (isSearching) {
+      return (
+        <ThemedView style={styles.centerContent}>
+          <ActivityIndicator size="large" color={accentColor} />
+          <ThemedText style={{ marginTop: 10 }}>Searching...</ThemedText>
+        </ThemedView>
+      );
+    }
+
+    if (error) {
+      return (
+        <ThemedView style={styles.centerContent}>
+          <ThemedText style={styles.errorText}>{error}</ThemedText>
+        </ThemedView>
+      );
+    }
+
+    if (tabResults.length > 0) {
+      return (
+        <FlatList
+          data={tabResults}
+          keyExtractor={(item, index) =>
+            item.id?.toString() || `result-${index}`
+          }
+          renderItem={({ item }) => (
+            <TabResultItem item={item} onPress={handleTabResultPress} />
+          )}
+          ListHeaderComponent={
+            <ThemedText style={styles.resultsTitle}>
+              Search Results ({tabResults.length})
+            </ThemedText>
+          }
+          keyboardShouldPersistTaps="handled"
+        />
+      );
+    }
+
+    // Not searching, no error, no tab results.
+    return (
+      <ThemedView style={styles.centerContent}>
+        {searchText.trim() ? (
+          <ThemedText>No results found for "{searchText}".</ThemedText>
+        ) : (
+          <ThemedText>Type to search for songs, artists...</ThemedText>
+        )}
+      </ThemedView>
+    );
+  };
+
+  const renderSuggestionsOverlay = () => {
+    const showOverlay =
+      isInputFocused &&
+      searchText.trim() !== "" &&
+      !isSearching && // Not when a main search is happening
+      (isLoading || suggestions.length > 0); // isLoading is for suggestions fetch
+
+    if (!showOverlay) {
+      return null;
+    }
+
+    return (
+      <View style={styles.suggestionsContainer}>
+        {isLoading ? (
+          <ActivityIndicator
+            size="small"
+            color={accentColor}
+            style={styles.suggestionLoader}
+          />
+        ) : suggestions.length > 0 ? (
+          <FlatList
+            data={suggestions}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
+            )}
+            keyboardShouldPersistTaps="always"
+            keyboardDismissMode="none"
+          />
+        ) : (
+          <ThemedText style={styles.noSuggestionsText}>
+            No suggestions found.
+          </ThemedText>
+        )}
+      </View>
+    );
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor }}>
@@ -213,13 +313,7 @@ export default function SearchScreen() {
               {searchText.length > 0 && (
                 <TouchableOpacity
                   style={styles.clearButton}
-                  onPress={() => {
-                    setSearchText("");
-                    setSuggestions([]);
-                    setTabResults([]);
-                    setSearchResults(null);
-                    searchInputRef.current?.focus();
-                  }}
+                  onPress={handleClearSearch}
                 >
                   <Text style={styles.clearButtonText}>✕</Text>
                 </TouchableOpacity>
@@ -228,66 +322,10 @@ export default function SearchScreen() {
           </View>
 
           {/* Main content area */}
-          {isSearching ? (
-            <ThemedView style={styles.centerContent}>
-              <ActivityIndicator size="large" color={accentColor} />
-              <ThemedText style={{ marginTop: 10 }}>Searching...</ThemedText>
-            </ThemedView>
-          ) : tabResults.length > 0 ? (
-            <FlatList
-              data={tabResults}
-              keyExtractor={(item, index) =>
-                item.id?.toString() || `result-${index}`
-              }
-              renderItem={({ item }) => (
-                <TabResultItem item={item} onPress={handleTabResultPress} />
-              )}
-              ListHeaderComponent={
-                <ThemedText style={styles.resultsTitle}>
-                  Search Results ({tabResults.length})
-                </ThemedText>
-              }
-            />
-          ) : suggestions.length > 0 ? (
-            <FlatList
-              data={suggestions}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
-              )}
-              keyboardShouldPersistTaps="always"
-              keyboardDismissMode="none"
-            />
-          ) : (
-            <SearchStateDisplay
-              isLoading={isLoading}
-              hasSearchText={!!searchText}
-              hasSuggestions={suggestions.length > 0}
-              accentColor={accentColor}
-            />
-          )}
+          {renderMainContent()}
 
-          {/* Suggestions overlay - shown only when the search input is focused */}
-          {searchText.trim() !== "" &&
-            !isSearching &&
-            searchResults &&
-            suggestions.length > 0 &&
-            isInputFocused && (
-              <View style={styles.suggestionsContainer}>
-                <FlatList
-                  data={suggestions}
-                  keyExtractor={(item) => item.id}
-                  renderItem={({ item }) => (
-                    <SuggestionItem
-                      item={item}
-                      onSelect={handleSuggestionSelect}
-                    />
-                  )}
-                  keyboardShouldPersistTaps="always"
-                  keyboardDismissMode="none"
-                />
-              </View>
-            )}
+          {/* Suggestions overlay */}
+          {renderSuggestionsOverlay()}
         </ThemedView>
       </KeyboardAvoidingView>
 
@@ -321,9 +359,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 16,
     fontSize: 16,
-    fontFamily: "Inter_18pt-Regular",
+    // fontFamily: "Inter_18pt-Regular", // Ensure this font is loaded if used
     borderWidth: 1,
-    borderColor: "#e0e0e0",
+    borderColor: "#e0e0e0", // Consider using theme colors
   },
   clearButton: {
     marginLeft: 8,
@@ -343,9 +381,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  errorText: {
+    color: "red", // Consider using theme color for errors
+    textAlign: "center",
+    paddingHorizontal: 16,
+  },
   resultsTitle: {
     fontSize: 18,
-    fontFamily: "Inter_18pt-Bold",
+    // fontFamily: "Inter_18pt-Bold", // Ensure this font is loaded if used
+    fontWeight: "bold", // Fallback if custom font is not available
     marginBottom: 8,
   },
   suggestionsContainer: {
@@ -362,6 +406,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 5,
-    zIndex: 10,
+    zIndex: 10, // Ensure suggestions are on top
+  },
+  suggestionLoader: {
+    paddingVertical: 20,
+  },
+  noSuggestionsText: {
+    padding: 10,
+    textAlign: "center",
+    fontStyle: "italic", // Differentiate "no suggestions" text
   },
 });
