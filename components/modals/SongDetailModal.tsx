@@ -39,6 +39,11 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   const [isChordModalVisible, setIsChordModalVisible] = useState(false);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
 
+  // State for character positions for each line
+  const [charPositions, setCharPositions] = useState<{
+    [key: string]: Array<{ x: number }>;
+  }>({});
+
   // Initialize with height when not visible, 0 when visible
   const slideAnim = useRef(new Animated.Value(isVisible ? 0 : height)).current;
   const previousVisibility = useRef(isVisible);
@@ -69,46 +74,40 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         }).start();
       }
     }
-  }, [isVisible, slideAnim]); // Helper function to create inline lyrics with chords
-  const createInlineLyricsWithChords = (lyrics: string, chords: any[]) => {
-    if (!lyrics || chords.length === 0) {
-      return { segments: [{ text: lyrics || "", chord: null }] };
-    }
+  }, [isVisible, slideAnim]);
 
-    // Sort chords by position to ensure proper ordering
-    const sortedChords = [...chords].sort((a, b) => a.position - b.position);
+  // Helper function to handle text layout and calculate character positions
+  const handleTextLayout = (
+    event: any,
+    lineKey: string,
+    lyricsText: string
+  ) => {
+    console.log("Text layout event for", lineKey, event.nativeEvent);
+    const lines = event.nativeEvent.lines;
+    if (lines && lines.length > 0 && lyricsText) {
+      const line = lines[0]; // Use first line for now
+      const lineWidth = line.width;
+      const textLength = lyricsText.length;
+      console.log(
+        `Line width: ${lineWidth}, text length: ${textLength}, avgCharWidth: ${
+          lineWidth / textLength
+        }`
+      );
 
-    // Create segments array to hold text pieces and their associated chords
-    const segments = [];
-    let currentPos = 0;
-
-    for (const chord of sortedChords) {
-      const chordPos = Math.min(chord.position, lyrics.length - 1);
-
-      // Add text segment before the chord (if any)
-      if (chordPos > currentPos) {
-        const textBefore = lyrics.slice(currentPos, chordPos);
-        if (textBefore) {
-          segments.push({ text: textBefore, chord: null });
-        }
+      // Calculate character positions by distributing them evenly across the line width
+      const charPositions: Array<{ x: number }> = [];
+      for (let i = 0; i < textLength; i++) {
+        // Position each character evenly across the line width
+        const x = textLength > 1 ? (i / (textLength - 1)) * lineWidth : 0;
+        charPositions.push({ x });
       }
 
-      // Add the character at chord position with the chord
-      const charAtPosition = lyrics[chordPos] || "";
-      segments.push({ text: charAtPosition, chord: chord.chord });
-
-      currentPos = chordPos + 1;
+      setCharPositions((prev) => ({ ...prev, [lineKey]: charPositions }));
+      console.log(
+        `Character positions calculated for ${lineKey}:`,
+        charPositions.slice(0, 5).map((p) => Math.round(p.x))
+      );
     }
-
-    // Add remaining text after last chord
-    if (currentPos < lyrics.length) {
-      const remainingText = lyrics.slice(currentPos);
-      if (remainingText) {
-        segments.push({ text: remainingText, chord: null });
-      }
-    }
-
-    return { segments };
   };
 
   // Function to handle chord clicks
@@ -121,11 +120,13 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   if (!isVisible || !song) {
     return null;
   }
-  const renderLine = (line: Line, lineIndex: number) => {
+  const renderLine = (line: Line, lineIndex: number, sectionIndex: number) => {
+    const lineKey = `section-${sectionIndex}-line-${lineIndex}`;
+
     if (line.is_bar_line) {
       // Render chord-only line as horizontal bar
       return (
-        <View key={`line-${lineIndex}`} style={styles.line}>
+        <View key={lineKey} style={styles.line}>
           <View style={styles.chordBar}>
             {line.chords.map((chord, chordIndex) => (
               <TouchableOpacity
@@ -143,9 +144,11 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         </View>
       );
     } else {
-      // Render line with inline chords, tabs, and lyrics
+      // Render line with positioned chords above lyrics
+      const currentCharPositions = charPositions[lineKey] || [];
+
       return (
-        <View key={`line-${lineIndex}`} style={styles.line}>
+        <View key={lineKey} style={styles.line}>
           {/* Tabs layer */}
           {line.tabs.length > 0 && (
             <View style={styles.tabsLayer}>
@@ -157,35 +160,69 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             </View>
           )}
 
-          {/* Inline lyrics with chords */}
+          {/* Lyrics with positioned chords */}
           {line.lyrics && (
             <View style={styles.inlineLyricsContainer}>
-              {createInlineLyricsWithChords(
-                line.lyrics,
-                line.chords
-              ).segments.map((segment, segmentIndex) => (
-                <View
-                  key={`segment-${segmentIndex}`}
-                  style={styles.textSegment}
-                >
-                  {/* Chord above the character (if present) */}
-                  {segment.chord && (
+              <View style={styles.lyricsWrapper}>
+                {/* Render chords positioned above lyrics */}
+                {line.chords.map((chord, chordIndex) => {
+                  const leftIndex = Math.floor(chord.position);
+                  const rightIndex = Math.ceil(chord.position);
+
+                  // Add fallback positioning if character positions aren't available
+                  let centerX = 0;
+                  if (currentCharPositions.length > 0) {
+                    // Use actual character positions from text layout measurement
+                    const leftX = currentCharPositions[leftIndex]?.x ?? 0;
+                    const rightX =
+                      currentCharPositions[rightIndex]?.x ?? leftX + 8;
+                    centerX =
+                      leftX + (rightX - leftX) * (chord.position - leftIndex);
+                    console.log(
+                      `Chord ${chord.chord} positioned at ${Math.round(
+                        centerX
+                      )} using measured character positions`
+                    );
+                  } else {
+                    // Fallback: estimate position based on character index and average character width
+                    const avgCharWidth = 6; // Reduced from 8 - more accurate for typical fonts
+                    centerX = chord.position * avgCharWidth + 16; // Reduced left margin
+                    console.log(
+                      `Chord ${chord.chord} positioned at ${Math.round(
+                        centerX
+                      )} using fallback positioning`
+                    );
+                  }
+
+                  return (
                     <TouchableOpacity
-                      style={styles.inlineChord}
+                      key={`chord-${chordIndex}`}
+                      style={[
+                        styles.positionedChord,
+                        {
+                          left: centerX,
+                          transform: [{ translateX: -15 }], // Half of minWidth (30)
+                        },
+                      ]}
                       activeOpacity={0.7}
-                      onPress={() => handleChordClick(segment.chord)}
+                      onPress={() => handleChordClick(chord.chord)}
                     >
                       <ThemedText style={styles.chordText}>
-                        {segment.chord}
+                        {chord.chord}
                       </ThemedText>
                     </TouchableOpacity>
-                  )}
-                  {/* The text character/segment */}
-                  <ThemedText style={styles.lyricsText}>
-                    {segment.text}
-                  </ThemedText>
-                </View>
-              ))}
+                  );
+                })}
+                {/* Lyrics text with layout measurement */}
+                <ThemedText
+                  style={styles.lyricsText}
+                  onTextLayout={(event) =>
+                    handleTextLayout(event, lineKey, line.lyrics)
+                  }
+                >
+                  {line.lyrics}
+                </ThemedText>
+              </View>
             </View>
           )}
 
@@ -323,7 +360,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                       {section.name}
                     </ThemedText>
                     {section.lines.map((line, lineIndex) =>
-                      renderLine(line, lineIndex)
+                      renderLine(line, lineIndex, index)
                     )}
                   </View>
                 ))}
@@ -488,9 +525,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   inlineLyricsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "flex-end",
+    position: "relative",
+  },
+  lyricsWrapper: {
+    position: "relative",
   },
   textSegment: {
     alignItems: "center",
@@ -505,9 +543,21 @@ const styles = StyleSheet.create({
     minWidth: 30,
     alignItems: "center",
   },
+  positionedChord: {
+    position: "absolute",
+    top: -20,
+    zIndex: 10,
+    backgroundColor: "#0066cc",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    minWidth: 30,
+    alignItems: "center",
+  },
   lyricsText: {
     fontSize: 14,
     fontFamily: "Inter_18pt-Regular",
     lineHeight: 20,
+    paddingTop: 20, // Add space for positioned chords above
   },
 });
