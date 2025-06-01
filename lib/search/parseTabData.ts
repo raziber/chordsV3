@@ -433,26 +433,36 @@ function isTabLine(line: string): boolean {
 }
 
 /**
- * Extract chords from a chord line with their positions
+ * Extract chords from a chord line with their center positions
  */
 function extractChordsFromLine(
   line: string,
   lyricsOffset: number = 0
 ): ChordPosition[] {
   const chords: ChordPosition[] = [];
+  const taggedChordRegex = /\[ch\]([^[\]]+?)\[\/ch\]/g;
 
-  // Handle [ch]...[/ch] tagged chords
-  const taggedChordRegex = /\[ch\]([^[\]]+)\[\/ch\]/g;
   let match;
+  let visualIndex = 0;
+  let lastMatchEnd = 0;
 
   while ((match = taggedChordRegex.exec(line)) !== null) {
-    const chord = match[1].trim();
-    const position = lyricsOffset + (match.index || 0);
+    const chordText = match[1].trim();
 
-    chords.push({ chord, position });
+    // Visible characters between the last tag and current one
+    const segment = line.slice(lastMatchEnd, match.index);
+    visualIndex += segment.length;
+
+    // Center position based only on visual characters
+    const centerPosition = lyricsOffset + visualIndex + chordText.length / 2;
+    chords.push({ chord: chordText, position: centerPosition });
+
+    // Advance visual index by chord length (not tag length)
+    visualIndex += chordText.length;
+    lastMatchEnd = taggedChordRegex.lastIndex;
   }
 
-  // If no tagged chords, try to extract plain chords
+  // If no chords found, fallback to plain chord matching
   if (chords.length === 0) {
     const plainChordRegex =
       /[A-G][#b]?(?:maj|min|m|dim|aug|sus[24]?|add\d+|\d+)*/g;
@@ -460,7 +470,6 @@ function extractChordsFromLine(
     while ((match = plainChordRegex.exec(line)) !== null) {
       const chord = match[0];
       const position = lyricsOffset + (match.index || 0);
-
       chords.push({ chord, position });
     }
   }
