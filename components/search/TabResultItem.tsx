@@ -21,18 +21,10 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
 }) => {
   const instanceId = useRef(`tabitem-${++instanceCounter}`).current;
   const renderCount = useRef(0);
-
-  console.log(
-    `[DEBUG][${instanceId}] Rendering TabResultItem (count: ${++renderCount.current})`
-  );
-  console.log(
-    `[DEBUG][${instanceId}] Song: ${item.song_name}, Artist: ${item.artist_name}`
-  );
+  ++renderCount.current;
 
   // Memoize computed values to prevent recalculation on each render
   const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(() => {
-    console.log(`[DEBUG][${instanceId}] Computing derived values`);
-
     // Rating and votes display
     const ratingText = item.rating
       ? `★ ${parseFloat(item.rating.toString()).toFixed(1)}`
