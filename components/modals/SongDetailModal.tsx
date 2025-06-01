@@ -69,55 +69,46 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         }).start();
       }
     }
-  }, [isVisible, slideAnim]);
-  // Helper function to calculate more accurate chord positioning
-  const calculateChordPosition = (chord: any, lyricsText: string = "") => {
-    // Font metrics for Inter font family
-    const lyricsFontSize = 14; // From lyricsLine style
-    const chordFontSize = 12; // From chordText style
+  }, [isVisible, slideAnim]); // Helper function to create inline lyrics with chords
+  const createInlineLyricsWithChords = (lyrics: string, chords: any[]) => {
+    if (!lyrics || chords.length === 0) {
+      return { segments: [{ text: lyrics || "", chord: null }] };
+    }
 
-    // Character width ratios for Inter font
-    const lyricsCharWidth = lyricsFontSize * 0.55; // Regular Inter
-    const chordCharWidth = chordFontSize * 0.6; // Bold Inter (slightly wider)
+    // Sort chords by position to ensure proper ordering
+    const sortedChords = [...chords].sort((a, b) => a.position - b.position);
 
-    // Calculate target position in lyrics
-    const targetCharPosition = Math.min(
-      chord.position,
-      Math.max(0, lyricsText.length - 1)
-    );
-    const targetPixelPosition = targetCharPosition * lyricsCharWidth;
+    // Create segments array to hold text pieces and their associated chords
+    const segments = [];
+    let currentPos = 0;
 
-    // Calculate chord text width with more accurate character width estimation
-    // Account for different character widths (e.g., 'm' vs 'i')
-    let chordTextWidth = 0;
-    for (const char of chord.chord) {
-      // Wide characters like 'M', 'W', 'm', 'w'
-      if ("MWmw".includes(char)) {
-        chordTextWidth += chordCharWidth * 1.2;
+    for (const chord of sortedChords) {
+      const chordPos = Math.min(chord.position, lyrics.length - 1);
+
+      // Add text segment before the chord (if any)
+      if (chordPos > currentPos) {
+        const textBefore = lyrics.slice(currentPos, chordPos);
+        if (textBefore) {
+          segments.push({ text: textBefore, chord: null });
+        }
       }
-      // Narrow characters like 'I', 'l', 'i', 'j', 't'
-      else if ("Ilijt".includes(char)) {
-        chordTextWidth += chordCharWidth * 0.7;
-      }
-      // Regular characters
-      else {
-        chordTextWidth += chordCharWidth;
+
+      // Add the character at chord position with the chord
+      const charAtPosition = lyrics[chordPos] || "";
+      segments.push({ text: charAtPosition, chord: chord.chord });
+
+      currentPos = chordPos + 1;
+    }
+
+    // Add remaining text after last chord
+    if (currentPos < lyrics.length) {
+      const remainingText = lyrics.slice(currentPos);
+      if (remainingText) {
+        segments.push({ text: remainingText, chord: null });
       }
     }
 
-    // Add padding for the chord background
-    const chordPadding = 12; // paddingHorizontal: 6 * 2
-    chordTextWidth += chordPadding;
-
-    // Center chord over target position
-    const leftPosition = targetPixelPosition - chordTextWidth / 2;
-
-    // Apply bounds checking
-    const minPosition = 2; // Small left padding
-    const maxLineWidth = Math.max(300, lyricsText.length * lyricsCharWidth);
-    const maxPosition = maxLineWidth - chordTextWidth - 2;
-
-    return Math.max(minPosition, Math.min(maxPosition, leftPosition));
+    return { segments };
   };
 
   // Function to handle chord clicks
@@ -130,7 +121,6 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   if (!isVisible || !song) {
     return null;
   }
-
   const renderLine = (line: Line, lineIndex: number) => {
     if (line.is_bar_line) {
       // Render chord-only line as horizontal bar
@@ -153,36 +143,9 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         </View>
       );
     } else {
-      // Render layered line with chords, tabs, and lyrics
+      // Render line with inline chords, tabs, and lyrics
       return (
         <View key={`line-${lineIndex}`} style={styles.line}>
-          {/* Chords layer */}
-          {line.chords.length > 0 && (
-            <View style={styles.chordsLayer}>
-              {line.chords.map((chord, chordIndex) => {
-                // Use the helper function for more accurate positioning
-                const leftPosition = calculateChordPosition(
-                  chord,
-                  line.lyrics || ""
-                );
-
-                return (
-                  <TouchableOpacity
-                    key={`chord-${chordIndex}`}
-                    style={[styles.positionedChord, { left: leftPosition }]}
-                    activeOpacity={0.7}
-                    onPress={() => {
-                      handleChordClick(chord.chord);
-                    }}
-                  >
-                    <ThemedText style={styles.chordText}>
-                      {chord.chord}
-                    </ThemedText>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
           {/* Tabs layer */}
           {line.tabs.length > 0 && (
             <View style={styles.tabsLayer}>
@@ -193,10 +156,39 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
               ))}
             </View>
           )}
-          {/* Lyrics layer */}
+
+          {/* Inline lyrics with chords */}
           {line.lyrics && (
-            <ThemedText style={styles.lyricsLine}>{line.lyrics}</ThemedText>
+            <View style={styles.inlineLyricsContainer}>
+              {createInlineLyricsWithChords(
+                line.lyrics,
+                line.chords
+              ).segments.map((segment, segmentIndex) => (
+                <View
+                  key={`segment-${segmentIndex}`}
+                  style={styles.textSegment}
+                >
+                  {/* Chord above the character (if present) */}
+                  {segment.chord && (
+                    <TouchableOpacity
+                      style={styles.inlineChord}
+                      activeOpacity={0.7}
+                      onPress={() => handleChordClick(segment.chord)}
+                    >
+                      <ThemedText style={styles.chordText}>
+                        {segment.chord}
+                      </ThemedText>
+                    </TouchableOpacity>
+                  )}
+                  {/* The text character/segment */}
+                  <ThemedText style={styles.lyricsText}>
+                    {segment.text}
+                  </ThemedText>
+                </View>
+              ))}
+            </View>
           )}
+
           {/* Modifiers display */}
           {line.modifiers.repeat && (
             <ThemedText style={styles.modifierText}>
@@ -486,32 +478,36 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_18pt-Bold",
   },
-  chordsLayer: {
-    position: "relative",
-    height: 20,
-    marginBottom: 2,
-  },
-  positionedChord: {
-    position: "absolute",
-    backgroundColor: "#0066cc",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-    minWidth: 30,
-    alignItems: "center",
-  },
   tabsLayer: {
     marginBottom: 2,
-  },
-  lyricsLine: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-Regular",
-    lineHeight: 20,
   },
   modifierText: {
     fontSize: 12,
     fontFamily: "Inter_18pt-Italic",
     color: "#666",
     marginTop: 2,
+  },
+  inlineLyricsContainer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-end",
+  },
+  textSegment: {
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  inlineChord: {
+    backgroundColor: "#0066cc",
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    marginBottom: 2,
+    minWidth: 30,
+    alignItems: "center",
+  },
+  lyricsText: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+    lineHeight: 20,
   },
 });
