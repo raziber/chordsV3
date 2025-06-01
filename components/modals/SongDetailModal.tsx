@@ -545,13 +545,13 @@ const styles = StyleSheet.create({
   },
   positionedChord: {
     position: "absolute",
-    top: -20,
+    top: -3,
     zIndex: 10,
     backgroundColor: "#0066cc",
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: 0,
     borderRadius: 8,
-    minWidth: 30,
+    minWidth: 22,
     alignItems: "center",
   },
   lyricsText: {
