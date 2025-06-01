@@ -92,8 +92,6 @@ export default function SearchScreen() {
   const performActualSearch = useCallback(async (term: string) => {
     await performSearch(term, {
       setIsSearching,
-      setSearchResults,
-      setParsedResults,
       setTabResults,
       setError,
       onDismissKeyboard: () => Keyboard.dismiss(),

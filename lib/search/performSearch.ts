@@ -160,20 +160,17 @@ export const performSearch = async (
       (_prevResults) => processAndMergeResults(initialRawResults, [], true) // Pass empty array for currentResults on initial load
     );
 
-    // If first page had no results (after UG's own not_found or empty array signal), stop.
-    // initialRawResults here is the direct output from fetchPage, before filterResults.
-    // We need to check if filterResults yields anything to decide to continue.
-    // Let's refine this: check length *after* processAndMergeResults for the first page.
-    // This check will be implicitly handled by the loop condition if the first page yields 0 *processed* results.
-
-    let processedResultsForPageCount = initialRawResults.length; // A proxy for now, will be refined by checking actual processed results
-    if (filterResults(initialRawResults).length === 0) {
+    const pageOneFilteredResults = filterResults(initialRawResults);
+    if (pageOneFilteredResults.length === 0) {
       console.log(
         "No results found on the first page after filtering. Stopping further fetches."
       );
-      setIsSearching?.(false);
+      setIsSearching?.(false); // Page 1 yielded no results
       return;
     }
+
+    // Page 1 has results and they have been set, so stop the main loading indicator
+    setIsSearching?.(false);
 
     // Fetch subsequent pages if the first page had results
     for (let page = 2; page <= MAX_PAGES_TO_FETCH; page++) {
@@ -222,7 +219,8 @@ export const performSearch = async (
       `Search failed: ${err instanceof Error ? err.message : String(err)}`
     );
     setTabResults(() => []); // Reset to empty on major error
+    setIsSearching?.(false); // Ensure loading is stopped on error
   } finally {
-    setIsSearching?.(false);
+    // setIsSearching?.(false); // Removed from here
   }
 };
