@@ -31,7 +31,6 @@ const fetchPage = async (
 ): Promise<SearchResult[] | null> => {
   const encodedSearchTerm = encodeURIComponent(term.trim());
   const searchUrl = `https://www.ultimate-guitar.com/search.php?search_type=title&page=${page}&value=${encodedSearchTerm}`;
-  console.log(`Fetching page ${page}: ${searchUrl}`);
 
   try {
     const response = await fetch(searchUrl);
