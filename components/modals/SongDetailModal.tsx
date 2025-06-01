@@ -88,13 +88,8 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     lineKey: string,
     lyricsText: string
   ) => {
-    console.log("Text layout event for", lineKey, event.nativeEvent);
     const lines = event.nativeEvent.lines;
     if (lines && lines.length > 0 && lyricsText) {
-      console.log(
-        `Processing ${lines.length} visual lines for: "${lyricsText}"`
-      );
-
       const lineData: Array<{
         startIndex: number;
         endIndex: number;
@@ -112,10 +107,6 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
 
         const startIndex = currentCharIndex;
         const endIndex = currentCharIndex + lineText.length - 1;
-
-        console.log(
-          `Line ${lineIndex}: "${lineText}" (chars ${startIndex}-${endIndex}, width: ${lineWidth})`
-        );
 
         // Calculate character positions within this specific line
         const positions: Array<{ x: number }> = [];
@@ -140,12 +131,6 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         ...prev,
         [lineKey]: { lines: lineData },
       }));
-
-      console.log(
-        `Character positions calculated for ${lineKey}:`,
-        lineData.length,
-        "lines"
-      );
     }
   };
 
@@ -235,28 +220,11 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                       const visualLineIndex =
                         currentLineData.lines.indexOf(targetLine);
                       lineOffset = visualLineIndex * (targetLine.height || 20);
-
-                      console.log(
-                        `Chord ${chord.chord} at pos ${
-                          chord.position
-                        } -> line ${visualLineIndex}, relative pos ${relativePosition}, x: ${Math.round(
-                          centerX
-                        )}`
-                      );
-                    } else {
-                      console.log(
-                        `No visual line found for chord ${chord.chord} at position ${chord.position}`
-                      );
                     }
                   } else {
                     // Fallback: estimate position based on character index and average character width
                     const avgCharWidth = 6;
                     centerX = chord.position * avgCharWidth + 16;
-                    console.log(
-                      `Chord ${chord.chord} positioned at ${Math.round(
-                        centerX
-                      )} using fallback positioning`
-                    );
                   }
 
                   return (

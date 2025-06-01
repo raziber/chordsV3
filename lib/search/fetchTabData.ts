@@ -39,7 +39,6 @@ export const fetchTabData = async (tabUrl: string): Promise<Song | null> => {
 
     // Get the HTML content
     const htmlContent = await response.text();
-    console.log("Received HTML response for tab data");
 
     // Extract JSON data from HTML using our custom extractor
     const extractedJson = extractJsonFromHtml(htmlContent, tabDataExtractor);

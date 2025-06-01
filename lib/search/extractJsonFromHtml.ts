@@ -21,7 +21,6 @@ export const extractJsonFromHtml = (
 
     // Use the html-entities library to decode only the extracted JSON string
     const decodedJson = decode(dataContentMatch[1]);
-    console.log("Found and decoded JSON data");
 
     try {
       // Parse the JSON
@@ -35,10 +34,6 @@ export const extractJsonFromHtml = (
 
       // Default behavior for search results
       if (parsedJson?.store?.page?.data?.results) {
-        console.log(
-          `Found ${parsedJson.store.page.data.results.length} search results`
-        );
-
         // Save just the results array
         const searchResults = parsedJson.store.page.data.results;
         return JSON.stringify(searchResults, null, 2);
