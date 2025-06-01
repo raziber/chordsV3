@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   View,
   ScrollView,
@@ -32,6 +32,9 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   const componentId = useRef(`song-modal-${++renderCounter}`).current;
   const renderCount = useRef(0);
 
+  // State for pre-intro expansion
+  const [isPreIntroExpanded, setIsPreIntroExpanded] = useState(false);
+
   // Initialize with height when not visible, 0 when visible
   const slideAnim = useRef(new Animated.Value(isVisible ? 0 : height)).current;
   const previousVisibility = useRef(isVisible);
@@ -42,6 +45,8 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
       previousVisibility.current = isVisible;
 
       if (isVisible) {
+        // Reset expansion state when modal becomes visible
+        setIsPreIntroExpanded(false);
         // Reset value to height before animating
         slideAnim.setValue(height);
 
@@ -164,10 +169,20 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
               {/* Pre-intro content if available */}
               {song.preIntro && (
                 <View style={styles.section}>
-                  <ThemedText style={styles.sectionName}>Pre-Intro</ThemedText>
-                  <ThemedText style={styles.lineContent}>
-                    {song.preIntro}
-                  </ThemedText>
+                  <TouchableOpacity
+                    onPress={() => setIsPreIntroExpanded(!isPreIntroExpanded)}
+                    style={styles.expandButton}
+                    activeOpacity={0.7}
+                  >
+                    <ThemedText style={styles.sectionName}>
+                      {isPreIntroExpanded ? "Hide Pre-Intro" : "Show Pre-Intro"}
+                    </ThemedText>
+                  </TouchableOpacity>
+                  {isPreIntroExpanded && (
+                    <ThemedText style={styles.lineContent}>
+                      {song.preIntro}
+                    </ThemedText>
+                  )}
                 </View>
               )}
 
@@ -287,6 +302,11 @@ const styles = StyleSheet.create({
     padding: 8,
     borderRadius: 4,
     marginBottom: 8,
+    color: "#fff", // Ensure text is visible on dark background
+  },
+  expandButton: {
+    // Style for the expand button itself if needed, or rely on sectionName's touchable area
+    // marginBottom: 8, // If you want space between button and content when expanded
   },
   line: {
     marginBottom: 4,
