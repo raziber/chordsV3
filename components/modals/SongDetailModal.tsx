@@ -38,10 +38,17 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   // State for chord diagram modal
   const [isChordModalVisible, setIsChordModalVisible] = useState(false);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
-
-  // State for character positions for each line
+  // State for character positions for each line, organized by visual line
   const [charPositions, setCharPositions] = useState<{
-    [key: string]: Array<{ x: number }>;
+    [key: string]: {
+      lines: Array<{
+        startIndex: number;
+        endIndex: number;
+        width: number;
+        height: number;
+        positions: Array<{ x: number }>;
+      }>;
+    };
   }>({});
 
   // Initialize with height when not visible, 0 when visible
@@ -75,8 +82,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
       }
     }
   }, [isVisible, slideAnim]);
-
-  // Helper function to handle text layout and calculate character positions
+  // Helper function to handle text layout and calculate character positions for multi-line text
   const handleTextLayout = (
     event: any,
     lineKey: string,
@@ -85,27 +91,60 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     console.log("Text layout event for", lineKey, event.nativeEvent);
     const lines = event.nativeEvent.lines;
     if (lines && lines.length > 0 && lyricsText) {
-      const line = lines[0]; // Use first line for now
-      const lineWidth = line.width;
-      const textLength = lyricsText.length;
       console.log(
-        `Line width: ${lineWidth}, text length: ${textLength}, avgCharWidth: ${
-          lineWidth / textLength
-        }`
+        `Processing ${lines.length} visual lines for: "${lyricsText}"`
       );
 
-      // Calculate character positions by distributing them evenly across the line width
-      const charPositions: Array<{ x: number }> = [];
-      for (let i = 0; i < textLength; i++) {
-        // Position each character evenly across the line width
-        const x = textLength > 1 ? (i / (textLength - 1)) * lineWidth : 0;
-        charPositions.push({ x });
-      }
+      const lineData: Array<{
+        startIndex: number;
+        endIndex: number;
+        width: number;
+        height: number;
+        positions: Array<{ x: number }>;
+      }> = [];
 
-      setCharPositions((prev) => ({ ...prev, [lineKey]: charPositions }));
+      let currentCharIndex = 0;
+
+      lines.forEach((line: any, lineIndex: number) => {
+        const lineText = line.text || "";
+        const lineWidth = line.width || 0;
+        const lineHeight = line.height || 20;
+
+        const startIndex = currentCharIndex;
+        const endIndex = currentCharIndex + lineText.length - 1;
+
+        console.log(
+          `Line ${lineIndex}: "${lineText}" (chars ${startIndex}-${endIndex}, width: ${lineWidth})`
+        );
+
+        // Calculate character positions within this specific line
+        const positions: Array<{ x: number }> = [];
+        for (let i = 0; i < lineText.length; i++) {
+          const x =
+            lineText.length > 1 ? (i / (lineText.length - 1)) * lineWidth : 0;
+          positions.push({ x });
+        }
+
+        lineData.push({
+          startIndex,
+          endIndex,
+          width: lineWidth,
+          height: lineHeight,
+          positions,
+        });
+
+        currentCharIndex += lineText.length;
+      });
+
+      setCharPositions((prev) => ({
+        ...prev,
+        [lineKey]: { lines: lineData },
+      }));
+
       console.log(
         `Character positions calculated for ${lineKey}:`,
-        charPositions.slice(0, 5).map((p) => Math.round(p.x))
+        lineData.length,
+        "lines"
       );
     }
   };
@@ -145,7 +184,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
       );
     } else {
       // Render line with positioned chords above lyrics
-      const currentCharPositions = charPositions[lineKey] || [];
+      const currentLineData = charPositions[lineKey];
 
       return (
         <View key={lineKey} style={styles.line}>
@@ -166,27 +205,53 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
               <View style={styles.lyricsWrapper}>
                 {/* Render chords positioned above lyrics */}
                 {line.chords.map((chord, chordIndex) => {
-                  const leftIndex = Math.floor(chord.position);
-                  const rightIndex = Math.ceil(chord.position);
-
-                  // Add fallback positioning if character positions aren't available
+                  // Find which visual line this chord belongs to and calculate position
                   let centerX = 0;
-                  if (currentCharPositions.length > 0) {
-                    // Use actual character positions from text layout measurement
-                    const leftX = currentCharPositions[leftIndex]?.x ?? 0;
-                    const rightX =
-                      currentCharPositions[rightIndex]?.x ?? leftX + 8;
-                    centerX =
-                      leftX + (rightX - leftX) * (chord.position - leftIndex);
-                    console.log(
-                      `Chord ${chord.chord} positioned at ${Math.round(
-                        centerX
-                      )} using measured character positions`
+                  let lineOffset = 0; // Y offset for multi-line positioning
+
+                  if (currentLineData?.lines) {
+                    // Find the visual line that contains this chord position
+                    const targetLine = currentLineData.lines.find(
+                      (lineInfo) =>
+                        chord.position >= lineInfo.startIndex &&
+                        chord.position <= lineInfo.endIndex
                     );
+
+                    if (targetLine) {
+                      // Calculate position within the specific visual line
+                      const relativePosition =
+                        chord.position - targetLine.startIndex;
+                      const leftIndex = Math.floor(relativePosition);
+                      const rightIndex = Math.ceil(relativePosition);
+
+                      const leftX = targetLine.positions[leftIndex]?.x ?? 0;
+                      const rightX =
+                        targetLine.positions[rightIndex]?.x ?? leftX + 8;
+                      centerX =
+                        leftX +
+                        (rightX - leftX) * (relativePosition - leftIndex);
+
+                      // Calculate which visual line this is (for Y positioning)
+                      const visualLineIndex =
+                        currentLineData.lines.indexOf(targetLine);
+                      lineOffset = visualLineIndex * (targetLine.height || 20);
+
+                      console.log(
+                        `Chord ${chord.chord} at pos ${
+                          chord.position
+                        } -> line ${visualLineIndex}, relative pos ${relativePosition}, x: ${Math.round(
+                          centerX
+                        )}`
+                      );
+                    } else {
+                      console.log(
+                        `No visual line found for chord ${chord.chord} at position ${chord.position}`
+                      );
+                    }
                   } else {
                     // Fallback: estimate position based on character index and average character width
-                    const avgCharWidth = 6; // Reduced from 8 - more accurate for typical fonts
-                    centerX = chord.position * avgCharWidth + 16; // Reduced left margin
+                    const avgCharWidth = 6;
+                    centerX = chord.position * avgCharWidth + 16;
                     console.log(
                       `Chord ${chord.chord} positioned at ${Math.round(
                         centerX
@@ -201,7 +266,8 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                         styles.positionedChord,
                         {
                           left: centerX,
-                          transform: [{ translateX: -15 }], // Half of minWidth (30)
+                          top: -3 + lineOffset, // Adjust Y position based on which visual line
+                          transform: [{ translateX: -11 }], // Half of minWidth (22)
                         },
                       ]}
                       activeOpacity={0.7}
@@ -545,7 +611,7 @@ const styles = StyleSheet.create({
   },
   positionedChord: {
     position: "absolute",
-    top: -3,
+    top: -15, // Default top position, will be overridden for multi-line
     zIndex: 10,
     backgroundColor: "#0066cc",
     paddingHorizontal: 6,
