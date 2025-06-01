@@ -1,8 +1,18 @@
-import { Song, SongMetadata, Section, Line } from "@/types/song";
-import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
+import {
+  Song,
+  SongMetadata,
+  Section,
+  Line,
+  ChordPosition,
+  TabString,
+  TabNote,
+  LineModifiers,
+  ParsingError,
+  ChordShape,
+} from "@/types/song";
 
 /**
- * Parse the raw tab data into a structured Song object
+ * Parse the raw tab data into a structured Song object following the 7-stage parsing specification
  * @param tabData The raw tab data from the API
  * @returns A structured Song object or null if parsing fails
  */
@@ -11,7 +21,6 @@ export function parseTabData(tabData: any): Song | null {
     console.error("No tab data to parse");
     return null;
   }
-
   try {
     // Extract metadata
     const metadata = extractMetadata(tabData);
@@ -22,20 +31,21 @@ export function parseTabData(tabData: any): Song | null {
       return null;
     }
 
-    // Split content into pre-intro and main parts
-    const { preIntro, mainContent } = splitContentAtIntro(content);
+    // Stage 1: Pre-Intro and Song Part Split
+    const { preIntro, songPart } = splitPreIntroAndSongPart(content);
 
-    // Remove the footer section if it exists
-    const cleanContent = removeFooterSection(mainContent);
+    // Stage 2: Section Splitting
+    const sections = parseSections(songPart);
 
-    // Extract content sections
-    const sections = extractSections(cleanContent);
+    // Extract chord shapes from applicature data
+    const chordShapes = extractChordShapes(tabData);
 
     return {
       metadata,
       preIntro,
       sections,
-      rawData: tabData, // Save original data for reference
+      chordShapes,
+      rawData: tabData,
     };
   } catch (error) {
     console.error("Error parsing tab data:", error);
@@ -44,75 +54,474 @@ export function parseTabData(tabData: any): Song | null {
 }
 
 /**
- * Remove the footer section that's surrounded by asterisks
- * @param content The content string to process
- * @returns The content string with the footer section removed
+ * Stage 1: Split content into pre-intro and song part
+ * Find the first [Intro] tag and split content accordingly
  */
-function removeFooterSection(content: string): string {
-  // Look for a pattern of multiple asterisks followed by content and then multiple asterisks
-  const footerRegex = /\*{3,}[\s\S]*?\*{3,}/;
-  const footerMatch = content.match(footerRegex);
-
-  if (footerMatch) {
-    // Remove the footer section
-    console.log("Found and removing footer section");
-    return content.replace(footerRegex, "").trim();
-  }
-
-  return content;
-}
-
-/**
- * Split content into pre-intro and main content parts
- * @param content The full content string
- * @returns An object with preIntro and mainContent parts
- */
-function splitContentAtIntro(content: string): {
+function splitPreIntroAndSongPart(content: string): {
   preIntro: string | null;
-  mainContent: string;
+  songPart: string;
 } {
-  // Find the first [Intro] section, could be uppercase or lowercase, could have extra spaces
-  const introRegex = /\[Intro\s*\]/i;
+  // Search for first [Intro] tag (case insensitive, whitespace insensitive)
+  const introRegex = /\[\s*intro\s*\]/i;
   const introMatch = content.match(introRegex);
 
-  if (introMatch) {
-    const introIndex = introMatch.index || 0;
-    console.log("Found intro at index:", introIndex);
-    // Extract everything before the first [Intro]
-    const preIntro = content.substring(0, introIndex).trim();
-    // Extract everything from [Intro] onwards
-    const mainContent = content.substring(introIndex);
+  if (introMatch && introMatch.index !== undefined) {
+    const preIntroContent = content.substring(0, introMatch.index).trim();
+    const songPartContent = content.substring(introMatch.index);
 
     return {
-      preIntro: preIntro.length > 0 ? preIntro : null,
-      mainContent,
+      preIntro: preIntroContent.length > 0 ? preIntroContent : null,
+      songPart: songPartContent,
     };
   }
 
-  console.log("No intro found in content.");
+  // No intro found, entire content is song part
   return {
     preIntro: null,
-    mainContent: content,
+    songPart: content,
+  };
+}
+
+/**
+ * Stage 2: Split song part into sections based on section titles
+ * Section titles are lines containing only square-bracketed tags (except [tab], [/tab], [ch], [/ch])
+ */
+function parseSections(songPart: string): Section[] {
+  const sections: Section[] = [];
+
+  // Find section titles - any line with only bracketed content, excluding specific tags
+  const sectionTitleRegex =
+    /^\s*\[\s*(?!(?:\/)?(?:tab|ch)\s*\])([^\]]+)\]\s*$/gim;
+
+  const sectionMatches: Array<{
+    title: string;
+    index: number;
+    length: number;
+  }> = [];
+  let match;
+
+  while ((match = sectionTitleRegex.exec(songPart)) !== null) {
+    sectionMatches.push({
+      title: match[1].trim(),
+      index: match.index,
+      length: match[0].length,
+    });
+  }
+
+  // Process each section
+  for (let i = 0; i < sectionMatches.length; i++) {
+    const currentMatch = sectionMatches[i];
+    const nextMatch = sectionMatches[i + 1];
+
+    const sectionTitle = normalizeSectionTitle(currentMatch.title);
+    const startIndex = currentMatch.index + currentMatch.length;
+    const endIndex = nextMatch ? nextMatch.index : songPart.length;
+
+    const sectionContent = songPart.substring(startIndex, endIndex);
+    try {
+      const section = parseSection(sectionTitle, sectionContent);
+      sections.push(section);
+    } catch (error) {
+      console.error(`Error parsing section "${sectionTitle}":`, error);
+
+      // Create parsing error for potential AI recovery
+      const parsingError = createParsingError(
+        "InvalidSection",
+        `[${sectionTitle}]\n${sectionContent}`,
+        `Fix this song section so it can be parsed correctly. The section title should be in square brackets and the content should contain valid lyrics, chords, or tabs:`
+      );
+
+      // For now, just log the error - in the future, call recoverWithAI(parsingError)
+      console.warn("Section parsing failed, AI recovery could be attempted");
+    }
+  }
+
+  // If no sections found but content exists, create a default section
+  if (sections.length === 0 && songPart.trim()) {
+    const section = parseSection("Main", songPart);
+    sections.push(section);
+  }
+
+  return sections;
+}
+
+/**
+ * Normalize section title (trim and proper capitalization)
+ */
+function normalizeSectionTitle(title: string): string {
+  return title
+    .split(/(\s+|-+)/)
+    .map((part) => {
+      if (part.match(/^\s+$/) || part === "-") {
+        return part;
+      }
+      if (part.length > 0) {
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+      }
+      return part;
+    })
+    .join("");
+}
+
+/**
+ * Parse a single section into lines
+ */
+function parseSection(title: string, content: string): Section {
+  // Stage 3: Line Splitting
+  const rawLines = splitIntoLines(content);
+
+  // Process each line through the remaining stages
+  const lines: Line[] = [];
+
+  for (const rawLine of rawLines) {
+    try {
+      const parsedLine = parseLineContent(rawLine);
+      lines.push(parsedLine);
+    } catch (error) {
+      console.error(`Error parsing line: "${rawLine}"`, error);
+
+      // Create parsing error for potential AI recovery
+      const parsingError = createParsingError(
+        "GeneralParsingError",
+        rawLine,
+        `Fix this line from a guitar tab so it can be parsed correctly. It should contain valid lyrics, chords in [ch][/ch] tags, or tab notation:`
+      );
+
+      // For now, just log the error - in the future, call recoverWithAI(parsingError)
+      console.warn("Line parsing failed, AI recovery could be attempted");
+    }
+  }
+
+  return {
+    name: title,
+    lines,
+    value: content,
+  };
+}
+
+/**
+ * Stage 3: Split content into lines
+ * Lines are either content in [tab]...[/tab] blocks or standalone lines split by newlines
+ */
+function splitIntoLines(content: string): string[] {
+  const lines: string[] = [];
+  const tabRegex = /\[tab\]([\s\S]*?)\[\/tab\]/g;
+
+  let lastIndex = 0;
+  let match;
+
+  while ((match = tabRegex.exec(content)) !== null) {
+    // Add content before this tab block (split by newlines)
+    if (match.index > lastIndex) {
+      const beforeTabContent = content.substring(lastIndex, match.index);
+      const beforeTabLines = beforeTabContent
+        .split(/\r?\n/)
+        .filter((line) => line.trim());
+      lines.push(...beforeTabLines);
+    }
+
+    // Add the tab block content as a single line
+    const tabContent = match[1];
+    if (tabContent.trim()) {
+      lines.push(`[tab]${tabContent}[/tab]`);
+    }
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  // Add remaining content after last tab block
+  if (lastIndex < content.length) {
+    const remainingContent = content.substring(lastIndex);
+    const remainingLines = remainingContent
+      .split(/\r?\n/)
+      .filter((line) => line.trim());
+    lines.push(...remainingLines);
+  }
+
+  return lines;
+}
+
+/**
+ * Parse a single line through stages 4-7
+ */
+function parseLineContent(rawLine: string): Line {
+  // Stage 4: SubLine Splitting
+  let subLines: string[];
+  let isTabBlock = false;
+
+  if (rawLine.startsWith("[tab]") && rawLine.endsWith("[/tab]")) {
+    // Extract content from tab block and split by newlines
+    const tabContent = rawLine.slice(5, -6); // Remove [tab] and [/tab]
+    subLines = tabContent.split(/\r?\n/).filter((line) => line.trim());
+    isTabBlock = true;
+  } else {
+    // Single line content
+    subLines = [rawLine];
+  }
+
+  // Stage 5: SubLine Comment Extraction
+  const { processedSubLines, modifiers } = extractModifiers(subLines);
+
+  // Stage 6: SubLine Classification and Stage 7: Line Object Construction
+  return constructLineObject(processedSubLines, modifiers, isTabBlock);
+}
+
+/**
+ * Stage 5: Extract comments/modifiers from sublines
+ */
+function extractModifiers(subLines: string[]): {
+  processedSubLines: string[];
+  modifiers: LineModifiers;
+} {
+  const modifiers: LineModifiers = {};
+  const processedSubLines: string[] = [];
+
+  for (let subLine of subLines) {
+    // Check for repeat patterns at the end of the line
+    const repeatMatch = subLine.match(
+      /(.*?)\s+(x\d+|times?\s+\d+|repeat\s+\d+\s+times?|play\s+\d+\s+times?)\s*$/i
+    );
+
+    if (repeatMatch) {
+      const cleanSubLine = repeatMatch[1].trim();
+      const repeatText = repeatMatch[2];
+
+      // Extract repeat number
+      const numberMatch = repeatText.match(/\d+/);
+      if (numberMatch) {
+        modifiers.repeat = parseInt(numberMatch[0], 10);
+      }
+
+      processedSubLines.push(cleanSubLine);
+    } else {
+      processedSubLines.push(subLine);
+    }
+  }
+
+  return { processedSubLines, modifiers };
+}
+
+/**
+ * Stage 6 & 7: Classify sublines and construct line object
+ */
+function constructLineObject(
+  subLines: string[],
+  modifiers: LineModifiers,
+  isTabBlock: boolean
+): Line {
+  const chords: ChordPosition[] = [];
+  const tabs: TabString[] = [];
+  let lyrics = "";
+
+  if (isTabBlock) {
+    // Process tab block content
+    const { extractedChords, extractedTabs, extractedLyrics } =
+      parseTabBlock(subLines);
+    chords.push(...extractedChords);
+    tabs.push(...extractedTabs);
+    lyrics = extractedLyrics;
+  } else {
+    // Process single line
+    const line = subLines[0] || "";
+
+    if (isChordLine(line)) {
+      // Line contains only chords
+      const extractedChords = extractChordsFromLine(line, 0);
+      chords.push(...extractedChords);
+    } else if (isTabLine(line)) {
+      // Line is a tab line
+      const tabString = parseTabLine(line);
+      if (tabString) {
+        tabs.push(tabString);
+      }
+    } else {
+      // Line is lyrics
+      lyrics = line;
+    }
+  }
+
+  // Determine if this is a bar line (only chords, no lyrics or tabs)
+  const is_bar_line = lyrics === "" && tabs.length === 0 && chords.length > 0;
+
+  return {
+    modifiers,
+    tabs,
+    chords,
+    lyrics,
+    is_bar_line,
+  };
+}
+
+/**
+ * Parse content within a [tab] block
+ */
+function parseTabBlock(subLines: string[]): {
+  extractedChords: ChordPosition[];
+  extractedTabs: TabString[];
+  extractedLyrics: string;
+} {
+  const chords: ChordPosition[] = [];
+  const tabs: TabString[] = [];
+  let lyrics = "";
+
+  for (const subLine of subLines) {
+    if (isChordLine(subLine)) {
+      const lineChords = extractChordsFromLine(subLine, lyrics.length);
+      chords.push(...lineChords);
+    } else if (isTabLine(subLine)) {
+      const tabString = parseTabLine(subLine);
+      if (tabString) {
+        tabs.push(tabString);
+      }
+    } else if (subLine.trim()) {
+      // Treat as lyrics - append with space if lyrics already exist
+      if (lyrics) {
+        lyrics += " " + subLine;
+      } else {
+        lyrics = subLine;
+      }
+    }
+  }
+
+  return {
+    extractedChords: chords,
+    extractedTabs: tabs,
+    extractedLyrics: lyrics,
+  };
+}
+
+/**
+ * Check if a line contains only chords and pipes
+ */
+function isChordLine(line: string): boolean {
+  // Remove [ch] and [/ch] tags and check if only chords and pipes remain
+  const cleanLine = line.replace(/\[ch\]|\[\/ch\]/g, "").trim();
+
+  // If line contains [ch] tags, it's definitely a chord line
+  if (line.includes("[ch]") && line.includes("[/ch]")) {
+    return true;
+  }
+
+  // Check if consists only of chord patterns and pipes/spaces
+  const chordPattern =
+    /^[A-G][#b]?(?:maj|min|m|dim|aug|sus[24]?|add\d+|\d+)*(?:\s*\|\s*[A-G][#b]?(?:maj|min|m|dim|aug|sus[24]?|add\d+|\d+)*)*\s*\|?\s*$/;
+
+  // Also check for common chord progressions without pipes
+  const simpleChordPattern =
+    /^[A-G][#b]?(?:maj|min|m|dim|aug|sus[24]?|add\d+|\d+)*(?:\s+[A-G][#b]?(?:maj|min|m|dim|aug|sus[24]?|add\d+|\d+)*)*\s*$/;
+
+  return chordPattern.test(cleanLine) || simpleChordPattern.test(cleanLine);
+}
+
+/**
+ * Check if a line is a tab line
+ */
+function isTabLine(line: string): boolean {
+  const trimmed = line.trim();
+
+  // Check if starts with a note (guitar string) followed by pipe
+  const notePattern = /^[A-Ga-g][#b]?\|/;
+  if (!notePattern.test(trimmed)) {
+    return false;
+  }
+
+  // Check if contains tab characters and ends with pipe
+  const tabChars = /[-0-9xghprt>~s\/\\PM TR N|()]/;
+  const endsWithPipe = trimmed.endsWith("|");
+
+  return tabChars.test(trimmed) && endsWithPipe;
+}
+
+/**
+ * Extract chords from a chord line with their positions
+ */
+function extractChordsFromLine(
+  line: string,
+  lyricsOffset: number = 0
+): ChordPosition[] {
+  const chords: ChordPosition[] = [];
+
+  // Handle [ch]...[/ch] tagged chords
+  const taggedChordRegex = /\[ch\]([^[\]]+)\[\/ch\]/g;
+  let match;
+
+  while ((match = taggedChordRegex.exec(line)) !== null) {
+    const chord = match[1].trim();
+    const position = lyricsOffset + (match.index || 0);
+
+    chords.push({ chord, position });
+  }
+
+  // If no tagged chords, try to extract plain chords
+  if (chords.length === 0) {
+    const plainChordRegex =
+      /[A-G][#b]?(?:maj|min|m|dim|aug|sus[24]?|add\d+|\d+)*/g;
+
+    while ((match = plainChordRegex.exec(line)) !== null) {
+      const chord = match[0];
+      const position = lyricsOffset + (match.index || 0);
+
+      chords.push({ chord, position });
+    }
+  }
+
+  return chords;
+}
+
+/**
+ * Parse a tab line into a TabString object
+ */
+function parseTabLine(line: string): TabString | null {
+  const trimmed = line.trim();
+
+  // Extract string name (first character(s) before pipe)
+  const stringMatch = trimmed.match(/^([A-Ga-g][#b]?)\|/);
+  if (!stringMatch) {
+    return null;
+  }
+
+  const stringName = stringMatch[1];
+  const tabContent = trimmed.substring(stringMatch[0].length);
+
+  // Remove trailing pipe if present
+  const cleanTabContent = tabContent.endsWith("|")
+    ? tabContent.slice(0, -1)
+    : tabContent;
+
+  // Extract notes/frets with their positions
+  const notes: TabNote[] = [];
+  const tabRegex = /(\d+|[xghprt~s\/\\()]|br|pb|pbr|PM|TR|N)/gi;
+  let noteMatch;
+
+  while ((noteMatch = tabRegex.exec(cleanTabContent)) !== null) {
+    const fret = noteMatch[0];
+    const position = noteMatch.index || 0;
+
+    notes.push({ fret, position });
+  }
+
+  return {
+    string: stringName,
+    length: cleanTabContent.length,
+    notes,
   };
 }
 
 /**
  * Get the content from the tab data
- * @param tabData The raw tab data from the API
- * @returns The content string or null if not found
  */
 function getContent(tabData: any): string | null {
-  if (tabData.tab_view.wiki_tab.content) {
+  if (tabData.tab_view?.wiki_tab?.content) {
     const contentStr =
       typeof tabData.tab_view.wiki_tab.content === "string"
         ? tabData.tab_view.wiki_tab.content
         : JSON.stringify(tabData.tab_view.wiki_tab.content);
 
-    // Check if the content is empty or not
     if (contentStr.trim()) {
       return contentStr;
     }
   }
+
   console.log("No content found in tab data.");
   return null;
 }
@@ -122,26 +531,26 @@ function getContent(tabData: any): string | null {
  */
 function extractMetadata(tabData: any): SongMetadata {
   const metadata: SongMetadata = {
-    title: tabData.tab.song_name || "Unknown Title",
-    artist: tabData.tab.artist_name || "Unknown Artist",
-    sourceUrl: tabData.tab.tab_url || "",
-    songId: tabData.tab.song_id || "",
-    version: tabData.tab.version || "",
+    title: tabData.tab?.song_name || "Unknown Title",
+    artist: tabData.tab?.artist_name || "Unknown Artist",
+    sourceUrl: tabData.tab?.tab_url || "",
+    songId: tabData.tab?.song_id || "",
+    version: tabData.tab?.version || "",
   };
 
   // Add other available fields
-  if (tabData.tab.artist_id) metadata.artistId = tabData.tab.artist_id;
-  if (tabData.tab.date) metadata.creationDate = tabData.tab.date;
-  if (tabData.tab.date_update) metadata.updateDate = tabData.tab.date_update;
-  if (tabData.tab.difficulty) metadata.difficulty = tabData.tab.difficulty;
-  if (tabData.tab.tonality_name) metadata.key = tabData.tab.tonality_name;
-  if (tabData.tab.type) metadata.type = tabData.tab.type;
-  if (tabData.tab.votes) metadata.votes = tabData.tab.votes;
-  if (tabData.tab.rating) metadata.rating = tabData.tab.rating;
-  if (tabData.tab.artist_url) metadata.artistUrl = tabData.tab.artist_url;
-  if (tabData.tab_view.meta.capo) metadata.capo = tabData.tab_view.meta.capo;
+  if (tabData.tab?.artist_id) metadata.artistId = tabData.tab.artist_id;
+  if (tabData.tab?.date) metadata.creationDate = tabData.tab.date;
+  if (tabData.tab?.date_update) metadata.updateDate = tabData.tab.date_update;
+  if (tabData.tab?.difficulty) metadata.difficulty = tabData.tab.difficulty;
+  if (tabData.tab?.tonality_name) metadata.key = tabData.tab.tonality_name;
+  if (tabData.tab?.type) metadata.type = tabData.tab.type;
+  if (tabData.tab?.votes) metadata.votes = tabData.tab.votes;
+  if (tabData.tab?.rating) metadata.rating = tabData.tab.rating;
+  if (tabData.tab?.artist_url) metadata.artistUrl = tabData.tab.artist_url;
+  if (tabData.tab_view?.meta?.capo) metadata.capo = tabData.tab_view.meta.capo;
 
-  if (tabData.tab_view.meta.tuning) {
+  if (tabData.tab_view?.meta?.tuning) {
     metadata.tuning = {
       name: tabData.tab_view.meta.tuning.name || "Standard",
       value: tabData.tab_view.meta.tuning.value || "E A D G B E",
@@ -150,7 +559,7 @@ function extractMetadata(tabData: any): SongMetadata {
   }
 
   // Extract additional metadata if available
-  if (tabData.tab_view.wiki_tab.content) {
+  if (tabData.tab_view?.wiki_tab?.content) {
     extractAdditionalMetadata(tabData.tab_view.wiki_tab.content, metadata);
   }
 
@@ -164,16 +573,16 @@ function extractAdditionalMetadata(
   content: string,
   metadata: SongMetadata
 ): void {
-  // More robust pattern for capo detection that handles various formats
+  // Capo detection
   const capoMatch = content.match(
-    /[Cc]apo(?:\s*(?::|on|at|is))?(?:\s*(?:on|at))?\s*(?:the\s*)?(\d+)(?:st|nd|rd|th)?(?:\s*(?:fret|position))?/i
+    /[Cc]apo(?:\s*(?::|on|at|is))?(?:\s*(?:on|at))?\s*(?:the\s*)?(\d+)(?:\s*(?:fret|position))?/i
   );
 
   if (capoMatch) {
     metadata.capo = parseInt(capoMatch[1], 10);
-    console.log("Found capo at position:", metadata.capo);
   }
 
+  // Tuning detection
   const tuningMatch = content.match(
     /tuning:?\s*([A-Ga-g#b]+\s*[A-Ga-g#b]+\s*[A-Ga-g#b]+\s*[A-Ga-g#b]+\s*[A-Ga-g#b]+\s*[A-Ga-g#b]+)/i
   );
@@ -181,11 +590,13 @@ function extractAdditionalMetadata(
     metadata.tuning.value = tuningMatch[1].trim();
   }
 
+  // Tempo detection
   const tempoMatch = content.match(/tempo:?\s*(\d+)/i);
   if (tempoMatch) {
     metadata.tempo = parseInt(tempoMatch[1], 10);
   }
 
+  // Time signature detection
   const timeSignatureMatch = content.match(/time:?\s*(\d+\/\d+)/i);
   if (timeSignatureMatch) {
     metadata.timeSignature = timeSignatureMatch[1];
@@ -193,199 +604,77 @@ function extractAdditionalMetadata(
 }
 
 /**
- * Extract content sections from the tab data
- * @param content The content string to parse (should start from the first section)
- * @returns Array of parsed sections
+ * AI-powered error recovery for parsing failures
+ * This function would be called when parsing fails and needs external AI assistance
  */
-function extractSections(content: string): Section[] {
-  const sections: Section[] = [];
+async function recoverWithAI(error: ParsingError): Promise<string | null> {
+  // TODO: Implement AI recovery mechanism
+  // This would send the error.rawText and error.prompt to an AI service
+  // to fix or normalize the content so the existing parser can process it
 
-  // If there's a content field, parse it into sections
-  if (content) {
-    // Find section titles by finding square brackets [] excluding the tags [ch], [/ch], [tab], [/tab]
-    // The negative lookahead (?!(?:\/)?(?:ch|tab)) prevents matching [ch], [/ch], [tab], [/tab]
-    const sectionRegex = /\[((?!(?:\/)?(?:ch|tab)).*?)\]/g;
+  console.warn(`AI recovery needed for ${error.errorType}: ${error.rawText}`);
+  console.warn(`Suggested prompt: ${error.prompt}`);
 
-    // Store all section matches for processing
-    const sectionMatches: { index: number; title: string; length: number }[] =
-      [];
-    let match;
-
-    // Find all section markers and store their positions
-    while ((match = sectionRegex.exec(content)) !== null) {
-      sectionMatches.push({
-        index: match.index,
-        title: match[1].trim(),
-        length: match[0].length,
-      });
-    }
-
-    // Process each section
-    for (let i = 0; i < sectionMatches.length; i++) {
-      const currentMatch = sectionMatches[i];
-      const rawSectionName = currentMatch.title;
-      const formattedSectionName = formatSectionTitle(rawSectionName);
-
-      // Content starts after the section title bracket
-      const startIndex = currentMatch.index + currentMatch.length;
-
-      // Content ends right before the next section marker, or at the end of the content
-      const endIndex =
-        i < sectionMatches.length - 1
-          ? sectionMatches[i + 1].index
-          : content.length;
-
-      // Extract this specific section's content, do not trim
-      const sectionContent = content.substring(startIndex, endIndex);
-
-      // Process the section and add it to our collection
-      sections.push(processSection(formattedSectionName, sectionContent));
-    }
-
-    // If there are no section markers but there is content, create a default "Main" section, do not trim
-    if (sections.length === 0 && content.trim()) {
-      sections.push({
-        name: "Main",
-        lines: parseContentIntoLines(content),
-        value: content,
-      });
-    }
-  }
-
-  return sections;
+  // For now, return null to indicate recovery failed
+  // In a real implementation, this would call an AI service
+  return null;
 }
 
 /**
- * Format section title according to requirements
- * @param title Raw section title
- * @returns Formatted section title
+ * Create a parsing error object for AI recovery
  */
-function formatSectionTitle(title: string): string {
-  // Split by spaces and hyphens, keeping the delimiters
-  return title
-    .split(/(\s+|-+)/)
-    .map((part) => {
-      // If this is a delimiter (space or hyphen), keep it as is
-      if (part.match(/^\s+$/) || part === "-") {
-        return part;
-      }
-      // Otherwise, capitalize the first letter and lowercase the rest
-      if (part.length > 0) {
-        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
-      }
-      return part;
-    })
-    .join("");
-}
-
-/**
- * Process a single section
- * @param name Formatted section name
- * @param content Section content
- * @returns Processed section object
- */
-function processSection(name: string, content: string): Section {
-  // Extract any instructions from the section name (e.g., "Verse 1 x2")
-  let instructions: string | undefined;
-  let cleanName = name;
-
-  const instructionMatch = name.match(
-    /\s+(\(?[xX]\d+\)?|\(\s*repeat\s*\d+\s*\))$/i
-  );
-  if (instructionMatch) {
-    instructions = instructionMatch[1];
-    cleanName = name.substring(0, instructionMatch.index);
-  }
+function createParsingError(
+  errorType: ParsingError["errorType"],
+  rawText: string,
+  customPrompt?: string
+): ParsingError {
+  const defaultPrompts = {
+    UnclosedTag:
+      "Fix any unclosed or malformed [tab], [/tab], [ch], or [/ch] tags in this content so it can be parsed correctly:",
+    InvalidChordLine:
+      "Fix this chord line to follow proper chord notation (e.g., G, Am, D7, etc.) separated by spaces or pipes:",
+    MalformedTabBlock:
+      "Fix this tab block to have proper guitar tab format with string names (E, A, D, G, B, E) followed by pipes and fret numbers:",
+    InvalidSection:
+      "Fix this section to have a proper section title in square brackets (e.g., [Verse 1], [Chorus]) followed by content:",
+    GeneralParsingError:
+      "Fix any formatting issues in this guitar tab content so it can be parsed correctly:",
+  };
 
   return {
-    name: cleanName.trim(),
-    lines: parseContentIntoLines(content),
-    value: content, // Store the raw content in the value field
-    instructions: instructions,
+    errorType,
+    rawText,
+    prompt: customPrompt || defaultPrompts[errorType],
   };
 }
 
 /**
- * Parse content string into lines
- * Handles [tab] tags as single lines and splits content outside of tags by newlines
+ * Extract chord shapes from the applicature field in Ultimate Guitar data
  */
-function parseContentIntoLines(content: string): Line[] {
-  const lines: Line[] = [];
-
-  // Find all occurrences of content inside [tab] tags
-  const tabRegex = /\[tab\]([\s\S]*?)\[\/tab\]/g;
-  let match;
-  let lastIndex = 0;
-
-  // Process each tab section and content between tab sections
-  while ((match = tabRegex.exec(content)) !== null) {
-    // Process any content before the current [tab] tag
-    if (match.index > lastIndex) {
-      const contentBeforeTag = content.substring(lastIndex, match.index).trim();
-      if (contentBeforeTag) {
-        // Split non-tab content by newlines
-        const contentLines = contentBeforeTag.split(/\r?\n/);
-        for (const line of contentLines) {
-          const trimmedLine = line.trim();
-          if (trimmedLine) {
-            lines.push(determineLineType(trimmedLine));
-          }
-        }
-      }
-    }
-
-    // Process the content inside the [tab] tag as a single line
-    const tabContent = match[1].trim();
-    if (tabContent) {
-      lines.push({ type: "tabs", content: tabContent });
-    }
-
-    // Update the lastIndex to continue after this [/tab] tag
-    lastIndex = match.index + match[0].length;
+function extractChordShapes(
+  tabData: any
+): Record<string, ChordShape[]> | undefined {
+  if (!tabData.applicature || typeof tabData.applicature !== "object") {
+    return undefined;
   }
 
-  // Process any remaining content after the last [/tab] tag
-  if (lastIndex < content.length) {
-    const remainingContent = content.substring(lastIndex).trim();
-    if (remainingContent) {
-      // Split non-tab content by newlines
-      const contentLines = remainingContent.split(/\r?\n/);
-      for (const line of contentLines) {
-        const trimmedLine = line.trim();
-        if (trimmedLine) {
-          lines.push(determineLineType(trimmedLine));
-        }
-      }
+  const chordShapes: Record<string, ChordShape[]> = {};
+
+  for (const [chordName, shapes] of Object.entries(tabData.applicature)) {
+    if (Array.isArray(shapes)) {
+      chordShapes[chordName] = shapes.map((shape: any) => ({
+        id: shape.id || "",
+        frets: shape.frets || [],
+        fingers: shape.fingers || [],
+        type: shape.type || "MAJOR",
+        baseDisplayNote: shape.baseDisplayNote || "",
+        fret: shape.fret || 0,
+        listCapos: shape.listCapos || [],
+        noteIndex: shape.noteIndex || 0,
+        notes: shape.notes || [],
+      }));
     }
   }
 
-  return lines;
-}
-
-/**
- * Determine the type of a line based on its content
- * @param line The line content to analyze
- * @returns A Line object with the appropriate type and content
- */
-function determineLineType(line: string): Line {
-  // Try to determine line type
-  if (line.includes("|")) {
-    // Likely a tab line
-    return { type: "tabs", content: line };
-  } else if (
-    /^[A-G][#b]?m?(aj)?[0-9]?(\s+[A-G][#b]?m?(aj)?[0-9]?)*$/.test(line)
-  ) {
-    // Likely a chord line
-    return { type: "chords", content: line };
-  } else if (
-    line.startsWith("*") ||
-    line.startsWith("(") ||
-    /x\d+/i.test(line)
-  ) {
-    // Likely an instruction
-    return { type: "instruction", content: line };
-  } else {
-    // Default to lyrics
-    return { type: "lyrics", content: line };
-  }
+  return Object.keys(chordShapes).length > 0 ? chordShapes : undefined;
 }
