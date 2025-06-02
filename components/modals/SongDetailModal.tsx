@@ -453,7 +453,8 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    padding: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 0,
   },
 
   // =============================================================================
@@ -464,6 +465,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingVertical: 16,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
   },
@@ -477,6 +479,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontFamily: "Inter_18pt-SemiBold",
+    color: "#00eeFF",
   },
   placeholder: {
     width: 50,
@@ -498,6 +501,7 @@ const styles = StyleSheet.create({
   // =============================================================================
   metadataContainer: {
     marginBottom: 20,
+    paddingHorizontal: 8,
   },
   artist: {
     fontSize: 18,
@@ -537,6 +541,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_18pt-Bold",
     backgroundColor: "#3e3e3e",
     padding: 8,
+    marginHorizontal: 8, // Full width
     borderRadius: 4,
     marginBottom: 20,
     color: "#fff", // Ensure text is visible on dark background
@@ -562,6 +567,7 @@ const styles = StyleSheet.create({
       CHORD_PILL_HEIGHT
     ), // adds space under line
     marginTop: 0, // adds space over line (and chords)
+    paddingHorizontal: 6, // horizontal padding for the line
   },
   lyricsText: {
     // this is just text w\ chords
