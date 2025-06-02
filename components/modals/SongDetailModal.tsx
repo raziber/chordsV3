@@ -13,6 +13,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { Song, Section, Line, ChordShape } from "@/types/song";
 import { ChordDiagramModal } from "./ChordDiagramModal";
+import LyricsLine from "./LyricsLine";
 
 // Constants for styling
 const CHORD_FONT_SIZE = 15; // Font size for chord text in pills
@@ -178,110 +179,17 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         </View>
       );
     } else {
-      // Render line with positioned chords above lyrics
-      const currentLineData = charPositions[lineKey];
-
+      // Use the new LyricsLine component for lyrics lines
       return (
-        <View key={lineKey} style={styles.line}>
-          {/* Tabs layer */}
-          {line.tabs.length > 0 && (
-            <View style={styles.tabsLayer}>
-              {line.tabs.map((tab, tabIndex) => (
-                <ThemedText key={`tab-${tabIndex}`} style={styles.tabLine}>
-                  {tab.string}|{tab.notes.map((note) => note.fret).join("")}|
-                </ThemedText>
-              ))}
-            </View>
-          )}
-
-          {/* Lyrics with positioned chords */}
-          {line.lyrics && (
-            <View style={styles.inlineLyricsContainer}>
-              <View style={styles.lyricsWrapper}>
-                {/* Render chords positioned above lyrics */}
-                {line.chords.map((chord, chordIndex) => {
-                  // Find which visual line this chord belongs to and calculate position
-                  let centerX = 0;
-                  let lineOffset = 0; // Y offset for multi-line positioning
-
-                  if (currentLineData?.lines) {
-                    // Find the visual line that contains this chord position
-                    const targetLine = currentLineData.lines.find(
-                      (lineInfo) =>
-                        chord.position >= lineInfo.startIndex &&
-                        chord.position <= lineInfo.endIndex
-                    );
-
-                    if (targetLine) {
-                      // Calculate position within the specific visual line
-                      const relativePosition =
-                        chord.position - targetLine.startIndex;
-                      const leftIndex = Math.floor(relativePosition);
-                      const rightIndex = Math.ceil(relativePosition);
-
-                      const leftX = targetLine.positions[leftIndex]?.x ?? 0;
-                      const rightX =
-                        targetLine.positions[rightIndex]?.x ?? leftX + 8;
-                      centerX =
-                        leftX +
-                        (rightX - leftX) * (relativePosition - leftIndex); // Calculate which visual line this is (for Y positioning)
-                      const visualLineIndex =
-                        currentLineData.lines.indexOf(targetLine);
-                      lineOffset =
-                        LYRICS_FONT_SIZE +
-                        CHORD_PILL_HEIGHT +
-                        (currentLineData.lines.length - 1) *
-                          LYRICS_LINE_HEIGHT -
-                        visualLineIndex * LYRICS_LINE_HEIGHT;
-                    }
-                  } else {
-                    // Fallback: estimate position based on character index and average character width
-                    const avgCharWidth = 6;
-                    centerX = chord.position * avgCharWidth + 16;
-                  }
-
-                  return (
-                    <TouchableOpacity
-                      key={`chord-${chordIndex}`}
-                      style={[
-                        styles.positionedChord,
-                        {
-                          left: centerX,
-                          bottom: lineOffset, // Adjust Y position based on which visual line
-                          transform: [
-                            { translateX: -CHORD_PILL_MIN_WIDTH / 2 },
-                          ],
-                        },
-                      ]}
-                      activeOpacity={0.7}
-                      onPress={() => handleChordClick(chord.chord)}
-                    >
-                      <ThemedText style={styles.chordText}>
-                        {chord.chord}
-                      </ThemedText>
-                    </TouchableOpacity>
-                  );
-                })}
-                {/* Lyrics text with layout measurement */}
-                <ThemedText
-                  style={styles.lyricsText}
-                  onTextLayout={(event) =>
-                    handleTextLayout(event, lineKey, line.lyrics)
-                  }
-                >
-                  {line.lyrics}
-                </ThemedText>
-              </View>
-            </View>
-          )}
-
-          {/* Modifiers display */}
-          {line.modifiers.repeat && (
-            <ThemedText style={styles.modifierText}>
-              x{line.modifiers.repeat}
-            </ThemedText>
-          )}
-        </View>
+        <LyricsLine
+          key={lineKey}
+          line={line}
+          lineIndex={lineIndex}
+          sectionIndex={sectionIndex}
+          handleChordClick={handleChordClick}
+          charPositions={charPositions}
+          handleTextLayout={handleTextLayout}
+        />
       );
     }
   };
