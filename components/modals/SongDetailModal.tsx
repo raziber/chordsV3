@@ -15,12 +15,12 @@ import { Song, Section, Line, ChordShape } from "@/types/song";
 import { ChordDiagramModal } from "./ChordDiagramModal";
 
 // Constants for styling
-const CHORD_FONT_SIZE = 14; // Font size for chord text in pills
+const CHORD_FONT_SIZE = 15; // Font size for chord text in pills
 const CHORD_PILL_PADDING = 5; // Vertical padding inside chord pills, there is a minimal horizontal padding
 const CHORD_PILL_MIN_WIDTH = 22; // Minimum width for chord pills, to ensure they are clickable
 const CHORD_PILL_HEIGHT = CHORD_FONT_SIZE + CHORD_PILL_PADDING * 2; // Total height of chord pills
-const LYRICS_FONT_SIZE = 14; // Font size for lyrics text
-const LYRICS_TO_CHORD_SPACING = 8; // Space between lyrics and chords
+const LYRICS_FONT_SIZE = 18; // Font size for lyrics text
+const LYRICS_TO_CHORD_SPACING = 10; // Space between lyrics and chords
 const LYRICS_LINE_HEIGHT =
   LYRICS_FONT_SIZE + 2 * LYRICS_TO_CHORD_SPACING + CHORD_PILL_HEIGHT; // Total height of a lyrics line with chords
 
