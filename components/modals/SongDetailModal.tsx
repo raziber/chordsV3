@@ -14,6 +14,16 @@ import { ThemedView } from "@/components/ThemedView";
 import { Song, Section, Line, ChordShape } from "@/types/song";
 import { ChordDiagramModal } from "./ChordDiagramModal";
 
+// Constants for styling
+const CHORD_FONT_SIZE = 14; // Font size for chord text in pills
+const CHORD_PILL_PADDING = 5; // Vertical padding inside chord pills, there is a minimal horizontal padding
+const CHORD_PILL_MIN_WIDTH = 22; // Minimum width for chord pills, to ensure they are clickable
+const CHORD_PILL_HEIGHT = CHORD_FONT_SIZE + CHORD_PILL_PADDING * 2; // Total height of chord pills
+const LYRICS_FONT_SIZE = 14; // Font size for lyrics text
+const LYRICS_TO_CHORD_SPACING = 8; // Space between lyrics and chords
+const LYRICS_LINE_HEIGHT =
+  LYRICS_FONT_SIZE + 2 * LYRICS_TO_CHORD_SPACING + CHORD_PILL_HEIGHT; // Total height of a lyrics line with chords
+
 // Debug counter to track component render instances
 let renderCounter = 0;
 
@@ -103,7 +113,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
       lines.forEach((line: any, lineIndex: number) => {
         const lineText = line.text || "";
         const lineWidth = line.width || 0;
-        const lineHeight = line.height || 20;
+        const lineHeight = line.height || 0;
 
         const startIndex = currentCharIndex;
         const endIndex = currentCharIndex + lineText.length - 1;
@@ -214,12 +224,15 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                         targetLine.positions[rightIndex]?.x ?? leftX + 8;
                       centerX =
                         leftX +
-                        (rightX - leftX) * (relativePosition - leftIndex);
-
-                      // Calculate which visual line this is (for Y positioning)
+                        (rightX - leftX) * (relativePosition - leftIndex); // Calculate which visual line this is (for Y positioning)
                       const visualLineIndex =
                         currentLineData.lines.indexOf(targetLine);
-                      lineOffset = visualLineIndex * (targetLine.height || 20);
+                      lineOffset =
+                        LYRICS_FONT_SIZE +
+                        CHORD_PILL_HEIGHT +
+                        (currentLineData.lines.length - 1) *
+                          LYRICS_LINE_HEIGHT -
+                        visualLineIndex * LYRICS_LINE_HEIGHT;
                     }
                   } else {
                     // Fallback: estimate position based on character index and average character width
@@ -234,8 +247,10 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                         styles.positionedChord,
                         {
                           left: centerX,
-                          top: -3 + lineOffset, // Adjust Y position based on which visual line
-                          transform: [{ translateX: -11 }], // Half of minWidth (22)
+                          bottom: lineOffset, // Adjust Y position based on which visual line
+                          transform: [
+                            { translateX: -CHORD_PILL_MIN_WIDTH / 2 },
+                          ],
                         },
                       ]}
                       activeOpacity={0.7}
@@ -381,7 +396,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                       </ThemedText>
                     </TouchableOpacity>
                     {isPreIntroExpanded && (
-                      <ThemedText style={styles.lineContent}>
+                      <ThemedText style={styles.preIntroText}>
                         {song.preIntro}
                       </ThemedText>
                     )}
@@ -420,6 +435,9 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
 };
 
 const styles = StyleSheet.create({
+  // =============================================================================
+  // MODAL LAYOUT & CONTAINER STYLES
+  // =============================================================================
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
@@ -437,6 +455,10 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
   },
+
+  // =============================================================================
+  // HEADER SECTION STYLES
+  // =============================================================================
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -459,6 +481,10 @@ const styles = StyleSheet.create({
   placeholder: {
     width: 50,
   },
+
+  // =============================================================================
+  // CONTENT AREA STYLES
+  // =============================================================================
   content: {
     flex: 1,
     marginTop: 16,
@@ -466,6 +492,10 @@ const styles = StyleSheet.create({
   contentContainer: {
     paddingBottom: 20,
   },
+
+  // =============================================================================
+  // METADATA SECTION STYLES
+  // =============================================================================
   metadataContainer: {
     marginBottom: 20,
   },
@@ -492,6 +522,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_18pt-Regular",
   },
+
+  // =============================================================================
+  // SONG SECTIONS STYLES
+  // =============================================================================
   section: {
     marginBottom: 16,
     borderBottomWidth: 1,
@@ -504,53 +538,37 @@ const styles = StyleSheet.create({
     backgroundColor: "#3e3e3e",
     padding: 8,
     borderRadius: 4,
-    marginBottom: 8,
+    marginBottom: 20,
     color: "#fff", // Ensure text is visible on dark background
   },
   expandButton: {
     // Style for the expand button itself if needed, or rely on sectionName's touchable area
     // marginBottom: 8, // If you want space between button and content when expanded
   },
-  line: {
-    marginBottom: 4,
-  },
-  lineContent: {
+  preIntroText: {
     fontSize: 16,
     fontFamily: "Inter_18pt-Regular",
   },
-  chordLine: {
-    fontFamily: "Inter_18pt-Bold",
-    color: "#0066cc",
+
+  // =============================================================================
+  // LINE & TEXT CONTENT STYLES
+  // =============================================================================
+  line: {
+    // this is text & chords together
+    marginBottom: -(
+      LYRICS_LINE_HEIGHT -
+      LYRICS_FONT_SIZE -
+      LYRICS_TO_CHORD_SPACING -
+      CHORD_PILL_HEIGHT
+    ), // adds space under line
+    marginTop: 0, // adds space over line (and chords)
   },
-  tabLine: {
-    fontFamily: "monospace",
-    fontSize: 14,
-  },
-  instructionLine: {
-    fontStyle: "italic",
-    color: "#666",
-  },
-  chordBar: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginVertical: 4,
-  },
-  chordPill: {
-    backgroundColor: "#0066cc",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    minWidth: 40,
-    alignItems: "center",
-  },
-  chordText: {
-    color: "#fff",
-    fontSize: 12,
-    fontFamily: "Inter_18pt-Bold",
-  },
-  tabsLayer: {
-    marginBottom: 2,
+  lyricsText: {
+    // this is just text w\ chords
+    fontSize: LYRICS_FONT_SIZE,
+    fontFamily: "Inter_18pt-Regular",
+    lineHeight: LYRICS_LINE_HEIGHT, // centered at text (under chords)
+    paddingTop: 0, // adds space over line (under chords)
   },
   modifierText: {
     fontSize: 12,
@@ -558,40 +576,65 @@ const styles = StyleSheet.create({
     color: "#666",
     marginTop: 2,
   },
+
+  // =============================================================================
+  // CHORD DISPLAY STYLES
+  // =============================================================================
+  chordBar: {
+    // this is for bars lines only
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  chordPill: {
+    // this is for bars lines only
+    backgroundColor: "#0066cc",
+    paddingHorizontal: 6,
+    marginBottom: 6,
+    marginTop: 0,
+    borderRadius: 8,
+    height: CHORD_PILL_HEIGHT,
+    justifyContent: "center", // Center vertically
+    minWidth: CHORD_PILL_MIN_WIDTH,
+    alignItems: "center",
+  },
+  chordText: {
+    // this is for all chords
+    color: "#fff",
+    fontSize: CHORD_FONT_SIZE,
+    fontFamily: "Inter_18pt-Bold",
+  },
+  positionedChord: {
+    // this is for lyrics chords only
+    position: "absolute",
+    zIndex: 10, // Ensure chords are not obscured by lyrics
+    backgroundColor: "#0066cc",
+    paddingHorizontal: 6,
+    borderRadius: 8,
+    height: CHORD_PILL_HEIGHT,
+    justifyContent: "center", // Center vertically
+    minWidth: CHORD_PILL_MIN_WIDTH,
+    alignItems: "center",
+  },
+
+  // =============================================================================
+  // TABLATURE STYLES
+  // =============================================================================
+  tabLine: {
+    fontFamily: "monospace",
+    fontSize: 14,
+  },
+  tabsLayer: {
+    marginBottom: 2,
+  },
+
+  // =============================================================================
+  // LAYOUT CONTAINERS
+  // =============================================================================
   inlineLyricsContainer: {
     position: "relative",
   },
   lyricsWrapper: {
     position: "relative",
-  },
-  textSegment: {
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
-  inlineChord: {
-    backgroundColor: "#0066cc",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
-    marginBottom: 2,
-    minWidth: 30,
-    alignItems: "center",
-  },
-  positionedChord: {
-    position: "absolute",
-    top: -15, // Default top position, will be overridden for multi-line
-    zIndex: 10,
-    backgroundColor: "#0066cc",
-    paddingHorizontal: 6,
-    paddingVertical: 0,
-    borderRadius: 8,
-    minWidth: 22,
-    alignItems: "center",
-  },
-  lyricsText: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-Regular",
-    lineHeight: 20,
-    paddingTop: 20, // Add space for positioned chords above
   },
 });
