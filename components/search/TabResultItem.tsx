@@ -81,11 +81,11 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
             style={styles.tabImage}
             resizeMode={coverImageUrl ? "cover" : "contain"}
           />
-        </ThemedView>{" "}
+        </ThemedView>
         <View style={styles.tabContentContainer}>
           <ThemedText style={styles.tabSongName} numberOfLines={1}>
             {item.song_name}
-          </ThemedText>{" "}
+          </ThemedText>
           <View style={styles.tabMetadata}>
             <ThemedText style={styles.metadataText}>
               {item.artist_name || ""}
@@ -97,7 +97,7 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
             )}
           </View>
         </View>
-      </View>{" "}
+      </View>
       <View style={styles.buttonsContainer}>
         <ThemedText style={styles.metadataText}>{ratingDisplay}</ThemedText>
       </View>
