@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     top: 66, // Just below the search input
     left: 16,
     right: 16,
-    maxHeight: 300,
+    maxHeight: 485,
     backgroundColor:
       Platform.OS === "ios" ? "rgba(255, 255, 255, 0.95)" : "#fff",
     borderRadius: 8,
