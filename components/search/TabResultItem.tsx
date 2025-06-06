@@ -85,21 +85,21 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
         <View style={styles.tabContentContainer}>
           <ThemedText style={styles.tabSongName} numberOfLines={1}>
             {item.song_name}
-          </ThemedText>
-
+          </ThemedText>{" "}
           <View style={styles.tabMetadata}>
-            <ThemedText style={styles.tabArtistName}>
+            <ThemedText style={styles.metadataText}>
               {item.artist_name || ""}
             </ThemedText>
             {votesDisplay && (
-              <ThemedText style={styles.tabVotes}>• {votesDisplay}</ThemedText>
+              <ThemedText style={[styles.metadataText, { marginLeft: 4 }]}>
+                • {votesDisplay}
+              </ThemedText>
             )}
           </View>
         </View>
-      </View>
-
+      </View>{" "}
       <View style={styles.buttonsContainer}>
-        <ThemedText style={styles.tabRating}>{ratingDisplay}</ThemedText>
+        <ThemedText style={styles.metadataText}>{ratingDisplay}</ThemedText>
       </View>
     </TouchableOpacity>
   );
@@ -153,36 +153,19 @@ const styles = StyleSheet.create({
   tabMetadata: {
     flexDirection: "row",
     alignItems: "center",
-  },
-
-  // =====================================================
+  }, // =====================================================
   // 📝  TEXT STYLES
   // =====================================================
   tabSongName: {
     fontSize: 16,
     fontFamily: "Inter_18pt-Regular",
-    marginBottom: -4,
+    marginBottom: -4, // a workaround for getting the text closer vertically
     color: "#FFFFFF",
   },
-  tabArtistName: {
+  // Base style for metadata text (artist name, votes, rating, etc.)
+  metadataText: {
     fontSize: 14,
     fontFamily: "Inter_18pt-Regular",
     color: "#777",
-  },
-  tabRating: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-Regular",
-    color: "#777",
-  },
-  tabType: {
-    fontSize: 12,
-    fontFamily: "Inter_18pt-Regular",
-    color: "#777",
-  },
-  tabVotes: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-Regular",
-    color: "#777",
-    marginLeft: 4,
   },
 });
