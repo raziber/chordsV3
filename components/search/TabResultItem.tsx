@@ -1,16 +1,52 @@
-import React, { useCallback, useMemo, useRef, useEffect } from "react";
-import { TouchableOpacity, View, Image, StyleSheet, Text } from "react-native";
+import React, { useCallback, useMemo } from "react";
+import { TouchableOpacity, View, Image, StyleSheet } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
-
-// Debug counter to track component instances
-let instanceCounter = 0;
 
 interface TabResultItemProps {
   item: TabResult;
   onPress?: (item: TabResult) => void;
 }
+
+// Helper function to extract rating display text
+const getRatingDisplay = (rating: number | string | undefined): string => {
+  return rating ? `★ ${parseFloat(rating.toString()).toFixed(1)}` : "";
+};
+
+// Helper function to extract votes display text
+const getVotesDisplay = (votes: number | undefined): string => {
+  return votes ? `${votes} votes` : "";
+};
+
+// Helper function to extract cover image URL
+const getCoverImageUrl = (item: TabResult): string | null => {
+  // Check if album cover exists and has the album cover flag
+  if (item.album_cover?.has_album_cover && item.album_cover.web_album_cover) {
+    if (typeof item.album_cover.web_album_cover === "string") {
+      return item.album_cover.web_album_cover;
+    } else if (item.album_cover.web_album_cover.small) {
+      return item.album_cover.web_album_cover.small;
+    }
+  }
+
+  // Otherwise check if artist cover exists and has the artist cover flag
+  if (
+    item.artist_cover?.has_artist_cover &&
+    item.artist_cover.web_artist_cover
+  ) {
+    if (typeof item.artist_cover.web_artist_cover === "string") {
+      return item.artist_cover.web_artist_cover;
+    } else if (item.artist_cover.web_artist_cover.small) {
+      return item.artist_cover.web_artist_cover.small;
+    }
+  }
+
+  return null;
+};
+
+const PLACEHOLDER_IMAGE_URL =
+  "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300";
 
 /**
  * Component to display an individual search result
@@ -19,200 +55,134 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   item,
   onPress,
 }) => {
-  const instanceId = useRef(`tabitem-${++instanceCounter}`).current;
-  const renderCount = useRef(0);
-  ++renderCount.current;
-
   // Memoize computed values to prevent recalculation on each render
-  const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(() => {
-    // Rating and votes display
-    const ratingText = item.rating
-      ? `★ ${parseFloat(item.rating.toString()).toFixed(1)}`
-      : "";
-
-    const votesText = item.votes ? `(${item.votes} votes)` : "";
-
-    // Determine which cover image to show
-    let imgUrl = null;
-
-    // Check if album cover exists and has the album cover flag
-    if (
-      item.album_cover &&
-      item.album_cover.has_album_cover &&
-      item.album_cover.web_album_cover
-    ) {
-      // Handle the object structure correctly
-      if (typeof item.album_cover.web_album_cover === "string") {
-        imgUrl = item.album_cover.web_album_cover;
-      } else if (item.album_cover.web_album_cover.small) {
-        // If it's an object with a small property
-        imgUrl = item.album_cover.web_album_cover.small;
-      }
-    }
-    // Otherwise check if artist cover exists and has the artist cover flag
-    else if (
-      item.artist_cover &&
-      item.artist_cover.has_artist_cover &&
-      item.artist_cover.web_artist_cover
-    ) {
-      // Handle the object structure correctly
-      if (typeof item.artist_cover.web_artist_cover === "string") {
-        imgUrl = item.artist_cover.web_artist_cover;
-      } else if (item.artist_cover.web_artist_cover.small) {
-        // If it's an object with a small property
-        imgUrl = item.artist_cover.web_artist_cover.small;
-      }
-    }
-
-    return {
-      ratingDisplay: ratingText,
-      votesDisplay: votesText,
-      coverImageUrl: imgUrl,
-    };
-  }, [
-    item.rating,
-    item.votes,
-    item.album_cover,
-    item.artist_cover,
-    instanceId,
-  ]);
-
-  // Use a placeholder if no valid cover image is found
-  const placeholderImageUrl =
-    "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300";
+  const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(
+    () => ({
+      ratingDisplay: getRatingDisplay(item.rating),
+      votesDisplay: getVotesDisplay(item.votes),
+      coverImageUrl: getCoverImageUrl(item),
+    }),
+    [item.rating, item.votes, item.album_cover, item.artist_cover]
+  );
 
   const handlePress = useCallback(() => {
-    console.log(`[DEBUG][${instanceId}] Item pressed: ${item.song_name}`);
-
-    // If there's an onPress handler, also call it
-    if (onPress) {
-      console.log(`[DEBUG][${instanceId}] Calling parent onPress handler`);
-      onPress(item);
-    }
-  }, [item, onPress, instanceId]);
-
+    onPress?.(item);
+  }, [item, onPress]);
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       style={styles.tabResultItem}
       onPress={handlePress}
     >
-      <View style={styles.tabResultContainer}>
-        <View style={styles.tabImageContainer}>
-          <ThemedView style={styles.tabImagePlaceholder}>
-            <Image
-              source={{ uri: coverImageUrl || placeholderImageUrl }}
-              style={styles.tabImage}
-              resizeMode={coverImageUrl ? "cover" : "contain"}
-            />
-          </ThemedView>
-        </View>
-
+      <View style={styles.songInfoContainer}>
+        <ThemedView style={styles.tabImage}>
+          <Image
+            source={{ uri: coverImageUrl || PLACEHOLDER_IMAGE_URL }}
+            style={styles.tabImage}
+            resizeMode={coverImageUrl ? "cover" : "contain"}
+          />
+        </ThemedView>{" "}
         <View style={styles.tabContentContainer}>
-          <View style={styles.tabResultHeader}>
-            <ThemedText style={styles.tabSongName} numberOfLines={1}>
-              {item.song_name}
-            </ThemedText>
-            <ThemedText style={styles.tabRating}>
-              {ratingDisplay} {votesDisplay}
-            </ThemedText>
-          </View>
-
-          <ThemedText style={styles.tabArtistName} numberOfLines={1}>
-            {item.artist_name}
+          <ThemedText style={styles.tabSongName} numberOfLines={1}>
+            {item.song_name}
           </ThemedText>
 
           <View style={styles.tabMetadata}>
-            <ThemedText style={styles.tabType}>{item.type || ""}</ThemedText>
-            {item.difficulty && (
-              <ThemedText style={styles.tabDifficulty}>
-                • {item.difficulty}
-              </ThemedText>
+            <ThemedText style={styles.tabArtistName}>
+              {item.artist_name || ""}
+            </ThemedText>
+            {votesDisplay && (
+              <ThemedText style={styles.tabVotes}>• {votesDisplay}</ThemedText>
             )}
           </View>
-
-          {/* Small debug indicator */}
-          <Text style={styles.debugIndicator}>
-            #{instanceId.split("-")[1]} (renders: {renderCount.current})
-          </Text>
         </View>
+      </View>
+
+      <View style={styles.buttonsContainer}>
+        <ThemedText style={styles.tabRating}>{ratingDisplay}</ThemedText>
       </View>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
+  // =====================================================
+  // 🏗️  MAIN CONTAINER STYLES
+  // =====================================================
   tabResultItem: {
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e0e0e0",
-  },
-  tabResultContainer: {
+    height: 60,
+    width: "100%",
+    paddingHorizontal: 0,
     flexDirection: "row",
     alignItems: "center",
   },
-  tabImageContainer: {
-    marginRight: 16,
+  songInfoContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    height: "100%",
+    flex: 1,
   },
-  tabImagePlaceholder: {
+  buttonsContainer: {
+    height: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  // =====================================================
+  // 🖼️  IMAGE STYLES
+  // =====================================================
+  tabImage: {
     width: 50,
     height: 50,
     borderRadius: 4,
     overflow: "hidden",
-    backgroundColor: "#e0e0e0",
     justifyContent: "center",
     alignItems: "center",
   },
-  tabImage: {
-    width: "100%",
-    height: "100%",
-  },
+
+  // =====================================================
+  // 📦  CONTENT CONTAINER STYLES
+  // =====================================================
   tabContentContainer: {
+    height: "100%",
+    marginLeft: 8,
+    justifyContent: "center",
     flex: 1,
-  },
-  tabResultHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  tabSongName: {
-    fontSize: 16,
-    fontFamily: "Inter_18pt-Bold",
-    flex: 1,
-    marginRight: 8,
-  },
-  tabRating: {
-    fontSize: 12,
-    fontFamily: "Inter_18pt-Regular",
-    color: "#777",
-  },
-  tabArtistName: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-Regular",
-    color: "#555",
-    marginTop: 4,
+    flexDirection: "column",
   },
   tabMetadata: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 4,
+  },
+
+  // =====================================================
+  // 📝  TEXT STYLES
+  // =====================================================
+  tabSongName: {
+    fontSize: 16,
+    fontFamily: "Inter_18pt-Regular",
+    marginBottom: -4,
+    color: "#FFFFFF",
+  },
+  tabArtistName: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#777",
+  },
+  tabRating: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#777",
   },
   tabType: {
     fontSize: 12,
     fontFamily: "Inter_18pt-Regular",
     color: "#777",
   },
-  tabDifficulty: {
-    fontSize: 12,
+  tabVotes: {
+    fontSize: 14,
     fontFamily: "Inter_18pt-Regular",
     color: "#777",
     marginLeft: 4,
-  },
-  debugIndicator: {
-    fontSize: 10,
-    color: "#888",
-    fontFamily: "monospace",
-    marginTop: 4,
-    opacity: 0.7,
   },
 });
