@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import { TouchableOpacity, View, Image, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
@@ -7,12 +8,9 @@ import { TabResult } from "@/types/search";
 interface TabResultItemProps {
   item: TabResult;
   onPress?: (item: TabResult) => void;
+  onAddPress?: (item: TabResult) => void;
+  onMenuPress?: (item: TabResult) => void;
 }
-
-// Helper function to extract rating display text
-const getRatingDisplay = (rating: number | string | undefined): string => {
-  return rating ? `★ ${parseFloat(rating.toString()).toFixed(1)}` : "";
-};
 
 // Helper function to extract votes display text
 const getVotesDisplay = (votes: number | undefined): string => {
@@ -54,20 +52,29 @@ const PLACEHOLDER_IMAGE_URL =
 export const TabResultItem: React.FC<TabResultItemProps> = ({
   item,
   onPress,
+  onAddPress,
+  onMenuPress,
 }) => {
   // Memoize computed values to prevent recalculation on each render
-  const { ratingDisplay, votesDisplay, coverImageUrl } = useMemo(
+  const { votesDisplay, coverImageUrl } = useMemo(
     () => ({
-      ratingDisplay: getRatingDisplay(item.rating),
       votesDisplay: getVotesDisplay(item.votes),
       coverImageUrl: getCoverImageUrl(item),
     }),
-    [item.rating, item.votes, item.album_cover, item.artist_cover]
+    [item.votes, item.album_cover, item.artist_cover]
   );
 
   const handlePress = useCallback(() => {
     onPress?.(item);
   }, [item, onPress]);
+
+  const handleAddPress = useCallback(() => {
+    onAddPress?.(item);
+  }, [item, onAddPress]);
+
+  const handleMenuPress = useCallback(() => {
+    onMenuPress?.(item);
+  }, [item, onMenuPress]);
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -99,7 +106,22 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
         </View>
       </View>
       <View style={styles.buttonsContainer}>
-        <ThemedText style={styles.metadataText}>{ratingDisplay}</ThemedText>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={handleMenuPress}
+          accessibilityLabel="More options"
+          accessibilityRole="button"
+        >
+          <Ionicons name="ellipsis-vertical" size={24} color="#999" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={handleAddPress}
+          accessibilityLabel="Add to favorites"
+          accessibilityRole="button"
+        >
+          <Ionicons name="add-circle-outline" size={24} color="#999" />
+        </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
@@ -126,6 +148,8 @@ const styles = StyleSheet.create({
     height: "100%",
     flexDirection: "row",
     alignItems: "center",
+    gap: 10,
+    paddingRight: 8,
   },
 
   // =====================================================
@@ -161,11 +185,19 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_18pt-Regular",
     marginBottom: -4, // a workaround for getting the text closer vertically
     color: "#FFFFFF",
-  },
-  // Base style for metadata text (artist name, votes, rating, etc.)
+  }, // Base style for metadata text (artist name, votes, rating, etc.)
   metadataText: {
     fontSize: 14,
     fontFamily: "Inter_18pt-Regular",
-    color: "#777",
+    color: "#999",
+  },
+  // =====================================================
+  // 🔘  BUTTON STYLES
+  // =====================================================
+  actionButton: {
+    width: 40,
+    height: 40,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });
