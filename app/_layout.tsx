@@ -9,6 +9,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
 
@@ -16,6 +17,15 @@ import { useColorScheme } from "@/hooks/useColorScheme";
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: process.env.EXPO_PUBLIC_WEB_ID,
+      iosClientId: process.env.EXPO_PUBLIC_IOS_ID,
+      scopes: ["profile", "email"],
+      offlineAccess: true,
+    });
+  }, []);
+
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
     "Inter_18pt-Black": require("../assets/fonts/Inter/Inter_18pt-Black.ttf"),
