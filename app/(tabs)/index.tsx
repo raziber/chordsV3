@@ -1,9 +1,42 @@
-import { Image, StyleSheet, Platform } from "react-native";
+import { Image, StyleSheet, Platform, View } from "react-native";
+import {
+  GoogleSigninButton,
+  GoogleSignin,
+} from "@react-native-google-signin/google-signin";
 
 import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+
+// Placeholder function for processing user data
+const processUserData = async (idToken: string, user: any) => {
+  // TODO: Implement server call to validate token and process user data
+  console.log("Processing user data:", { idToken, user });
+};
+
+const GoogleLogin = async () => {
+  // check if users' device has google play services
+  await GoogleSignin.hasPlayServices();
+
+  // initiates signIn process
+  const userInfo = await GoogleSignin.signIn();
+  return userInfo;
+};
+
+const googleSignIn = async () => {
+  try {
+    const response = await GoogleLogin();
+
+    // retrieve user data
+    const { idToken, user } = response.data ?? {};
+    if (idToken) {
+      await processUserData(idToken, user); // Server call to validate the token & process the user data for signing In
+    }
+  } catch (error) {
+    console.log("Error", error);
+  }
+};
 
 export default function HomeScreen() {
   return (
@@ -17,9 +50,25 @@ export default function HomeScreen() {
       }
     >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
+        <ThemedText type="title">Welcome to Chords!</ThemedText>
         <HelloWave />
       </ThemedView>
+
+      <ThemedView style={styles.stepContainer}>
+        <ThemedText type="subtitle">Sign in to get started</ThemedText>
+        <ThemedText>
+          Sign in with your Google account to access your chord library and save
+          your favorite songs.
+        </ThemedText>
+        <View style={styles.signInContainer}>
+          <GoogleSigninButton
+            size={GoogleSigninButton.Size.Wide}
+            color={GoogleSigninButton.Color.Dark}
+            onPress={googleSignIn}
+          />
+        </View>
+      </ThemedView>
+
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>
@@ -67,6 +116,11 @@ const styles = StyleSheet.create({
   stepContainer: {
     gap: 8,
     marginBottom: 8,
+  },
+  signInContainer: {
+    alignItems: "center",
+    marginTop: 16,
+    marginBottom: 16,
   },
   reactLogo: {
     height: 178,
