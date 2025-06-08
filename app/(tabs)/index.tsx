@@ -27,14 +27,15 @@ const GoogleLogin = async () => {
 const googleSignIn = async () => {
   try {
     const response = await GoogleLogin();
-
-    // retrieve user data
     const { idToken, user } = response.data ?? {};
     if (idToken) {
-      await processUserData(idToken, user); // Server call to validate the token & process the user data for signing In
+      await processUserData(idToken, user);
     }
-  } catch (error) {
-    console.log("Error", error);
+  } catch (error: any) {
+    console.log("Full error details:", JSON.stringify(error, null, 2));
+    if (error.code) {
+      console.log("Error code:", error.code);
+    }
   }
 };
 
