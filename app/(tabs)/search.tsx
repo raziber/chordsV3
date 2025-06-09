@@ -376,7 +376,8 @@ const styles = StyleSheet.create({
   },
   centerContent: {
     flex: 1,
-    justifyContent: "center",
+    justifyContent: "flex-start",
+    marginTop: 20,
     alignItems: "center",
   },
   errorText: {
