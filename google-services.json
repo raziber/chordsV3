@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "138069181634",
+    "project_id": "chords-app-razi",
+    "storage_bucket": "chords-app-razi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:138069181634:android:3402508b7112c70cb3e75b",
+        "android_client_info": {
+          "package_name": "com.raziber.chordsV3"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "138069181634-3jtj5e879it4scgodsicgq1l6gijsnto.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.raziber.chordsV3",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "138069181634-0fkb3pqem336q4rong67762b7a7dv188.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9n0FAT3qULLgxgSYqHDLCu7shrxwsvi4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "138069181634-0fkb3pqem336q4rong67762b7a7dv188.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "138069181634-ruu9vvitho5c275jfop3447t5dm1ji8o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.raziber.chordsV3"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
