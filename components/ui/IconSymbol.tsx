@@ -14,6 +14,7 @@ const MAPPING = {
   "chevron.left.forwardslash.chevron.right": "code",
   "chevron.right": "chevron-right",
   magnifyingglass: "search",
+  "person.fill": "person",
 } as Partial<
   Record<
     import("expo-symbols").SymbolViewProps["name"],

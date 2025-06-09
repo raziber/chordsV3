@@ -57,7 +57,7 @@ export default function ProfileScreen() {
             ) : (
               <View
                 style={[
-                  styles.profileImagePlaceholder,
+                  styles.profileImage,
                   { backgroundColor: isDark ? "#444" : "#ccc" },
                 ]}
               >
@@ -191,6 +191,11 @@ export default function ProfileScreen() {
   );
 }
 
+const PROFILE_IMAGE_SIZE = 120;
+const PROFILE_IMAGE_RADIUS = 20;
+const PROFILE_IMAGE_BORDER_WIDTH = 1;
+const PROFILE_IMAGE_BORDER_COLOR = "#aaa";
+
 const styles = StyleSheet.create({
   headerContainer: {
     flex: 1,
@@ -202,23 +207,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    borderWidth: 3,
-    borderColor: "#fff",
-  },
-  profileImagePlaceholder: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    borderWidth: 3,
-    borderColor: "#fff",
+    width: PROFILE_IMAGE_SIZE,
+    height: PROFILE_IMAGE_SIZE,
+    borderRadius: PROFILE_IMAGE_RADIUS,
+    borderWidth: PROFILE_IMAGE_BORDER_WIDTH,
+    borderColor: PROFILE_IMAGE_BORDER_COLOR,
     justifyContent: "center",
     alignItems: "center",
   },
   profileImageText: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: "bold",
     color: "#fff",
   },
