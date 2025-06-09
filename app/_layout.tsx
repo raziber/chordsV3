@@ -9,13 +9,76 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
+import { GoogleSignin } from "@react-native-google-signin/google-signin";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import SignInScreen from "./sign-in";
+import { ActivityIndicator, View } from "react-native";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
+// Main app content that requires authentication
+function MainApp() {
+  const colorScheme = useColorScheme();
+
+  return (
+    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+      <StatusBar style="auto" />
+    </ThemeProvider>
+  );
+}
+
+// App content with authentication logic
+function AppContent() {
+  const { user, isLoading } = useAuth();
+  const colorScheme = useColorScheme();
+
+  if (isLoading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: colorScheme === "dark" ? "#000000" : "#ffffff",
+        }}
+      >
+        <ActivityIndicator
+          size="large"
+          color={colorScheme === "dark" ? "#ffffff" : "#007AFF"}
+        />
+      </View>
+    );
+  }
+
+  if (!user) {
+    return (
+      <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
+        <SignInScreen />
+        <StatusBar style="auto" />
+      </ThemeProvider>
+    );
+  }
+
+  return <MainApp />;
+}
+
 export default function RootLayout() {
+  useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: process.env.EXPO_PUBLIC_WEB_ID,
+      iosClientId: process.env.EXPO_PUBLIC_IOS_ID,
+      scopes: ["profile", "email"],
+      offlineAccess: true,
+    });
+  }, []);
+
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({
     "Inter_18pt-Black": require("../assets/fonts/Inter/Inter_18pt-Black.ttf"),
@@ -89,17 +152,8 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider
-      value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-      children={
-        <>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <StatusBar style="auto" />
-        </>
-      }
-    />
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }

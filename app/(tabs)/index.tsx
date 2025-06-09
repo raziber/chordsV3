@@ -4,8 +4,11 @@ import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function HomeScreen() {
+  const { user } = useAuth();
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: "#A1CEDC", dark: "#1D3D47" }}
@@ -17,9 +20,20 @@ export default function HomeScreen() {
       }
     >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
+        <ThemedText type="title">Welcome to Chords!</ThemedText>
         <HelloWave />
       </ThemedView>
+
+      {user && (
+        <ThemedView style={styles.stepContainer}>
+          <ThemedText type="subtitle">Hello, {user.name}!</ThemedText>
+          <ThemedText>
+            Welcome back! Your chord library and favorite songs are ready for
+            you.
+          </ThemedText>
+        </ThemedView>
+      )}
+
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>

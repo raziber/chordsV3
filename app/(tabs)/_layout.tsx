@@ -18,6 +18,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarButton: HapticTab,
         tabBarBackground: TabBarBackground,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: Platform.select({
           ios: {
             // Use a transparent background on iOS to show the blur effect
@@ -75,6 +76,27 @@ export default function TabLayout() {
           title: "Explore",
           tabBarIcon: ({ color }) => (
             <IconSymbol size={28} name="paperplane.fill" color={color} />
+          ),
+          tabBarLabelStyle: {
+            fontFamily: "Inter_18pt-Italic",
+            fontSize: 10,
+            lineHeight: 16,
+            marginBottom: 4,
+            marginTop: 0,
+            padding: 0,
+            paddingBottom: 0,
+            paddingTop: 0,
+            textAlign: "center",
+            textAlignVertical: "center",
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="person.fill" color={color} />
           ),
           tabBarLabelStyle: {
             fontFamily: "Inter_18pt-Italic",
