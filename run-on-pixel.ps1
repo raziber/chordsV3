@@ -1,7 +1,7 @@
 # Define your phone's IP address and Expo device name
 # TODO: Update this IP address to match your phone's current IP on the new network
 # To find your phone's IP: Settings → Wi-Fi → Tap connected network → Look for IP address
-$deviceIP = "192.168.1.158"  # Diranga 2
+$deviceIP = "192.168.1.152"  # Diranga 2
 # $deviceIP = "132.69.204.20"   # University Wi-Fi
 
 $adbPath = "adb"

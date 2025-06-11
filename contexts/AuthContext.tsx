@@ -9,6 +9,13 @@ import {
   GoogleSignin,
   type User as GoogleUser,
 } from "@react-native-google-signin/google-signin";
+import {
+  GoogleAuthProvider,
+  signInWithCredential,
+  signOut as firebaseSignOut,
+  onAuthStateChanged,
+} from "firebase/auth";
+import { auth } from "../firebaseConfig";
 
 interface User {
   id: string;
@@ -45,6 +52,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Check if user is already signed in when app starts
   useEffect(() => {
     checkCurrentUser();
+
+    // Optional: Listen to Firebase auth state changes
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      if (firebaseUser) {
+        console.log("Firebase user:", firebaseUser.email);
+      } else {
+        console.log("No Firebase user");
+      }
+    });
+
+    return unsubscribe; // Cleanup listener
   }, []);
   const checkCurrentUser = async () => {
     try {
@@ -86,6 +104,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         // Process user data if needed (for server validation, etc.)
         if (response.data.idToken) {
           await processUserData(response.data.idToken, response.data.user);
+
+          // Sign into Firebase with Google credentials
+          const credential = GoogleAuthProvider.credential(
+            response.data.idToken
+          );
+          await signInWithCredential(auth, credential);
+          console.log("Successfully signed into Firebase!");
         }
       } else {
         // User cancelled the sign-in
@@ -106,6 +131,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setIsLoading(true);
       await GoogleSignin.signOut();
+      await firebaseSignOut(auth);
       setUser(null);
     } catch (error) {
       console.log("Sign out error:", error);
