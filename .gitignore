@@ -42,4 +42,39 @@ app-example
 /android/build/
 /android/.gradle/
 /android/.idea/
-/*.apk
+/android/app/.cxx/
+/android/app/debug.keystore
+/android/app/release.keystore
+*.apk
+*.aab
+
+# Gradle
+.gradle/
+gradle-wrapper.properties.bak
+gradlew.bak
+
+# CMake and NDK build files
+**/.cxx/
+**/build/
+**/.cmake/
+**/.ninja_deps
+**/.ninja_log
+**/CMakeCache.txt
+**/CMakeFiles/
+**/cmake_install.cmake
+**/build.ninja
+**/compile_commands.json*
+**/prefab/
+**/*-generated.cpp.o
+**/android_gradle_build*.json
+
+# iOS
+/ios/build/
+/ios/DerivedData/
+/ios/Pods/
+/ios/*.xcworkspace
+/ios/*.xcuserdata
+
+# Firebase (keep google-services.json for your project)
+# google-services.json
+GoogleService-Info.plist
