@@ -4,7 +4,7 @@ console.log("🔥 Firebase config loading...");
 // Import Firebase app, auth, and firestore using modern API
 import { getApp } from "@react-native-firebase/app";
 import { getAuth } from "@react-native-firebase/auth";
-import firestore from "@react-native-firebase/firestore";
+import firestore, { getFirestore } from "@react-native-firebase/firestore";
 
 // Check if Firebase is initialized using modern API
 try {
@@ -18,7 +18,7 @@ try {
 
 // Test auth module using modern API
 try {
-  const authInstance = getAuth();
+  getAuth();
   console.log("🔥 Auth instance created successfully");
 } catch (error: any) {
   console.log("❌ Auth instance creation failed:", error?.message || error);
@@ -26,7 +26,7 @@ try {
 
 // Test firestore module
 try {
-  const db = firestore();
+  getFirestore();
   console.log("🔥 Firestore instance created successfully");
 } catch (error: any) {
   console.log(
@@ -37,4 +37,4 @@ try {
 
 // Export both old and new APIs for compatibility
 import auth from "@react-native-firebase/auth";
-export { auth, getAuth, firestore };
+export { auth, getAuth, firestore, getFirestore };

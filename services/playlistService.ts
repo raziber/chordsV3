@@ -1,4 +1,14 @@
-import firestore from "@react-native-firebase/firestore";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  getDoc,
+  updateDoc,
+  getDocs,
+  serverTimestamp,
+  arrayUnion,
+} from "@react-native-firebase/firestore";
 import auth from "@react-native-firebase/auth";
 import { TabResult } from "@/types/search";
 
@@ -21,14 +31,14 @@ export interface Playlist {
 
 export class PlaylistService {
   private static getUserPlaylistsRef(userId: string) {
-    return firestore().collection("users").doc(userId).collection("playlists");
+    const db = getFirestore();
+    return collection(db, "users", userId, "playlists");
   }
 
   private static getUserRef(userId: string) {
-    const doc = firestore().collection("users").doc(userId);
-    return doc;
+    const db = getFirestore();
+    return doc(db, "users", userId);
   }
-
   /**
    * Initialize user profile and default playlists
    * This should be called when a user first signs in
@@ -41,13 +51,15 @@ export class PlaylistService {
       console.log("🔥 Initializing user data for:", email);
 
       // Use the direct approach since it works
-      const directUserRef = firestore().collection("users").doc(userId);
+      const db = getFirestore();
+      const directUserRef = doc(db, "users", userId);
       try {
-        await directUserRef.set(
+        await setDoc(
+          directUserRef,
           {
             email,
             name,
-            createdAt: firestore.FieldValue.serverTimestamp(),
+            createdAt: serverTimestamp(),
           },
           { merge: true }
         );
@@ -58,21 +70,23 @@ export class PlaylistService {
       }
 
       // Create default "Liked Songs" playlist
-      const likedSongsRef = firestore()
-        .collection("users")
-        .doc(userId)
-        .collection("playlists")
-        .doc("liked-songs");
+      const likedSongsRef = doc(
+        db,
+        "users",
+        userId,
+        "playlists",
+        "liked-songs"
+      );
 
       try {
-        const likedSongsDoc = await likedSongsRef.get();
+        const likedSongsDoc = await getDoc(likedSongsRef);
 
-        if (!likedSongsDoc.exists) {
-          await likedSongsRef.set({
+        if (!likedSongsDoc.exists()) {
+          await setDoc(likedSongsRef, {
             id: "liked-songs",
             name: "Liked Songs",
             isDefault: true,
-            createdAt: firestore.FieldValue.serverTimestamp(),
+            createdAt: serverTimestamp(),
             songs: [],
           });
           console.log('✅ Created default "Liked Songs" playlist');
@@ -95,18 +109,19 @@ export class PlaylistService {
     try {
       console.log("🎵 Adding song to liked songs:", song.song_name);
 
-      const playlistRef = this.getUserPlaylistsRef(userId).doc("liked-songs");
+      const db = getFirestore();
+      const playlistRef = doc(db, "users", userId, "playlists", "liked-songs");
 
       // Check if song already exists to avoid duplicates
-      const doc = await playlistRef.get();
+      const docSnap = await getDoc(playlistRef);
       const songId =
         song.song_id?.toString() ||
         `${song.song_name || "Unknown"}-${
           song.artist_name || "Unknown"
         }-${Date.now()}`;
 
-      if (doc.exists()) {
-        const data = doc.data();
+      if (docSnap.exists()) {
+        const data = docSnap.data();
         const existingSongs = data?.songs || [];
 
         const songExists = existingSongs.some(
@@ -120,11 +135,11 @@ export class PlaylistService {
       } else {
         // If playlist doesn't exist, create it first
         console.log("⚠️ Liked Songs playlist doesn't exist, creating it...");
-        await playlistRef.set({
+        await setDoc(playlistRef, {
           id: "liked-songs",
           name: "Liked Songs",
           isDefault: true,
-          createdAt: firestore.FieldValue.serverTimestamp(),
+          createdAt: serverTimestamp(),
           songs: [],
         });
       }
@@ -138,8 +153,8 @@ export class PlaylistService {
         addedAt: new Date(),
       };
 
-      await playlistRef.update({
-        songs: firestore.FieldValue.arrayUnion(playlistSong),
+      await updateDoc(playlistRef, {
+        songs: arrayUnion(playlistSong),
       });
 
       console.log("✅ Added song to liked songs:", song.song_name);
@@ -149,7 +164,6 @@ export class PlaylistService {
       throw error;
     }
   }
-
   /**
    * Remove song from liked songs playlist
    */
@@ -157,17 +171,18 @@ export class PlaylistService {
     try {
       console.log("🗑️ Removing song from liked songs:", songId);
 
-      const playlistRef = this.getUserPlaylistsRef(userId).doc("liked-songs");
-      const doc = await playlistRef.get();
+      const db = getFirestore();
+      const playlistRef = doc(db, "users", userId, "playlists", "liked-songs");
+      const docSnap = await getDoc(playlistRef);
 
-      if (doc.exists()) {
-        const data = doc.data();
+      if (docSnap.exists()) {
+        const data = docSnap.data();
         const songs = data?.songs || [];
         const updatedSongs = songs.filter(
           (song: PlaylistSong) => song.id !== songId
         );
 
-        await playlistRef.update({
+        await updateDoc(playlistRef, {
           songs: updatedSongs,
         });
 
@@ -181,17 +196,17 @@ export class PlaylistService {
       throw error;
     }
   }
-
   /**
    * Check if song is in liked songs
    */
   static async isSongLiked(userId: string, songId: string): Promise<boolean> {
     try {
-      const playlistRef = this.getUserPlaylistsRef(userId).doc("liked-songs");
-      const doc = await playlistRef.get();
+      const db = getFirestore();
+      const playlistRef = doc(db, "users", userId, "playlists", "liked-songs");
+      const docSnap = await getDoc(playlistRef);
 
-      if (doc.exists()) {
-        const data = doc.data();
+      if (docSnap.exists()) {
+        const data = docSnap.data();
         const songs = data?.songs || [];
         return songs.some((song: PlaylistSong) => song.id === songId);
       }
@@ -202,16 +217,17 @@ export class PlaylistService {
       return false;
     }
   }
-
   /**
    * Get user's playlists
    */ static async getUserPlaylists(userId: string): Promise<Playlist[]> {
     try {
-      const snapshot = await this.getUserPlaylistsRef(userId).get();
+      const db = getFirestore();
+      const playlistsRef = collection(db, "users", userId, "playlists");
+      const snapshot = await getDocs(playlistsRef);
       const playlists: Playlist[] = [];
 
-      snapshot.forEach((doc) => {
-        const data = doc.data();
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
         playlists.push({
           id: data.id,
           name: data.name,
@@ -232,16 +248,16 @@ export class PlaylistService {
       throw error;
     }
   }
-
   /**
    * Get liked songs playlist
    */ static async getLikedSongs(userId: string): Promise<PlaylistSong[]> {
     try {
-      const playlistRef = this.getUserPlaylistsRef(userId).doc("liked-songs");
-      const doc = await playlistRef.get();
+      const db = getFirestore();
+      const playlistRef = doc(db, "users", userId, "playlists", "liked-songs");
+      const docSnap = await getDoc(playlistRef);
 
-      if (doc.exists()) {
-        const data = doc.data();
+      if (docSnap.exists()) {
+        const data = docSnap.data();
         return data?.songs || [];
       }
 
@@ -252,7 +268,6 @@ export class PlaylistService {
       throw error;
     }
   }
-
   /**
    * Create a new custom playlist
    */
@@ -261,13 +276,14 @@ export class PlaylistService {
       console.log("🆕 Creating new playlist:", name);
 
       const playlistId = `playlist_${Date.now()}`;
-      const playlistRef = this.getUserPlaylistsRef(userId).doc(playlistId);
+      const db = getFirestore();
+      const playlistRef = doc(db, "users", userId, "playlists", playlistId);
 
-      await playlistRef.set({
+      await setDoc(playlistRef, {
         id: playlistId,
         name,
         isDefault: false,
-        createdAt: firestore.FieldValue.serverTimestamp(),
+        createdAt: serverTimestamp(),
         songs: [],
       });
 
@@ -289,18 +305,19 @@ export class PlaylistService {
     try {
       console.log(`🎵 Adding song to playlist ${playlistId}:`, song.song_name);
 
-      const playlistRef = this.getUserPlaylistsRef(userId).doc(playlistId);
+      const db = getFirestore();
+      const playlistRef = doc(db, "users", userId, "playlists", playlistId);
 
       // Check if song already exists to avoid duplicates
-      const doc = await playlistRef.get();
+      const docSnap = await getDoc(playlistRef);
       const songId =
         song.song_id?.toString() ||
         `${song.song_name || "Unknown"}-${
           song.artist_name || "Unknown"
         }-${Date.now()}`;
 
-      if (doc.exists()) {
-        const data = doc.data();
+      if (docSnap.exists()) {
+        const data = docSnap.data();
         const existingSongs = data?.songs || [];
 
         const songExists = existingSongs.some(
@@ -328,8 +345,8 @@ export class PlaylistService {
         addedAt: new Date(),
       };
 
-      await playlistRef.update({
-        songs: firestore.FieldValue.arrayUnion(playlistSong),
+      await updateDoc(playlistRef, {
+        songs: arrayUnion(playlistSong),
       });
 
       console.log(`✅ Added song to playlist ${playlistId}:`, song.song_name);
