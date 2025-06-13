@@ -1,3 +1,6 @@
+// Import Firebase config first, before everything else
+import "../firebaseConfig";
+
 import {
   DarkTheme,
   DefaultTheme,
@@ -70,13 +73,17 @@ function AppContent() {
 }
 
 export default function RootLayout() {
+  console.log("🚀 RootLayout rendering...");
+
   useEffect(() => {
+    console.log("🚀 RootLayout useEffect - configuring Google Sign-In...");
     GoogleSignin.configure({
-      webClientId: process.env.EXPO_PUBLIC_WEB_ID,
-      iosClientId: process.env.EXPO_PUBLIC_IOS_ID,
+      webClientId:
+        "138069181634-0fkb3pqem336q4rong67762b7a7dv188.apps.googleusercontent.com", // Web client ID from google-services.json
       scopes: ["profile", "email"],
       offlineAccess: true,
     });
+    console.log("✅ Google Sign-In configured in RootLayout");
   }, []);
 
   const colorScheme = useColorScheme();

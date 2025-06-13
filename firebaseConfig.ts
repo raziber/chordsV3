@@ -1,36 +1,28 @@
-import { initializeApp } from "firebase/app";
-import {
-  getAuth,
-  initializeAuth,
-  getReactNativePersistence,
-  type Auth,
-} from "firebase/auth";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-
+// Firebase configuration for React Native Firebase
 console.log("🔥 Firebase config loading...");
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBBxeJ8FPQr8XCGfrS-wx8eaRgIGmg5p2c",
-  authDomain: "chords-app-razi.firebaseapp.com",
-  projectId: "chords-app-razi",
-  storageBucket: "chords-app-razi.appspot.com",
-  messagingSenderId: "138069181634",
-  appId: "1:138069181634:web:af964ef694b76e20b3e75b",
-  measurementId: "G-G9PVCHXNHD",
-};
+// Import Firebase app and auth using modern API
+import { getApp } from "@react-native-firebase/app";
+import { getAuth } from "@react-native-firebase/auth";
 
-const app = initializeApp(firebaseConfig);
-
-let auth: Auth;
+// Check if Firebase is initialized using modern API
 try {
-  auth = initializeAuth(app, {
-    persistence: getReactNativePersistence(AsyncStorage),
-  });
-  console.log("🔥 Firebase auth initialized successfully");
-} catch (error) {
-  console.error("🔥 Error initializing Firebase auth:", error);
-  console.log("🔥 Firebase auth already exists, getting instance");
-  auth = getAuth(app);
+  // This should work if google-services.json is properly configured
+  const app = getApp();
+  console.log("🔥 Firebase app found:", app.name);
+  console.log("🔥 Project ID:", app.options.projectId);
+} catch (error: any) {
+  console.log("❌ Firebase app not found, error:", error?.message || error);
 }
 
-export { auth };
+// Test auth module using modern API
+try {
+  const authInstance = getAuth();
+  console.log("🔥 Auth instance created successfully");
+} catch (error: any) {
+  console.log("❌ Auth instance creation failed:", error?.message || error);
+}
+
+// Export both old and new APIs for compatibility
+import auth from "@react-native-firebase/auth";
+export { auth, getAuth };
