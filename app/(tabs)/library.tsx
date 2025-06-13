@@ -7,6 +7,7 @@ import {
   RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
 
 // Components
 import { ThemedView } from "@/components/ThemedView";
@@ -86,11 +87,16 @@ export default function LibraryScreen() {
     await loadPlaylists();
     setIsRefreshing(false);
   }, [loadPlaylists]);
-
   // Handle playlist press
   const handlePlaylistPress = useCallback((playlist: PlaylistItemData) => {
     console.log("📋 Selected playlist:", playlist.name);
-    // TODO: Navigate to playlist details when implemented
+    router.push({
+      pathname: "/playlist-detail",
+      params: {
+        playlistId: playlist.id,
+        playlistName: playlist.name,
+      },
+    });
   }, []);
 
   // Handle playlist menu press

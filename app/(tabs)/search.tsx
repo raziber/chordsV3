@@ -9,7 +9,6 @@ import {
   Platform,
   KeyboardAvoidingView,
   TouchableOpacity,
-  Text,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -477,7 +476,7 @@ export default function SearchScreen() {
                   style={styles.clearButton}
                   onPress={handleClearSearch}
                 >
-                  <Text style={styles.clearButtonText}>✕</Text>
+                  <ThemedText style={styles.clearButtonText}>✕</ThemedText>
                 </TouchableOpacity>
               )}
             </View>
