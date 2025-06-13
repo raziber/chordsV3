@@ -40,7 +40,7 @@ const DEBOUNCE_DELAY = 500;
 export default function SearchScreen() {
   // Get the current user from auth context
   const { user } = useAuth();
-  
+
   // Get playlist update notifications
   const { notifyPlaylistUpdate } = usePlaylistContext();
 
@@ -202,7 +202,8 @@ export default function SearchScreen() {
           const success = await PlaylistService.removeFromLikedSongs(
             user.id,
             songId
-          );          if (success) {
+          );
+          if (success) {
             console.log("✅ Successfully removed from liked songs");
             setLikedSongIds((prev) => {
               const newSet = new Set(prev);
@@ -221,9 +222,9 @@ export default function SearchScreen() {
             console.log("✅ Successfully added to liked songs");
           } else {
             console.log("ℹ️ Song was already in liked songs");
-          }          // Always update the local state to reflect the song is liked
+          } // Always update the local state to reflect the song is liked
           setLikedSongIds((prev) => new Set(prev).add(songId));
-          
+
           // Notify other components that playlists have been updated
           notifyPlaylistUpdate();
         }
@@ -233,7 +234,8 @@ export default function SearchScreen() {
         // Auto-clear error after 3 seconds
         setTimeout(() => {
           setError(null);
-        }, 3000);      }
+        }, 3000);
+      }
     },
     [user?.id, likedSongIds, notifyPlaylistUpdate]
   );

@@ -25,7 +25,7 @@ import { usePlaylistContext } from "@/contexts/PlaylistContext";
 export default function LibraryScreen() {
   // Get the current user from auth context
   const { user } = useAuth();
-  
+
   // Get playlist update notifications
   const { refreshTrigger } = usePlaylistContext();
 
