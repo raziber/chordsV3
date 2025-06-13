@@ -1,6 +1,13 @@
-import React, { useCallback, useMemo } from "react";
-import { TouchableOpacity, View, Image, StyleSheet } from "react-native";
+import React, { useCallback, useMemo, useState } from "react";
+import {
+  TouchableOpacity,
+  View,
+  Image,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
@@ -10,6 +17,7 @@ interface TabResultItemProps {
   onPress?: (item: TabResult) => void;
   onAddPress?: (item: TabResult) => void;
   onMenuPress?: (item: TabResult) => void;
+  isLiked?: boolean; // Optional prop to indicate if song is already liked
 }
 
 // Helper function to extract votes display text
@@ -54,7 +62,11 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   onPress,
   onAddPress,
   onMenuPress,
+  isLiked = false,
 }) => {
+  const [isAddingToPlaylist, setIsAddingToPlaylist] = useState(false);
+  const [addButtonPressed, setAddButtonPressed] = useState(false);
+
   // Memoize computed values to prevent recalculation on each render
   const { votesDisplay, coverImageUrl } = useMemo(
     () => ({
@@ -68,12 +80,35 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     onPress?.(item);
   }, [item, onPress]);
 
-  const handleAddPress = useCallback(() => {
-    onAddPress?.(item);
-  }, [item, onAddPress]);
+  const handleAddPress = useCallback(async () => {
+    if (isAddingToPlaylist || !onAddPress) return;
+
+    try {
+      // Haptic feedback on press
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+      setIsAddingToPlaylist(true);
+      setAddButtonPressed(true);
+
+      await onAddPress(item);
+
+      // Brief visual feedback
+      setTimeout(() => {
+        setAddButtonPressed(false);
+      }, 200);
+    } catch (error) {
+      console.error("Error adding to playlist:", error);
+      setAddButtonPressed(false);
+    } finally {
+      setIsAddingToPlaylist(false);
+    }
+  }, [item, onAddPress, isAddingToPlaylist]);
 
   const handleMenuPress = useCallback(() => {
-    onMenuPress?.(item);
+    if (onMenuPress) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      onMenuPress(item);
+    }
   }, [item, onMenuPress]);
   return (
     <TouchableOpacity
@@ -115,12 +150,40 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
           <Ionicons name="ellipsis-vertical" size={24} color="#999" />
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.actionButton}
+          style={[
+            styles.actionButton,
+            addButtonPressed && styles.actionButtonPressed,
+            isLiked && styles.actionButtonLiked,
+          ]}
           onPress={handleAddPress}
-          accessibilityLabel="Add to favorites"
+          disabled={isAddingToPlaylist}
+          accessibilityLabel={
+            isAddingToPlaylist
+              ? "Adding to favorites..."
+              : isLiked
+              ? "Remove from favorites"
+              : "Add to favorites"
+          }
           accessibilityRole="button"
+          accessibilityState={{ disabled: isAddingToPlaylist }}
         >
-          <Ionicons name="add-circle-outline" size={24} color="#999" />
+          {isAddingToPlaylist ? (
+            <ActivityIndicator size="small" color="#007AFF" />
+          ) : (
+            <Ionicons
+              name={
+                isLiked
+                  ? "heart"
+                  : addButtonPressed
+                  ? "add-circle"
+                  : "add-circle-outline"
+              }
+              size={24}
+              color={
+                isLiked ? "#FF3B30" : addButtonPressed ? "#007AFF" : "#999"
+              }
+            />
+          )}
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -190,8 +253,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_18pt-Regular",
     color: "#999",
-  },
-  // =====================================================
+  }, // =====================================================
   // 🔘  BUTTON STYLES
   // =====================================================
   actionButton: {
@@ -199,5 +261,13 @@ const styles = StyleSheet.create({
     height: 40,
     justifyContent: "center",
     alignItems: "center",
+    borderRadius: 20,
+  },
+  actionButtonPressed: {
+    backgroundColor: "rgba(0, 122, 255, 0.1)",
+    transform: [{ scale: 0.95 }],
+  },
+  actionButtonLiked: {
+    backgroundColor: "rgba(255, 59, 48, 0.1)",
   },
 });

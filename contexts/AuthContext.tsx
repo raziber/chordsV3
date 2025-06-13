@@ -16,6 +16,7 @@ import {
   signOut as firebaseSignOut,
   GoogleAuthProvider,
 } from "@react-native-firebase/auth";
+import { PlaylistService } from "@/services/playlistService";
 // Import Firebase config to ensure Firebase is initialized
 import "../firebaseConfig";
 
@@ -51,20 +52,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
-    console.log("🚀 AuthProvider useEffect starting...");
-
-    // Note: Google Sign-In is configured in RootLayout
-    console.log("📱 Google Sign-In should already be configured");
-
     checkCurrentUser();
-    console.log("🔥 Setting up Firebase auth state listener...");
     try {
       const authInstance = getAuth();
       const unsubscribe = onAuthStateChanged(authInstance, (firebaseUser) => {
         if (firebaseUser) {
-          console.log("🔥 Firebase user:", firebaseUser.email);
+          // Update user state with Firebase Auth user ID
+          setUser({
+            id: firebaseUser.uid, // Use Firebase Auth user ID
+            name: firebaseUser.displayName || "",
+            email: firebaseUser.email || "",
+            photo: firebaseUser.photoURL || undefined,
+          });
         } else {
-          console.log("🔥 No Firebase user");
+          setUser(null);
         }
       });
 
@@ -80,32 +81,38 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const checkCurrentUser = async () => {
     console.log("🔍 Checking current user...");
     try {
-      const userInfo = await GoogleSignin.getCurrentUser();
-      if (userInfo) {
-        console.log("✅ Found existing Google user:", userInfo.user.email);
+      // Check Firebase Auth user first (more reliable)
+      const authInstance = getAuth();
+      const firebaseUser = authInstance.currentUser;
+      if (firebaseUser) {
         setUser({
-          id: userInfo.user.id,
-          name: userInfo.user.name || "",
-          email: userInfo.user.email,
-          photo: userInfo.user.photo || undefined,
+          id: firebaseUser.uid, // Use Firebase Auth user ID
+          name: firebaseUser.displayName || "",
+          email: firebaseUser.email || "",
+          photo: firebaseUser.photoURL || undefined,
         });
       } else {
-        console.log("ℹ️ No existing Google user found");
+        // Fallback to Google Sign-In check
+        const userInfo = await GoogleSignin.getCurrentUser();
+        if (userInfo) {
+          console.log(
+            "⚠️ Google user found but no Firebase user - may need re-authentication"
+          );
+        }
       }
     } catch (error) {
       console.log("❌ Error checking current user:", error);
     } finally {
-      console.log("✅ checkCurrentUser completed");
       setIsLoading(false);
     }
   };
-
   const signIn = async () => {
     try {
       setIsLoading(true);
 
       await GoogleSignin.hasPlayServices();
       const response = await GoogleSignin.signIn();
+
       const { idToken, accessToken } = await GoogleSignin.getTokens();
       if (idToken && accessToken) {
         try {
@@ -114,38 +121,59 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             idToken,
             accessToken
           );
-          await signInWithCredential(authInstance, credential);
+          const firebaseUserCredential = await signInWithCredential(
+            authInstance,
+            credential
+          );
 
-          setUser({
-            id: response.data?.user?.id || "",
+          // Use Firebase Auth user ID, not Google user ID
+          const firebaseUserId = firebaseUserCredential.user?.uid || "";
+
+          const userData = {
+            id: firebaseUserId, // Use Firebase Auth user ID
             name: response.data?.user?.name || "",
             email: response.data?.user?.email || "",
             photo: response.data?.user?.photo || undefined,
-          });
+          };
+          setUser(userData);
 
-          console.log("✅ Successfully signed into Firebase!");
+          // Initialize user playlists data
+          const userId = firebaseUserId;
+          const userEmail = response.data?.user?.email || "";
+          const userName = response.data?.user?.name || "";
+
+          try {
+            await PlaylistService.initializeUserData(
+              userId,
+              userEmail,
+              userName
+            );
+            console.log("✅ User playlist data initialized successfully!");
+          } catch (playlistError: any) {
+            console.log(
+              "❌ Error initializing playlist data:",
+              playlistError?.message
+            );
+            // Continue even if playlist initialization fails
+          }
           await processUserData(idToken, response.data?.user);
         } catch (firebaseError: any) {
-          console.log(
-            "❌ Firebase sign in error:",
-            firebaseError?.message || firebaseError
-          );
+          console.log("❌ Firebase sign in error:", firebaseError?.message);
+
           // Still set user data from Google Sign-In even if Firebase fails
-          setUser({
+          const fallbackUserData = {
             id: response.data?.user?.id || "",
             name: response.data?.user?.name || "",
             email: response.data?.user?.email || "",
             photo: response.data?.user?.photo || undefined,
-          });
+          };
+          setUser(fallbackUserData);
         }
       } else {
-        console.log("⚠️ Missing tokens for credential generation.");
+        console.log("⚠️ Missing tokens for credential generation");
       }
     } catch (error: any) {
-      console.log("❌ Sign in error:", JSON.stringify(error, null, 2));
-      if (error.code) {
-        console.log("Error code:", error.code);
-      }
+      console.log("❌ Sign in error:", error?.message || error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -175,9 +203,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsLoading(false);
     }
   };
-
   const processUserData = async (idToken: string, user: any) => {
-    console.log("Processing user data:", { idToken, user });
     // Optional: send idToken to your server for validation
   };
 

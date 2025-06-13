@@ -27,6 +27,8 @@ import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
 import { performSearch } from "@/lib/search/performSearch";
 import { fetchTabData } from "@/lib/search/fetchTabData";
+import { PlaylistService } from "@/services/playlistService";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
@@ -35,6 +37,9 @@ import { Song } from "@/types/song";
 const DEBOUNCE_DELAY = 500;
 
 export default function SearchScreen() {
+  // Get the current user from auth context
+  const { user } = useAuth();
+
   // State
   const [searchText, setSearchText] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -52,6 +57,8 @@ export default function SearchScreen() {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [isLoadingTab, setIsLoadingTab] = useState(false);
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+  const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set()); // Track liked songs
+  const [successMessage, setSuccessMessage] = useState<string | null>(null); // Track success messages
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -61,6 +68,36 @@ export default function SearchScreen() {
   const textColor = useThemeColor({}, "text");
   const placeholderColor = useThemeColor({}, "tabIconDefault");
   const accentColor = useThemeColor({}, "tint");
+
+  // Load liked songs when user changes
+  useEffect(() => {
+    const loadLikedSongs = async () => {
+      if (!user?.id) {
+        setLikedSongIds(new Set());
+        return;
+      }
+
+      try {
+        console.log("🔄 Loading liked songs for user:", user.name);
+        const likedSongs = await PlaylistService.getLikedSongs(user.id);
+        const likedIds = new Set(likedSongs.map((song) => song.id));
+        setLikedSongIds(likedIds);
+      } catch (error) {
+        console.error("❌ Error loading liked songs:", error);
+      }
+    };
+
+    loadLikedSongs();
+  }, [user?.id]);
+
+  // Helper function to show success messages
+  const showSuccessMessage = useCallback((message: string) => {
+    setSuccessMessage(message);
+    setError(null); // Clear any existing errors
+    setTimeout(() => {
+      setSuccessMessage(null);
+    }, 3000); // Clear after 3 seconds
+  }, []);
 
   const handleClearSearch = useCallback(() => {
     setSearchText("");
@@ -146,6 +183,61 @@ export default function SearchScreen() {
       setIsLoadingTab(false);
     }
   }, []);
+  // Handle adding/removing song to/from liked songs
+  const handleAddToLikedSongs = useCallback(
+    async (item: TabResult) => {
+      if (!user?.id) {
+        console.log("❌ No user ID available for adding to liked songs");
+        setError("Please sign in to add songs to your favorites");
+        return;
+      }
+
+      try {
+        const songId =
+          item.song_id?.toString() ||
+          `${item.song_name || "Unknown"}-${
+            item.artist_name || "Unknown"
+          }-${Date.now()}`;
+
+        const isCurrentlyLiked = likedSongIds.has(songId);
+
+        if (isCurrentlyLiked) {
+          // Remove from liked songs
+          console.log("🗑️ Removing from liked songs:", item.song_name);
+          const success = await PlaylistService.removeFromLikedSongs(
+            user.id,
+            songId
+          );
+          if (success) {
+            console.log("✅ Successfully removed from liked songs");
+            setLikedSongIds((prev) => {
+              const newSet = new Set(prev);
+              newSet.delete(songId);
+              return newSet;
+            });
+            showSuccessMessage(`Removed "${item.song_name}" from favorites`);
+          }
+        } else {
+          // Add to liked songs
+          console.log("🎵 Adding to liked songs:", item.song_name);
+          const success = await PlaylistService.addToLikedSongs(user.id, item);
+
+          if (success) {
+            console.log("✅ Successfully added to liked songs");
+            setLikedSongIds((prev) => new Set(prev).add(songId));
+            showSuccessMessage(`Added "${item.song_name}" to favorites`);
+          } else {
+            console.log("ℹ️ Song was already in liked songs");
+            setError("Song is already in your favorites");
+          }
+        }
+      } catch (error: any) {
+        console.error("❌ Failed to update liked songs:", error);
+        setError("Failed to update favorites. Please try again.");
+      }
+    },
+    [user?.id, likedSongIds, showSuccessMessage]
+  );
 
   // Debounced search to limit API calls
   useEffect(() => {
@@ -205,11 +297,18 @@ export default function SearchScreen() {
         </ThemedView>
       );
     }
-
     if (error) {
       return (
         <ThemedView style={styles.centerContent}>
           <ThemedText style={styles.errorText}>{error}</ThemedText>
+        </ThemedView>
+      );
+    }
+
+    if (successMessage) {
+      return (
+        <ThemedView style={styles.centerContent}>
+          <ThemedText style={styles.successText}>{successMessage}</ThemedText>
         </ThemedView>
       );
     }
@@ -221,9 +320,23 @@ export default function SearchScreen() {
           keyExtractor={(item, index) =>
             item.id?.toString() || `result-${index}`
           }
-          renderItem={({ item }) => (
-            <TabResultItem item={item} onPress={handleTabResultPress} />
-          )}
+          renderItem={({ item }) => {
+            const songId =
+              item.song_id?.toString() ||
+              `${item.song_name || "Unknown"}-${
+                item.artist_name || "Unknown"
+              }-${Date.now()}`;
+            const isLiked = likedSongIds.has(songId);
+
+            return (
+              <TabResultItem
+                item={item}
+                onPress={handleTabResultPress}
+                onAddPress={handleAddToLikedSongs}
+                isLiked={isLiked}
+              />
+            );
+          }}
           ListHeaderComponent={
             <ThemedText style={styles.resultsTitle}>
               Search Results ({tabResults.length})
@@ -384,6 +497,12 @@ const styles = StyleSheet.create({
     color: "red", // Consider using theme color for errors
     textAlign: "center",
     paddingHorizontal: 16,
+  },
+  successText: {
+    color: "#34C759", // Green color for success messages
+    textAlign: "center",
+    paddingHorizontal: 16,
+    fontWeight: "500",
   },
   resultsTitle: {
     fontSize: 18,
