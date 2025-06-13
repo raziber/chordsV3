@@ -31,13 +31,6 @@ function MainApp() {
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="playlist-detail"
-          options={{
-            headerShown: false,
-            presentation: "card",
-          }}
-        />
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="auto" />

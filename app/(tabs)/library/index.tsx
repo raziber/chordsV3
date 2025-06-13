@@ -86,12 +86,11 @@ export default function LibraryScreen() {
     setIsRefreshing(true);
     await loadPlaylists();
     setIsRefreshing(false);
-  }, [loadPlaylists]);
-  // Handle playlist press
+  }, [loadPlaylists]); // Handle playlist press
   const handlePlaylistPress = useCallback((playlist: PlaylistItemData) => {
     console.log("📋 Selected playlist:", playlist.name);
     router.push({
-      pathname: "/playlist-detail",
+      pathname: "/library/playlist-detail",
       params: {
         playlistId: playlist.id,
         playlistName: playlist.name,
