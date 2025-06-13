@@ -214,15 +214,20 @@ export default function SearchScreen() {
 
           if (success) {
             console.log("✅ Successfully added to liked songs");
-            setLikedSongIds((prev) => new Set(prev).add(songId));
           } else {
             console.log("ℹ️ Song was already in liked songs");
-            setError("Song is already in your favorites");
           }
+
+          // Always update the local state to reflect the song is liked
+          setLikedSongIds((prev) => new Set(prev).add(songId));
         }
       } catch (error: any) {
         console.error("❌ Failed to update liked songs:", error);
         setError("Failed to update favorites. Please try again.");
+        // Auto-clear error after 3 seconds
+        setTimeout(() => {
+          setError(null);
+        }, 3000);
       }
     },
     [user?.id, likedSongIds]

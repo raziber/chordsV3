@@ -64,8 +64,14 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   onMenuPress,
   isLiked = false,
 }) => {
-  const [isAddingToPlaylist, setIsAddingToPlaylist] = useState(false);
   const [addButtonPressed, setAddButtonPressed] = useState(false);
+  const [localIsLiked, setLocalIsLiked] = useState(isLiked);
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  // Update local state when the prop changes
+  React.useEffect(() => {
+    setLocalIsLiked(isLiked);
+  }, [isLiked]);
 
   // Memoize computed values to prevent recalculation on each render
   const { votesDisplay, coverImageUrl } = useMemo(
@@ -79,15 +85,20 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   const handlePress = useCallback(() => {
     onPress?.(item);
   }, [item, onPress]);
-
   const handleAddPress = useCallback(async () => {
-    if (isAddingToPlaylist || !onAddPress) return;
+    if (!onAddPress || isProcessing) return;
+
+    const originalState = localIsLiked;
 
     try {
       // Haptic feedback on press
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-      setIsAddingToPlaylist(true);
+      // Prevent multiple rapid clicks
+      setIsProcessing(true);
+
+      // Immediately update the visual state for instant feedback
+      setLocalIsLiked(!localIsLiked);
       setAddButtonPressed(true);
 
       await onAddPress(item);
@@ -98,11 +109,16 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
       }, 200);
     } catch (error) {
       console.error("Error adding to playlist:", error);
+      // Revert the visual state on error to original state
+      setLocalIsLiked(originalState);
       setAddButtonPressed(false);
     } finally {
-      setIsAddingToPlaylist(false);
+      // Allow new clicks after a short delay
+      setTimeout(() => {
+        setIsProcessing(false);
+      }, 500);
     }
-  }, [item, onAddPress, isAddingToPlaylist]);
+  }, [item, onAddPress, localIsLiked, isProcessing]);
 
   const handleMenuPress = useCallback(() => {
     if (onMenuPress) {
@@ -150,40 +166,18 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
           <Ionicons name="ellipsis-vertical" size={24} color="#999" />
         </TouchableOpacity>
         <TouchableOpacity
-          style={[
-            styles.actionButton,
-            addButtonPressed && styles.actionButtonPressed,
-            isLiked && styles.actionButtonLiked,
-          ]}
+          style={[styles.actionButton]}
           onPress={handleAddPress}
-          disabled={isAddingToPlaylist}
           accessibilityLabel={
-            isAddingToPlaylist
-              ? "Adding to favorites..."
-              : isLiked
-              ? "Remove from favorites"
-              : "Add to favorites"
+            localIsLiked ? "Remove from favorites" : "Add to favorites"
           }
           accessibilityRole="button"
-          accessibilityState={{ disabled: isAddingToPlaylist }}
         >
-          {isAddingToPlaylist ? (
-            <ActivityIndicator size="small" color="#007AFF" />
-          ) : (
-            <Ionicons
-              name={
-                isLiked
-                  ? "heart"
-                  : addButtonPressed
-                  ? "add-circle"
-                  : "add-circle-outline"
-              }
-              size={24}
-              color={
-                isLiked ? "#FF3B30" : addButtonPressed ? "#007AFF" : "#999"
-              }
-            />
-          )}
+          <Ionicons
+            name={localIsLiked ? "heart" : "add-circle-outline"}
+            size={24}
+            color={localIsLiked ? "#FF4081" : "#999"}
+          />
         </TouchableOpacity>
       </View>
     </TouchableOpacity>
@@ -262,12 +256,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 20,
-  },
-  actionButtonPressed: {
-    backgroundColor: "rgba(0, 122, 255, 0.1)",
-    transform: [{ scale: 0.95 }],
-  },
-  actionButtonLiked: {
-    backgroundColor: "rgba(255, 59, 48, 0.1)",
   },
 });
