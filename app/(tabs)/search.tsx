@@ -27,6 +27,8 @@ import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
 import { performSearch } from "@/lib/search/performSearch";
 import { fetchTabData } from "@/lib/search/fetchTabData";
+// Services
+import DatabaseService from "@/services/databaseService";
 import { PlaylistService } from "@/services/playlistService";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
@@ -77,7 +79,6 @@ export default function SearchScreen() {
   const textColor = useThemeColor({}, "text");
   const placeholderColor = useThemeColor({}, "tabIconDefault");
   const accentColor = useThemeColor({}, "tint");
-
   // Load liked songs when user changes
   useEffect(() => {
     const loadLikedSongs = async () => {
@@ -88,11 +89,12 @@ export default function SearchScreen() {
 
       try {
         console.log("🔄 Loading liked songs for user:", user.name);
-        const likedSongs = await PlaylistService.getLikedSongs(user.id);
-        const likedIds = new Set(likedSongs.map((song) => song.id));
+        // Use DatabaseService for better performance
+        const likedIds = await DatabaseService.getLikedSongIds(user.id);
         setLikedSongIds(likedIds);
       } catch (error) {
         console.error("❌ Error loading liked songs:", error);
+        setLikedSongIds(new Set());
       }
     };
 
@@ -124,66 +126,95 @@ export default function SearchScreen() {
     },
     [lastRequestedTerm, lastValidSuggestions]
   );
-
   // Function to perform the actual search and get results
-  const performActualSearch = useCallback(async (term: string) => {
-    await performSearch(term, {
-      setIsSearching,
-      setTabResults,
-      setError,
-      onDismissKeyboard: () => Keyboard.dismiss(),
-      onBlurInput: () => {
-        if (searchInputRef.current) {
-          searchInputRef.current.blur();
+  const performActualSearch = useCallback(
+    async (term: string) => {
+      await performSearch(term, {
+        setIsSearching,
+        setTabResults,
+        setError,
+        onDismissKeyboard: () => Keyboard.dismiss(),
+        onBlurInput: () => {
+          if (searchInputRef.current) {
+            searchInputRef.current.blur();
+          }
+        },
+      });
+
+      // Add search to history for logged-in users
+      if (user?.id && term.trim()) {
+        try {
+          // Get the number of results to store with the search
+          setTimeout(async () => {
+            const resultCount = await new Promise<number>((resolve) => {
+              // Wait a moment for tabResults to be updated
+              setTimeout(() => {
+                setTabResults((currentResults) => {
+                  resolve(currentResults.length);
+                  return currentResults;
+                });
+              }, 100);
+            });
+
+            await DatabaseService.addSearchHistory(
+              user.id,
+              term.trim(),
+              resultCount
+            );
+          }, 500);
+        } catch (error) {
+          console.error("❌ Error saving search history:", error);
+          // Don't throw - this is non-critical
         }
-      },
-    });
-  }, []);
-
-  // Handle tab result selection
-  const handleTabResultPress = useCallback(async (item: TabResult) => {
-    // console.log(
-    //   "------------- Selected tab:",
-    //   item.song_name,
-    //   "by",
-    //   item.artist_name
-    // );
-
-    if (!item.tab_url) {
-      // console.error("No tab URL available for this result");
-      setError("No tab URL available for this result. Cannot fetch details."); // Provide user feedback
-      return;
-    }
-
-    setIsLoadingTab(true);
-    setError(null);
-
-    try {
-      // Call the new function to fetch and parse tab data
-      const song = await fetchTabData(item.tab_url);
-
-      if (song) {
-        // console.log("Successfully fetched and parsed tab data");
-        setSelectedSong(song);
-        setIsDetailModalVisible(true);
-
-        // Log some key metadata for verification (corrected access)
-        // console.log("Song Title:", song.title);
-        // console.log("Artist:", song.artist);
-        // console.log("Type of clicked item:", item.type); // 'item' is TabResult, 'song' is the parsed Song object
-        // console.log("Number of sections:", song.sections.length);
-      } else {
-        // console.error("Failed to fetch tab data");
-        setError("Failed to load the tab. Please try again later.");
       }
-    } catch (err) {
-      // console.error("Error in tab fetch process:", err);
-      setError("An error occurred while loading the tab.");
-    } finally {
-      setIsLoadingTab(false);
-    }
-  }, []);
-  // Handle adding/removing song to/from liked songs
+    },
+    [user?.id]
+  );
+  // Handle tab result selection
+  const handleTabResultPress = useCallback(
+    async (item: TabResult) => {
+      if (!item.tab_url) {
+        setError("No tab URL available for this result. Cannot fetch details.");
+        return;
+      }
+
+      setIsLoadingTab(true);
+      setError(null);
+
+      try {
+        // Call the new function to fetch and parse tab data
+        const song = await fetchTabData(item.tab_url);
+
+        if (song) {
+          setSelectedSong(song);
+          setIsDetailModalVisible(true);
+
+          // Add to recently played for logged-in users
+          if (user?.id) {
+            try {
+              const songId = DatabaseService.generateSongId(item);
+              await DatabaseService.addRecentlyPlayed(user.id, {
+                songId,
+                song_name: item.song_name || "Unknown Song",
+                artist_name: item.artist_name || "Unknown Artist",
+                tab_url: item.tab_url,
+              });
+            } catch (error) {
+              console.error("❌ Error adding to recently played:", error);
+              // Don't throw - this is non-critical
+            }
+          }
+        } else {
+          setError("Failed to load the tab. Please try again later.");
+        }
+      } catch (err) {
+        setError("An error occurred while loading the tab.");
+      } finally {
+        setIsLoadingTab(false);
+      }
+    },
+    [user?.id]
+  ); // Handle adding/removing song to/from liked songs
   const handleAddToLikedSongs = useCallback(
     async (item: TabResult) => {
       if (!user?.id) {
@@ -193,18 +224,13 @@ export default function SearchScreen() {
       }
 
       try {
-        const songId =
-          item.song_id?.toString() ||
-          `${item.song_name || "Unknown"}-${
-            item.artist_name || "Unknown"
-          }-${Date.now()}`;
-
+        const songId = DatabaseService.generateSongId(item);
         const isCurrentlyLiked = likedSongIds.has(songId);
 
         if (isCurrentlyLiked) {
           // Remove from liked songs
           console.log("🗑️ Removing from liked songs:", item.song_name);
-          const success = await PlaylistService.removeFromLikedSongs(
+          const success = await DatabaseService.removeFromLikedSongs(
             user.id,
             songId
           );
@@ -215,31 +241,27 @@ export default function SearchScreen() {
               newSet.delete(songId);
               return newSet;
             });
-            // Notify other components that playlists have been updated
             notifyPlaylistUpdate();
           }
         } else {
           // Add to liked songs
           console.log("🎵 Adding to liked songs:", item.song_name);
-          const success = await PlaylistService.addToLikedSongs(user.id, item);
+          const success = await DatabaseService.addToLikedSongs(user.id, item);
 
           if (success) {
             console.log("✅ Successfully added to liked songs");
+            setLikedSongIds((prev) => new Set(prev).add(songId));
+            notifyPlaylistUpdate();
           } else {
             console.log("ℹ️ Song was already in liked songs");
-          } // Always update the local state to reflect the song is liked
-          setLikedSongIds((prev) => new Set(prev).add(songId));
-
-          // Notify other components that playlists have been updated
-          notifyPlaylistUpdate();
+            // Still update UI to reflect current state
+            setLikedSongIds((prev) => new Set(prev).add(songId));
+          }
         }
       } catch (error: any) {
         console.error("❌ Failed to update liked songs:", error);
         setError("Failed to update favorites. Please try again.");
-        // Auto-clear error after 3 seconds
-        setTimeout(() => {
-          setError(null);
-        }, 3000);
+        setTimeout(() => setError(null), 3000);
       }
     },
     [user?.id, likedSongIds, notifyPlaylistUpdate]
@@ -370,11 +392,7 @@ export default function SearchScreen() {
             item.id?.toString() || `result-${index}`
           }
           renderItem={({ item }) => {
-            const songId =
-              item.song_id?.toString() ||
-              `${item.song_name || "Unknown"}-${
-                item.artist_name || "Unknown"
-              }-${Date.now()}`;
+            const songId = DatabaseService.generateSongId(item);
             const isLiked = likedSongIds.has(songId);
 
             return (
@@ -383,7 +401,7 @@ export default function SearchScreen() {
                 onPress={handleTabResultPress}
                 onAddPress={handleAddToLikedSongs}
                 isLiked={isLiked}
-                onMenuPress={handleMenuPress} // Pass menu press handler
+                onMenuPress={handleMenuPress}
               />
             );
           }}

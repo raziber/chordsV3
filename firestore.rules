@@ -12,6 +12,16 @@ service cloud.firestore {
       match /playlists/{playlistId} {
         allow read, write: if request.auth != null && request.auth.uid == userId;
       }
+      
+      // Users can only read and write their own search history
+      match /searchHistory/{historyId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // Users can only read and write their own recently played songs
+      match /recentlyPlayed/{songId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
     
     // Deny all other access

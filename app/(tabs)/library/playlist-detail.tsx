@@ -19,7 +19,8 @@ import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { PlaylistService, PlaylistSong } from "@/services/playlistService";
+import DatabaseService, { type PlaylistSong } from "@/services/databaseService";
+import { PlaylistService } from "@/services/playlistService"; // Keep for fallback compatibility
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import { TabResult } from "@/types/search";
@@ -52,8 +53,7 @@ export default function PlaylistDetailScreen() {
   // Theme colors
   const backgroundColor = useThemeColor({}, "background");
   const textColor = useThemeColor({}, "text");
-  const accentColor = useThemeColor({}, "tint");
-  // Convert PlaylistSong to TabResult for compatibility with TabResultItem
+  const accentColor = useThemeColor({}, "tint"); // Convert PlaylistSong to TabResult for compatibility with TabResultItem
   const convertToTabResult = useCallback((song: PlaylistSong): TabResult => {
     return {
       song_id: song.id || "",
@@ -79,12 +79,14 @@ export default function PlaylistDetailScreen() {
       let playlistSongs: PlaylistSong[] = [];
 
       if (playlistId === "liked-songs") {
-        // Load liked songs
-        playlistSongs = await PlaylistService.getLikedSongs(user.id);
+        // Use DatabaseService for better performance
+        playlistSongs = await DatabaseService.getLikedSongs(user.id);
       } else {
-        // TODO: Load custom playlist songs when implemented
-        // For now, just return empty array
-        playlistSongs = [];
+        // Use DatabaseService for custom playlists
+        playlistSongs = await DatabaseService.getPlaylistSongs(
+          user.id,
+          playlistId
+        );
       }
 
       setSongs(playlistSongs);
@@ -94,8 +96,7 @@ export default function PlaylistDetailScreen() {
       );
 
       // Also load liked songs IDs for heart indicator
-      const likedSongs = await PlaylistService.getLikedSongs(user.id);
-      const likedIds = new Set(likedSongs.map((song) => song.id));
+      const likedIds = await DatabaseService.getLikedSongIds(user.id);
       setLikedSongIds(likedIds);
     } catch (error) {
       console.error("❌ Error loading playlist songs:", error);
@@ -121,7 +122,6 @@ export default function PlaylistDetailScreen() {
     console.log("🎵 Playing song:", song.song_name);
     // TODO: Navigate to song detail/player when implemented
   }, []);
-
   // Handle add/remove from liked songs
   const handleAddToLikedSongs = useCallback(
     async (item: TabResult) => {
@@ -132,13 +132,13 @@ export default function PlaylistDetailScreen() {
       }
 
       try {
-        const songId = item.song_id?.toString() || item.song_name || "unknown";
+        const songId = DatabaseService.generateSongId(item);
         const isCurrentlyLiked = likedSongIds.has(songId);
 
         if (isCurrentlyLiked) {
           // Remove from liked songs
           console.log("🗑️ Removing from liked songs:", item.song_name);
-          const success = await PlaylistService.removeFromLikedSongs(
+          const success = await DatabaseService.removeFromLikedSongs(
             user.id,
             songId
           );
@@ -149,13 +149,12 @@ export default function PlaylistDetailScreen() {
               newSet.delete(songId);
               return newSet;
             });
-            // Notify other components that playlists have been updated
             notifyPlaylistUpdate();
           }
         } else {
           // Add to liked songs
           console.log("🎵 Adding to liked songs:", item.song_name);
-          const success = await PlaylistService.addToLikedSongs(user.id, item);
+          const success = await DatabaseService.addToLikedSongs(user.id, item);
 
           if (success) {
             console.log("✅ Successfully added to liked songs");
@@ -165,16 +164,12 @@ export default function PlaylistDetailScreen() {
 
           // Always update the local state to reflect the song is liked
           setLikedSongIds((prev) => new Set(prev).add(songId));
-          // Notify other components that playlists have been updated
           notifyPlaylistUpdate();
         }
       } catch (error: any) {
         console.error("❌ Failed to update liked songs:", error);
         setError("Failed to update favorites. Please try again.");
-        // Auto-clear error after 3 seconds
-        setTimeout(() => {
-          setError(null);
-        }, 1000);
+        setTimeout(() => setError(null), 1000);
       }
     },
     [user?.id, likedSongIds, notifyPlaylistUpdate]
