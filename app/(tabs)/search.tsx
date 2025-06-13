@@ -90,15 +90,6 @@ export default function SearchScreen() {
     loadLikedSongs();
   }, [user?.id]);
 
-  // Helper function to show success messages
-  const showSuccessMessage = useCallback((message: string) => {
-    setSuccessMessage(message);
-    setError(null); // Clear any existing errors
-    setTimeout(() => {
-      setSuccessMessage(null);
-    }, 3000); // Clear after 3 seconds
-  }, []);
-
   const handleClearSearch = useCallback(() => {
     setSearchText("");
     setSuggestions([]);
@@ -215,7 +206,6 @@ export default function SearchScreen() {
               newSet.delete(songId);
               return newSet;
             });
-            showSuccessMessage(`Removed "${item.song_name}" from favorites`);
           }
         } else {
           // Add to liked songs
@@ -225,7 +215,6 @@ export default function SearchScreen() {
           if (success) {
             console.log("✅ Successfully added to liked songs");
             setLikedSongIds((prev) => new Set(prev).add(songId));
-            showSuccessMessage(`Added "${item.song_name}" to favorites`);
           } else {
             console.log("ℹ️ Song was already in liked songs");
             setError("Song is already in your favorites");
@@ -236,7 +225,7 @@ export default function SearchScreen() {
         setError("Failed to update favorites. Please try again.");
       }
     },
-    [user?.id, likedSongIds, showSuccessMessage]
+    [user?.id, likedSongIds]
   );
 
   // Debounced search to limit API calls
