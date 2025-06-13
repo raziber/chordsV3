@@ -20,6 +20,7 @@ import {
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { PlaylistService } from "@/services/playlistService";
+import DatabaseService from "@/services/databaseService";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 
@@ -53,23 +54,21 @@ export default function LibraryScreen() {
       setError(null);
       console.log("📚 Loading playlists for user:", user.name);
 
-      // Get liked songs count
-      const likedSongs = await PlaylistService.getLikedSongs(user.id);
+      // Get all user playlists from database
+      const userPlaylists = await DatabaseService.getUserPlaylists(user.id);
 
-      // Create the liked songs playlist item (always first)
-      const likedSongsPlaylist: PlaylistItemData = {
-        id: "liked-songs",
-        name: "Liked Songs",
-        songCount: likedSongs.length,
-        isDefault: true,
-      };
+      // Convert to PlaylistItemData format
+      const playlistItems: PlaylistItemData[] = userPlaylists.map(
+        (playlist) => ({
+          id: playlist.id,
+          name: playlist.name,
+          songCount: playlist.songCount || playlist.songs?.length || 0,
+          isDefault: playlist.isDefault,
+        })
+      );
 
-      // TODO: Get other user playlists here when implemented
-      // For now, we only show the liked songs playlist
-      const allPlaylists = [likedSongsPlaylist];
-
-      setPlaylists(allPlaylists);
-      console.log("✅ Successfully loaded playlists:", allPlaylists.length);
+      setPlaylists(playlistItems);
+      console.log("✅ Successfully loaded playlists:", playlistItems.length);
     } catch (error) {
       console.error("❌ Error loading playlists:", error);
       setError("Failed to load playlists. Please try again.");
