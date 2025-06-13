@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import {
   Modal,
   TouchableOpacity,
@@ -13,6 +13,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { AddToPlaylistModal } from "./AddToPlaylistModal";
 
 interface SongOption {
   id: string;
@@ -50,27 +51,49 @@ export const SongOptionsModal: React.FC<SongOptionsModalProps> = ({
   const backgroundColor = useThemeColor({}, "background");
   const borderColor = useThemeColor({}, "tabIconDefault");
 
+  const [isAddToPlaylistModalVisible, setIsAddToPlaylistModalVisible] =
+    useState(false);
+
   const handleOptionPress = useCallback(
     (optionId: string, onPress: () => void) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       onPress();
-      onClose();
+      if (optionId !== "add-to-playlist") {
+        onClose();
+      }
     },
     [onClose]
   );
-
   const handleBackdropPress = useCallback(() => {
     onClose();
   }, [onClose]);
 
-  if (!song) return null;
+  const handleOpenAddToPlaylist = useCallback(() => {
+    setIsAddToPlaylistModalVisible(true);
+  }, []);
 
+  const handleCloseAddToPlaylist = useCallback(() => {
+    setIsAddToPlaylistModalVisible(false);
+    onClose(); // Also close the options modal
+  }, [onClose]);
+
+  const handleAddToPlaylists = useCallback(
+    (playlistIds: string[], song: TabResult) => {
+      // Call the original onAddToPlaylist callback if provided
+      onAddToPlaylist?.(song);
+      setIsAddToPlaylistModalVisible(false);
+      onClose();
+    },
+    [onAddToPlaylist, onClose]
+  );
+
+  if (!song) return null;
   const options: SongOption[] = [
     {
       id: "add-to-playlist",
       label: "Add to playlist",
       icon: "add-circle-outline",
-      onPress: () => onAddToPlaylist?.(song),
+      onPress: handleOpenAddToPlaylist,
     },
     {
       id: "add-to-queue",
@@ -124,59 +147,66 @@ export const SongOptionsModal: React.FC<SongOptionsModalProps> = ({
       </ThemedText>
     </TouchableOpacity>
   );
-
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <TouchableWithoutFeedback onPress={handleBackdropPress}>
-        <View style={styles.backdrop}>
-          <TouchableWithoutFeedback>
-            <ThemedView
-              style={[
-                styles.container,
-                {
-                  backgroundColor: backgroundColor,
-                  borderColor: borderColor,
-                },
-              ]}
-            >
-              {/* Header with song info */}
-              <View style={styles.header}>
-                <View style={styles.songInfo}>
-                  <ThemedText style={styles.songTitle} numberOfLines={2}>
-                    {song.song_name}
-                  </ThemedText>
-                  <ThemedText style={styles.artistName} numberOfLines={1}>
-                    {song.artist_name}
-                  </ThemedText>
+    <>
+      <Modal
+        visible={visible}
+        transparent
+        animationType="slide"
+        onRequestClose={onClose}
+      >
+        <TouchableWithoutFeedback onPress={handleBackdropPress}>
+          <View style={styles.backdrop}>
+            <TouchableWithoutFeedback>
+              <ThemedView
+                style={[
+                  styles.container,
+                  {
+                    backgroundColor: backgroundColor,
+                    borderColor: borderColor,
+                  },
+                ]}
+              >
+                {/* Header with song info */}
+                <View style={styles.header}>
+                  <View style={styles.songInfo}>
+                    <ThemedText style={styles.songTitle} numberOfLines={2}>
+                      {song.song_name}
+                    </ThemedText>
+                    <ThemedText style={styles.artistName} numberOfLines={1}>
+                      {song.artist_name}
+                    </ThemedText>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.closeButton}
+                    onPress={onClose}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="close" size={24} color="#999" />
+                  </TouchableOpacity>
                 </View>
-                <TouchableOpacity
-                  style={styles.closeButton}
-                  onPress={onClose}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons name="close" size={24} color="#999" />
-                </TouchableOpacity>
-              </View>
+                {/* Separator */}
+                <View
+                  style={[styles.separator, { backgroundColor: borderColor }]}
+                />
+                {/* Options */}
+                <View style={styles.optionsContainer}>
+                  {options.map(renderOption)}
+                </View>
+              </ThemedView>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
 
-              {/* Separator */}
-              <View
-                style={[styles.separator, { backgroundColor: borderColor }]}
-              />
-
-              {/* Options */}
-              <View style={styles.optionsContainer}>
-                {options.map(renderOption)}
-              </View>
-            </ThemedView>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+      {/* Add to Playlist Modal */}
+      <AddToPlaylistModal
+        visible={isAddToPlaylistModalVisible}
+        onClose={handleCloseAddToPlaylist}
+        song={song}
+        onAddToPlaylists={handleAddToPlaylists}
+      />
+    </>
   );
 };
 
