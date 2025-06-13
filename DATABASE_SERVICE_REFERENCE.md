@@ -1,6 +1,16 @@
-# Database Service Usage Guide
+# DatabaseService Reference
 
-This document shows how to use the new `DatabaseService` from any page in your app. The service provides simple wrapper functions for all Firestore database interactions.
+This document provides comprehensive documentation for the `DatabaseService` - your single point of access for all Firestore database operations in the Chords app.
+
+## Overview
+
+The `DatabaseService` is a TypeScript service that wraps all Firestore interactions in simple function calls, providing:
+
+- **Simplicity**: One import, all database operations available
+- **Type Safety**: Full TypeScript support with exported interfaces
+- **Performance**: Optimized queries and batch operations
+- **Reliability**: Comprehensive error handling and graceful fallbacks
+- **Maintainability**: Single place to modify database logic
 
 ## Quick Start
 
@@ -9,15 +19,11 @@ import DatabaseService from "@/services/databaseService";
 import type { Playlist, PlaylistSong, User } from "@/services/databaseService";
 ```
 
-## Examples by Use Case
+## API Reference
 
-### 1. User Management
+### User Management
 
 ```typescript
-// ==========================================
-// USER OPERATIONS
-// ==========================================
-
 // Create a new user (when they first sign in)
 const success = await DatabaseService.createUser(
   userId,
@@ -28,10 +34,6 @@ const success = await DatabaseService.createUser(
 
 // Get user profile
 const user = await DatabaseService.getUser(userId);
-if (user) {
-  console.log("User name:", user.name);
-  console.log("Created at:", user.createdAt);
-}
 
 // Update user profile
 const updated = await DatabaseService.updateUser(userId, {
@@ -39,20 +41,15 @@ const updated = await DatabaseService.updateUser(userId, {
   photo: "https://example.com/new-photo.jpg",
 });
 
-// Update last login (automatically done on profile operations)
+// Update last login
 await DatabaseService.updateLastLogin(userId);
 ```
 
-### 2. Playlist Management
+### Playlist Management
 
 ```typescript
-// ==========================================
-// PLAYLIST OPERATIONS
-// ==========================================
-
 // Get all user playlists
 const playlists = await DatabaseService.getUserPlaylists(userId);
-console.log("User has", playlists.length, "playlists");
 
 // Create a new playlist
 const playlistId = await DatabaseService.createPlaylist(
@@ -71,14 +68,10 @@ const renamed = await DatabaseService.renamePlaylist(
 );
 ```
 
-### 3. Song Management
+### Song Management
 
 ```typescript
-// ==========================================
-// SONG OPERATIONS
-// ==========================================
-
-// Add a song to any playlist
+// Define song data
 const songData: TabResult = {
   song_id: "123",
   song_name: "Stairway to Heaven",
@@ -87,6 +80,7 @@ const songData: TabResult = {
   votes: 1500,
 };
 
+// Add a song to any playlist
 const added = await DatabaseService.addSongToPlaylist(
   userId,
   playlistId,
@@ -111,13 +105,9 @@ const isInPlaylist = await DatabaseService.isSongInPlaylist(
 );
 ```
 
-### 4. Liked Songs (Convenience Methods)
+### Liked Songs (Convenience Methods)
 
 ```typescript
-// ==========================================
-// LIKED SONGS SHORTCUTS
-// ==========================================
-
 // Add to liked songs (shortcut for addSongToPlaylist with "liked-songs")
 const liked = await DatabaseService.addToLikedSongs(userId, songData);
 
@@ -137,13 +127,9 @@ if (likedIds.has("123")) {
 }
 ```
 
-### 5. Search History
+### Search History
 
 ```typescript
-// ==========================================
-// SEARCH HISTORY
-// ==========================================
-
 // Add a search to history
 await DatabaseService.addSearchHistory(userId, "led zeppelin", 25); // 25 results
 
@@ -154,13 +140,9 @@ const searchHistory = await DatabaseService.getSearchHistory(userId, 10); // las
 const cleared = await DatabaseService.clearSearchHistory(userId);
 ```
 
-### 6. Recently Played
+### Recently Played
 
 ```typescript
-// ==========================================
-// RECENTLY PLAYED
-// ==========================================
-
 // Add a song to recently played
 await DatabaseService.addRecentlyPlayed(userId, {
   songId: "123",
@@ -176,13 +158,9 @@ const recentSongs = await DatabaseService.getRecentlyPlayed(userId, 20);
 const cleared = await DatabaseService.clearRecentlyPlayed(userId);
 ```
 
-### 7. Batch Operations
+### Batch Operations
 
 ```typescript
-// ==========================================
-// BATCH OPERATIONS
-// ==========================================
-
 // Add multiple songs to a playlist at once
 const songs: TabResult[] = [songData1, songData2, songData3];
 const result = await DatabaseService.addMultipleSongsToPlaylist(
@@ -193,13 +171,9 @@ const result = await DatabaseService.addMultipleSongsToPlaylist(
 console.log(`Added ${result.success} songs, ${result.failed} failed`);
 ```
 
-### 8. User Statistics
+### User Statistics
 
 ```typescript
-// ==========================================
-// USER STATISTICS
-// ==========================================
-
 const stats = await DatabaseService.getUserStats(userId);
 console.log("Total playlists:", stats.totalPlaylists);
 console.log("Total liked songs:", stats.totalLikedSongs);
@@ -207,13 +181,9 @@ console.log("Total recently played:", stats.totalRecentlyPlayed);
 console.log("Total searches:", stats.totalSearches);
 ```
 
-### 9. Utility Methods
+### Utility Methods
 
 ```typescript
-// ==========================================
-// UTILITY METHODS
-// ==========================================
-
 // Get current user ID
 const currentUserId = DatabaseService.getCurrentUserId();
 
@@ -224,9 +194,9 @@ const isAuth = DatabaseService.isUserAuthenticated();
 const songId = DatabaseService.generateSongId(songData);
 ```
 
-## Using from React Components
+## React Component Examples
 
-### Example: Search Page with Database Integration
+### Search Page with Database Integration
 
 ```typescript
 import React, { useState, useEffect, useCallback } from "react";
@@ -286,7 +256,6 @@ export default function SearchScreen() {
       if (!user?.id) return;
 
       try {
-        // Add search to history
         await DatabaseService.addSearchHistory(user.id, query, results.length);
       } catch (error) {
         console.error("Failed to save search history:", error);
@@ -300,7 +269,7 @@ export default function SearchScreen() {
 }
 ```
 
-### Example: Profile Page with User Stats
+### Profile Page with User Stats
 
 ```typescript
 import React, { useState, useEffect } from "react";
@@ -373,7 +342,7 @@ import DatabaseService from "@/services/databaseService";
 await DatabaseService.addToLikedSongs(userId, song);
 ```
 
-## Type Safety
+## TypeScript Types
 
 The service exports TypeScript interfaces for type safety:
 
@@ -389,5 +358,29 @@ import type {
 const playlist: Playlist = await DatabaseService.getUserPlaylists(userId)[0];
 const song: PlaylistSong = playlist.songs[0];
 ```
+
+## File Structure
+
+```
+services/
+├── databaseService.ts        # Main service - use this!
+├── playlistService.ts        # Legacy wrapper (still works)
+
+app/
+├── database-examples.tsx     # Complete usage examples
+├── (tabs)/
+│   ├── search.tsx           # Updated to use DatabaseService
+│   └── library/
+│       └── playlist-detail.tsx # Updated to use DatabaseService
+```
+
+## Key Features
+
+- **Single Point of Access**: All database operations in one service
+- **Type Safety**: Full TypeScript support with IntelliSense
+- **Performance**: Optimized queries and batch operations
+- **Error Handling**: Comprehensive error handling with graceful fallbacks
+- **Backward Compatibility**: Existing PlaylistService code still works
+- **Easy Migration**: Simple function calls replace complex Firestore syntax
 
 This service provides a clean, simple API for all your database needs while handling all the Firestore complexity internally.
