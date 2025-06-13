@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import {
   Modal,
   TouchableOpacity,
@@ -8,6 +8,7 @@ import {
   FlatList,
   TextInput,
   Dimensions,
+  ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -15,6 +16,8 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useAuth } from "@/contexts/AuthContext";
+import DatabaseService, { Playlist } from "@/services/databaseService";
 
 interface PlaylistItem {
   id: string;
@@ -42,86 +45,49 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
   onCreateNewPlaylist,
   onAddToPlaylists,
 }) => {
+  const { user } = useAuth();
   const backgroundColor = useThemeColor({}, "background");
   const textColor = useThemeColor({}, "text");
   const borderColor = useThemeColor({}, "tabIconDefault");
-
   const [searchQuery, setSearchQuery] = useState("");
-  const [playlists, setPlaylists] = useState<PlaylistItem[]>([
-    {
-      id: "liked",
-      name: "Liked Songs",
-      songCount: 0,
-      isSelected: false,
-      type: "liked",
-    },
-    {
-      id: "1",
-      name: "Evening+ grilanda + good speakers",
-      songCount: 2,
-      isSelected: true,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/8B5CF6/FFFFFF?text=EG",
-    },
-    {
-      id: "2",
-      name: "טוב טוב",
-      songCount: 48,
-      isSelected: true,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/10B981/FFFFFF?text=טט",
-    },
-    {
-      id: "3",
-      name: "אהבות תל אביב",
-      songCount: 4,
-      isSelected: false,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/F59E0B/FFFFFF?text=את",
-    },
-    {
-      id: "4",
-      name: "להכין לג'אם",
-      songCount: 4,
-      isSelected: false,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/EF4444/FFFFFF?text=לל",
-    },
-    {
-      id: "5",
-      name: "שירים לנין לבד",
-      songCount: 1,
-      isSelected: false,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/8B5CF6/FFFFFF?text=של",
-    },
-    {
-      id: "6",
-      name: "Best of 2022",
-      songCount: 5,
-      isSelected: false,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/06B6D4/FFFFFF?text=B2",
-    },
-    {
-      id: "7",
-      name: "Lullabies",
-      songCount: 3,
-      isSelected: false,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/F59E0B/FFFFFF?text=L",
-    },
-    {
-      id: "8",
-      name: "Italy 2019",
-      songCount: 7,
-      isSelected: false,
-      type: "playlist",
-      coverUrl: "https://via.placeholder.com/50x50/EF4444/FFFFFF?text=IT",
-    },
-  ]);
+  const [playlists, setPlaylists] = useState<PlaylistItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const selectedCount = playlists.filter((p) => p.isSelected).length;
+
+  // Load playlists from database when modal becomes visible
+  useEffect(() => {
+    if (visible && user?.id) {
+      loadPlaylistsFromDatabase();
+    }
+  }, [visible, user?.id]);
+
+  const loadPlaylistsFromDatabase = async () => {
+    if (!user?.id) return;
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const userPlaylists = await DatabaseService.getUserPlaylists(user.id);
+
+      const playlistItems: PlaylistItem[] = userPlaylists.map((playlist) => ({
+        id: playlist.id,
+        name: playlist.name,
+        songCount: playlist.songCount || 0,
+        isSelected: false,
+        type: playlist.id === "liked-songs" ? "liked" : "playlist",
+      }));
+
+      setPlaylists(playlistItems);
+    } catch (error) {
+      console.error("❌ Error loading playlists:", error);
+      setError("Failed to load playlists. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleBackPress = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -150,21 +116,63 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
       )
     );
   }, []);
-
-  const handleDone = useCallback(() => {
-    if (!song) return;
+  const handleDone = useCallback(async () => {
+    if (!song || !user?.id) return;
 
     const selectedPlaylistIds = playlists
       .filter((p) => p.isSelected)
       .map((p) => p.id);
 
-    if (selectedPlaylistIds.length > 0) {
-      onAddToPlaylists?.(selectedPlaylistIds, song);
+    if (selectedPlaylistIds.length === 0) {
+      onClose();
+      return;
     }
 
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    onClose();
-  }, [playlists, song, onAddToPlaylists, onClose]);
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      // Add song to each selected playlist
+      const addPromises = selectedPlaylistIds.map(async (playlistId) => {
+        try {
+          await DatabaseService.addSongToPlaylist(user.id, playlistId, song);
+          return { playlistId, success: true };
+        } catch (error) {
+          console.error(`❌ Error adding to playlist ${playlistId}:`, error);
+          return { playlistId, success: false };
+        }
+      });
+
+      const results = await Promise.all(addPromises);
+      const successCount = results.filter((r) => r.success).length;
+      const failCount = results.length - successCount;
+
+      if (successCount > 0) {
+        console.log(
+          `✅ Successfully added song to ${successCount} playlist(s)`
+        );
+
+        // Call the original callback for compatibility
+        onAddToPlaylists?.(selectedPlaylistIds, song);
+
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      }
+
+      if (failCount > 0) {
+        setError(
+          `Added to ${successCount} playlists, but ${failCount} failed.`
+        );
+        setTimeout(() => setError(null), 3000);
+      }
+    } catch (error) {
+      console.error("❌ Error in handleDone:", error);
+      setError("Something went wrong. Please try again.");
+      setTimeout(() => setError(null), 3000);
+    } finally {
+      setIsLoading(false);
+      onClose();
+    }
+  }, [playlists, song, user?.id, onAddToPlaylists, onClose]);
 
   const filteredPlaylists = playlists.filter((playlist) =>
     playlist.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -239,7 +247,6 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
 
             <View style={styles.headerSpacer} />
           </View>
-
           {/* New Playlist Button */}
           <View style={styles.newPlaylistContainer}>
             <TouchableOpacity
@@ -252,7 +259,6 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
               </ThemedText>
             </TouchableOpacity>
           </View>
-
           {/* Search Bar */}
           <View style={styles.searchContainer}>
             <View style={[styles.searchBar, { borderColor }]}>
@@ -266,7 +272,6 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
               />
             </View>
           </View>
-
           {/* Saved in Header */}
           <View style={styles.savedInHeader}>
             <ThemedText style={styles.savedInTitle}>Saved in</ThemedText>
@@ -276,7 +281,6 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
               </TouchableOpacity>
             )}
           </View>
-
           {/* Sort Options */}
           <View style={styles.sortContainer}>
             <TouchableOpacity style={styles.sortButton} activeOpacity={0.7}>
@@ -284,36 +288,60 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
               <ThemedText style={styles.sortText}>Most relevant</ThemedText>
             </TouchableOpacity>
           </View>
-
+          {/* Error Message */}
+          {error && (
+            <View style={styles.errorContainer}>
+              <ThemedText style={styles.errorText}>{error}</ThemedText>
+            </View>
+          )}
           {/* Playlists List */}
-          <FlatList
-            data={filteredPlaylists}
-            renderItem={renderPlaylistItem}
-            keyExtractor={(item) => item.id}
-            style={styles.playlistsList}
-            contentContainerStyle={styles.playlistsContent}
-            showsVerticalScrollIndicator={false}
-          />
-
+          {isLoading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={textColor} />
+              <ThemedText style={styles.loadingText}>
+                Loading playlists...
+              </ThemedText>
+            </View>
+          ) : (
+            <FlatList
+              data={filteredPlaylists}
+              renderItem={renderPlaylistItem}
+              keyExtractor={(item) => item.id}
+              style={styles.playlistsList}
+              contentContainerStyle={styles.playlistsContent}
+              showsVerticalScrollIndicator={false}
+              ListEmptyComponent={
+                <View style={styles.emptyContainer}>
+                  <ThemedText style={styles.emptyText}>
+                    {searchQuery ? "No playlists found" : "No playlists yet"}
+                  </ThemedText>
+                </View>
+              }
+            />
+          )}
           {/* Done Button */}
           <View style={styles.doneContainer}>
             <TouchableOpacity
               style={[
                 styles.doneButton,
-                selectedCount === 0 && styles.doneButtonDisabled,
+                (selectedCount === 0 || isLoading) && styles.doneButtonDisabled,
               ]}
               onPress={handleDone}
               activeOpacity={0.8}
-              disabled={selectedCount === 0}
+              disabled={selectedCount === 0 || isLoading}
             >
-              <ThemedText
-                style={[
-                  styles.doneButtonText,
-                  selectedCount === 0 && styles.doneButtonTextDisabled,
-                ]}
-              >
-                Done
-              </ThemedText>
+              {isLoading ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <ThemedText
+                  style={[
+                    styles.doneButtonText,
+                    selectedCount === 0 && styles.doneButtonTextDisabled,
+                  ]}
+                >
+                  Done
+                </ThemedText>
+              )}
             </TouchableOpacity>
           </View>
         </SafeAreaView>
@@ -518,5 +546,43 @@ const styles = StyleSheet.create({
   },
   doneButtonTextDisabled: {
     color: "#666",
+  },
+  errorContainer: {
+    backgroundColor: "#FF4444",
+    marginHorizontal: 16,
+    marginBottom: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  errorText: {
+    fontSize: 14,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#FFFFFF",
+    textAlign: "center",
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 40,
+  },
+  loadingText: {
+    fontSize: 16,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#999",
+    marginTop: 12,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontSize: 16,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#999",
+    textAlign: "center",
   },
 });
