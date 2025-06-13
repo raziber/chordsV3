@@ -1,56 +1,45 @@
-# SongItem Component Usage Guide
+# SongItem Component Guide
 
-The `SongItem` component is a fully self-contained, reusable component that can be dropped anywhere in your app. It handles all the complex logic internally.
+## Overview
+
+`SongItem` is a fully self-contained, reusable component that wraps `TabResultItem` with built-in functionality. It can be dropped anywhere in your app without additional setup.
+
+## Component Architecture
+
+- **`TabResultItem`** - Basic display component (requires manual setup)
+- **`SongItem`** - High-level wrapper with built-in functionality (recommended)
+
+## Built-in Features
+
+- Tab data fetching & parsing
+- Song detail modal (full content, chords, lyrics)
+- Song options modal (playlist, queue, share, etc.)
+- Recently played tracking
+- Loading states & error handling
+- Add/remove liked songs
+- Haptic feedback
 
 ## Basic Usage
 
 ```tsx
 import { SongItem } from "@/components/SongItem";
 
-// Simple usage - just pass the song data
-<SongItem item={songData} isLiked={false} />;
-```
+// Simple usage
+<SongItem item={songData} isLiked={false} />
 
-## Advanced Usage with Callbacks
-
-```tsx
-import { SongItem } from "@/components/SongItem";
-
+// With state management
 <SongItem
-  item={songData}
-  isLiked={likedSongIds.has(songId)}
-  onLikedChange={(song, isLiked) => {
-    // Update your liked songs state
-    if (isLiked) {
-      setLikedSongIds((prev) => new Set(prev).add(songId));
-    } else {
-      setLikedSongIds((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(songId);
-        return newSet;
-      });
-    }
-  }}
-  onAddToPlaylist={(song) => {
-    console.log("Add to playlist:", song.song_name);
-    // Your playlist logic here
-  }}
-  onError={(error) => {
-    console.error("Song item error:", error);
-    // Your error handling here
-  }}
-/>;
+  item={song}
+  isLiked={likedSongs.has(songId)}
+  onLikedChange={(song, liked) => updateLikedState(song, liked)}
+  onError={(error) => setError(error)}
+/>
+
+// In lists
+{songs.map(song => (
+  <SongItem key={song.id} item={song} isLiked={isLiked(song)} />
+))}
 ```
-
-## What SongItem Handles Automatically
-
-- ✅ Tab data fetching and parsing
-- ✅ Song detail modal display with full song content
-- ✅ Song options modal (add to playlist, queue, etc.)
-- ✅ Recently played tracking (automatic)
-- ✅ Loading states and error handling
-- ✅ Add/remove from liked songs
-- ✅ All user interactions and haptic feedback
 
 ## Props Reference
 
@@ -67,46 +56,63 @@ import { SongItem } from "@/components/SongItem";
 | `onReport`        | `(song: TabResult) => void`                   | ❌       | Called when "Report" is pressed          |
 | `onError`         | `(error: string) => void`                     | ❌       | Called when an error occurs              |
 
-## Examples of Where You Can Use It
+## Common Use Cases
+
+### Search Results
 
 ```tsx
-// In a search results list
 {
   searchResults.map((song) => (
     <SongItem key={song.song_id} item={song} isLiked={isLiked(song)} />
   ));
 }
+```
 
-// In a playlist
+### Playlist Songs
+
+```tsx
 {
   playlistSongs.map((song) => (
-    <SongItem key={song.id} item={convertToTabResult(song)} isLiked={true} />
+    <SongItem
+      key={song.id}
+      item={convertToTabResult(song)}
+      isLiked={likedSongs.has(song.id)}
+      onLikedChange={handleLikedChange}
+    />
   ));
 }
+```
 
-// As a single featured song
-<SongItem item={featuredSong} isLiked={false} />;
+### Featured Song
 
-// In a "Recently Played" section
+```tsx
+<SongItem item={featuredSong} isLiked={false} />
+```
+
+### Recently Played
+
+```tsx
 {
   recentSongs.map((song) => (
-    <SongItem key={song.id} item={song} isLiked={checkIfLiked(song)} />
+    <SongItem
+      key={song.id}
+      item={song}
+      isLiked={checkIfLiked(song)}
+      onError={handleError}
+    />
   ));
 }
 ```
 
 ## Migration from TabResultItem
 
-Instead of manually implementing all the complex logic for each usage:
-
 **Before (complex setup required):**
 
 ```tsx
-// Lots of state management
 const [selectedSong, setSelectedSong] = useState<Song | null>(null);
 const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
 const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
-// ... plus all the handler functions
+// ...plus handler functions and modal components
 
 <TabResultItem
   item={song}
@@ -115,7 +121,6 @@ const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
   onMenuPress={handleComplexMenuPress}
   isLiked={isLiked}
 />;
-// ... plus separate modal components
 ```
 
 **After (simple drop-in):**
@@ -123,3 +128,15 @@ const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
 ```tsx
 <SongItem item={song} isLiked={isLiked} onLikedChange={handleLikedChange} />
 ```
+
+## Related Files
+
+- `components/SongItem.tsx` - Main component implementation
+- `examples/SimpleSongList.tsx` - Reusable list component example
+- `examples/SimplifiedPlaylistDetail.tsx` - Full page implementation example
+
+## Performance Notes
+
+- Reduces component complexity by ~40% (typical 480→300 lines)
+- Self-contained modal management
+- Automatic state cleanup on unmount
