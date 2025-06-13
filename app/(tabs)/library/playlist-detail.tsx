@@ -16,6 +16,7 @@ import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
+import { SongDetailModal } from "@/components/modals/SongDetailModal";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -24,6 +25,8 @@ import { PlaylistService } from "@/services/playlistService"; // Keep for fallba
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import { TabResult } from "@/types/search";
+import { Song } from "@/types/song";
+import { fetchTabData } from "@/lib/search/fetchTabData";
 
 export default function PlaylistDetailScreen() {
   // Get route parameters
@@ -38,17 +41,22 @@ export default function PlaylistDetailScreen() {
   // Get playlist update notifications
   const { refreshTrigger, notifyPlaylistUpdate } = usePlaylistContext();
 
-  // State
+  // State  // State
   const [songs, setSongs] = useState<PlaylistSong[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set());
 
+  // Song detail modal state
+  const [selectedSong, setSelectedSong] = useState<Song | null>(null);
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+
   // Song options modal state
   const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
   const [selectedSongForOptions, setSelectedSongForOptions] =
     useState<TabResult | null>(null);
+  useState<TabResult | null>(null);
 
   // Theme colors
   const backgroundColor = useThemeColor({}, "background");
@@ -116,12 +124,51 @@ export default function PlaylistDetailScreen() {
     await loadPlaylistSongs();
     setIsRefreshing(false);
   }, [loadPlaylistSongs]);
-
   // Handle song press (play song)
-  const handleSongPress = useCallback((song: TabResult) => {
-    console.log("🎵 Playing song:", song.song_name);
-    // TODO: Navigate to song detail/player when implemented
-  }, []);
+  const handleSongPress = useCallback(
+    async (song: TabResult) => {
+      if (!song.tab_url) {
+        setError("No tab URL available for this result. Cannot fetch details.");
+        return;
+      }
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        // Call the new function to fetch and parse tab data
+        const songData = await fetchTabData(song.tab_url);
+
+        if (songData) {
+          setSelectedSong(songData);
+          setIsDetailModalVisible(true);
+
+          // Add to recently played for logged-in users
+          if (user?.id) {
+            try {
+              const songId = DatabaseService.generateSongId(song);
+              await DatabaseService.addRecentlyPlayed(user.id, {
+                songId,
+                song_name: song.song_name || "Unknown Song",
+                artist_name: song.artist_name || "Unknown Artist",
+                tab_url: song.tab_url,
+              });
+            } catch (error) {
+              console.error("❌ Error adding to recently played:", error);
+              // Don't throw - this is non-critical
+            }
+          }
+        } else {
+          setError("Failed to load the tab. Please try again later.");
+        }
+      } catch (err) {
+        setError("An error occurred while loading the tab.");
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [user?.id]
+  );
   // Handle add/remove from liked songs
   const handleAddToLikedSongs = useCallback(
     async (item: TabResult) => {
@@ -331,7 +378,6 @@ export default function PlaylistDetailScreen() {
           }
         />
       </ThemedView>
-
       {/* Song Options Modal */}
       {selectedSongForOptions && (
         <SongOptionsModal
@@ -344,6 +390,14 @@ export default function PlaylistDetailScreen() {
           onShare={handleShare}
           onDownload={handleDownload}
           onReport={handleReport}
+        />
+      )}
+      {/* Song Detail Modal */}
+      {selectedSong && (
+        <SongDetailModal
+          isVisible={isDetailModalVisible}
+          song={selectedSong}
+          onClose={() => setIsDetailModalVisible(false)}
         />
       )}
     </SafeAreaView>

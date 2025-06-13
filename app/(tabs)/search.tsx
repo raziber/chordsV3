@@ -20,6 +20,7 @@ import { TabResultItem } from "@/components/search/TabResultItem";
 import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
+import { SongItem } from "@/components/SongItem";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -395,6 +396,7 @@ export default function SearchScreen() {
             const songId = DatabaseService.generateSongId(item);
             const isLiked = likedSongIds.has(songId);
 
+            // OPTION 1: Current complex approach using TabResultItem
             return (
               <TabResultItem
                 item={item}
@@ -404,6 +406,32 @@ export default function SearchScreen() {
                 onMenuPress={handleMenuPress}
               />
             );
+
+            // OPTION 2: Simplified approach using SongItem (uncomment to use)
+            // return (
+            //   <SongItem
+            //     item={item}
+            //     isLiked={isLiked}
+            //     onLikedChange={(song, liked) => {
+            //       const songId = DatabaseService.generateSongId(song);
+            //       if (liked) {
+            //         setLikedSongIds(prev => new Set(prev).add(songId));
+            //       } else {
+            //         setLikedSongIds(prev => {
+            //           const newSet = new Set(prev);
+            //           newSet.delete(songId);
+            //           return newSet;
+            //         });
+            //       }
+            //       notifyPlaylistUpdate();
+            //     }}
+            //     onError={(error) => setError(error)}
+            //     onAddToPlaylist={(song) => {
+            //       console.log("🎵 Add to playlist:", song.song_name);
+            //       // TODO: Implement add to playlist functionality
+            //     }}
+            //   />
+            // );
           }}
           ListHeaderComponent={
             <ThemedText style={styles.resultsTitle}>
