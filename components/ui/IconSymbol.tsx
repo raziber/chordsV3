@@ -15,6 +15,7 @@ const MAPPING = {
   "chevron.right": "chevron-right",
   magnifyingglass: "search",
   "person.fill": "person",
+  "books.vertical.fill": "library-books",
 } as Partial<
   Record<
     import("expo-symbols").SymbolViewProps["name"],

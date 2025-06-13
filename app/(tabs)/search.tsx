@@ -20,6 +20,7 @@ import { SuggestionItem } from "@/components/search/SuggestionItem";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
+import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 
 // Utilities and hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -63,6 +64,11 @@ export default function SearchScreen() {
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
   const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set()); // Track liked songs
   const [successMessage, setSuccessMessage] = useState<string | null>(null); // Track success messages
+
+  // Song options modal state
+  const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
+  const [selectedSongForOptions, setSelectedSongForOptions] =
+    useState<TabResult | null>(null);
 
   // Reference to the TextInput for keyboard management
   const searchInputRef = useRef<TextInput>(null);
@@ -240,6 +246,49 @@ export default function SearchScreen() {
     [user?.id, likedSongIds, notifyPlaylistUpdate]
   );
 
+  // Handle menu press to show options modal
+  const handleMenuPress = useCallback((item: TabResult) => {
+    setSelectedSongForOptions(item);
+    setIsOptionsModalVisible(true);
+  }, []);
+
+  // Handle closing the options modal
+  const handleCloseOptionsModal = useCallback(() => {
+    setIsOptionsModalVisible(false);
+    setSelectedSongForOptions(null);
+  }, []);
+
+  // Option handlers for the modal
+  const handleAddToPlaylist = useCallback((song: TabResult) => {
+    console.log("🎵 Add to playlist:", song.song_name);
+    // TODO: Implement add to playlist functionality
+  }, []);
+
+  const handleAddToQueue = useCallback((song: TabResult) => {
+    console.log("⏭️ Add to queue:", song.song_name);
+    // TODO: Implement add to queue functionality
+  }, []);
+
+  const handlePlayNext = useCallback((song: TabResult) => {
+    console.log("▶️ Play next:", song.song_name);
+    // TODO: Implement play next functionality
+  }, []);
+
+  const handleShare = useCallback((song: TabResult) => {
+    console.log("📤 Share:", song.song_name);
+    // TODO: Implement share functionality
+  }, []);
+
+  const handleDownload = useCallback((song: TabResult) => {
+    console.log("💾 Download:", song.song_name);
+    // TODO: Implement download functionality
+  }, []);
+
+  const handleReport = useCallback((song: TabResult) => {
+    console.log("🚨 Report:", song.song_name);
+    // TODO: Implement report functionality
+  }, []);
+
   // Debounced search to limit API calls
   useEffect(() => {
     if (!searchText.trim()) {
@@ -335,6 +384,7 @@ export default function SearchScreen() {
                 onPress={handleTabResultPress}
                 onAddPress={handleAddToLikedSongs}
                 isLiked={isLiked}
+                onMenuPress={handleMenuPress} // Pass menu press handler
               />
             );
           }}
@@ -447,6 +497,21 @@ export default function SearchScreen() {
           isVisible={isDetailModalVisible}
           song={selectedSong}
           onClose={() => setIsDetailModalVisible(false)}
+        />
+      )}
+
+      {/* Song Options Modal */}
+      {selectedSongForOptions && (
+        <SongOptionsModal
+          visible={isOptionsModalVisible}
+          song={selectedSongForOptions}
+          onClose={handleCloseOptionsModal}
+          onAddToPlaylist={handleAddToPlaylist}
+          onAddToQueue={handleAddToQueue}
+          onPlayNext={handlePlayNext}
+          onShare={handleShare}
+          onDownload={handleDownload}
+          onReport={handleReport}
         />
       )}
     </SafeAreaView>
