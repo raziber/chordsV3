@@ -17,7 +17,9 @@ import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import DatabaseService, { Playlist } from "@/services/databaseService";
+import { CreatePlaylistModal } from "./CreatePlaylistModal";
 
 interface PlaylistItem {
   id: string;
@@ -46,13 +48,16 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
   onAddToPlaylists,
 }) => {
   const { user } = useAuth();
+  const { notifyPlaylistUpdate } = usePlaylistContext();
   const backgroundColor = useThemeColor({}, "background");
   const textColor = useThemeColor({}, "text");
   const borderColor = useThemeColor({}, "tabIconDefault");
+
   const [searchQuery, setSearchQuery] = useState("");
   const [playlists, setPlaylists] = useState<PlaylistItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
 
   const selectedCount = playlists.filter((p) => p.isSelected).length;
 
@@ -93,11 +98,33 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onClose();
   }, [onClose]);
-
   const handleNewPlaylist = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    onCreateNewPlaylist?.();
-  }, [onCreateNewPlaylist]);
+    setIsCreateModalVisible(true);
+  }, []);
+
+  const handleCloseCreateModal = useCallback(() => {
+    setIsCreateModalVisible(false);
+  }, []);
+
+  const handlePlaylistCreated = useCallback(
+    (playlistId: string, playlistName: string) => {
+      console.log("🎵 New playlist created:", playlistName, playlistId);
+
+      // Refresh the playlists list to include the new playlist
+      loadPlaylistsFromDatabase();
+
+      // Notify other components that playlists have been updated
+      notifyPlaylistUpdate();
+
+      // Close the create modal
+      setIsCreateModalVisible(false);
+
+      // Optionally call the original callback
+      onCreateNewPlaylist?.();
+    },
+    [loadPlaylistsFromDatabase, notifyPlaylistUpdate, onCreateNewPlaylist]
+  );
 
   const handleClearAll = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -346,6 +373,13 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
           </View>
         </SafeAreaView>
       </ThemedView>
+
+      {/* Create Playlist Modal */}
+      <CreatePlaylistModal
+        visible={isCreateModalVisible}
+        onClose={handleCloseCreateModal}
+        onPlaylistCreated={handlePlaylistCreated}
+      />
     </Modal>
   );
 };

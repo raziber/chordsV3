@@ -58,15 +58,18 @@ const TestAddToPlaylistModal: React.FC = () => {
         </ThemedText>
         <ThemedText style={styles.instructionText}>
           2. Tap "Add to playlist" option
-        </ThemedText>
+        </ThemedText>{" "}
         <ThemedText style={styles.instructionText}>
           3. You should see your actual playlists from the database
         </ThemedText>
         <ThemedText style={styles.instructionText}>
-          4. Select playlists and tap "Done"
+          4. Try the "New playlist" button to create a new playlist
         </ThemedText>
         <ThemedText style={styles.instructionText}>
-          5. Check console logs for success messages
+          5. Select playlists and tap "Done"
+        </ThemedText>
+        <ThemedText style={styles.instructionText}>
+          6. Check console logs for success messages
         </ThemedText>
       </View>
 
