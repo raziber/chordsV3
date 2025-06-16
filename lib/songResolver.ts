@@ -47,6 +47,18 @@ export interface ResolverOptions {
   maxAlternatives?: number; // Max number of alternative matches to return
 }
 
+export interface BatchResolverResult {
+  songs: Array<{
+    input: SongMetadata;
+    result: UGSongMatch | null;
+    error?: string;
+  }>;
+  totalTime: number;
+  successCount: number;
+  failureCount: number;
+  averageTimePerSong: number;
+}
+
 // ========================================
 // SONG RESOLVER CLASS
 // ========================================
@@ -58,6 +70,27 @@ export class SongResolver {
     preferredTypes: ["Chords", "Tab"],
     maxAlternatives: 3,
   };
+
+  // Simple in-memory cache for resolved songs
+  private static cache = new Map<
+    string,
+    { result: UGSongMatch; timestamp: number }
+  >();
+  private static readonly CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+
+  /**
+   * Generate cache key for a song
+   */
+  private static getCacheKey(metadata: SongMetadata): string {
+    return `${metadata.artistName.toLowerCase()}|${metadata.songName.toLowerCase()}`;
+  }
+
+  /**
+   * Check if cached result is still valid
+   */
+  private static isValidCache(timestamp: number): boolean {
+    return Date.now() - timestamp < this.CACHE_TTL;
+  }
   /**
    * Resolve song metadata to UltimateGuitar URL
    */
@@ -71,6 +104,26 @@ export class SongResolver {
       metadata,
       options: opts,
     });
+
+    // Check cache first
+    const cacheKey = this.getCacheKey(metadata);
+    const cached = this.cache.get(cacheKey);
+
+    if (cached && this.isValidCache(cached.timestamp)) {
+      console.log("⚡ Found cached result, returning immediately");
+      console.log(`🏁 Cache hit result:`, {
+        success: cached.result.success,
+        confidence: cached.result.confidence,
+        songFound: cached.result.song?.song_name,
+        url: cached.result.song?.tab_url,
+      });
+      return cached.result;
+    }
+
+    if (cached) {
+      console.log("🗑️ Cache expired, removing old entry");
+      this.cache.delete(cacheKey);
+    }
 
     try {
       // Try different search strategies
@@ -91,13 +144,17 @@ export class SongResolver {
           songFound: result.song?.song_name,
           error: result.error,
         });
-
         if (result.success && result.confidence >= 0.7) {
           console.log(
             `✅ Found high-confidence match (${(
               result.confidence * 100
             ).toFixed(1)}%) on strategy ${index + 1}`
           );
+
+          // Cache successful result
+          this.cache.set(cacheKey, { result, timestamp: Date.now() });
+          console.log("💾 Cached result for future requests");
+
           return result;
         }
 
@@ -113,6 +170,11 @@ export class SongResolver {
             console.log(
               "📋 Returning fallback result as it's the last strategy"
             );
+
+            // Cache fallback result too
+            this.cache.set(cacheKey, { result, timestamp: Date.now() });
+            console.log("💾 Cached fallback result");
+
             return result; // Last strategy, return what we have
           }
         }
@@ -141,32 +203,26 @@ export class SongResolver {
   private static generateSearchQueries(metadata: SongMetadata): string[] {
     const { songName, artistName } = metadata;
     console.log("🏗️ Generating search queries for:", { songName, artistName });
-
     const queries: string[] = [];
 
-    // Strategy 1: Artist + Song (most common)
+    // Strategy 1: Artist + Song (most common and most likely to succeed)
     queries.push(`${artistName} ${songName}`);
 
-    // Strategy 2: Song + Artist (alternative order)
-    queries.push(`${songName} ${artistName}`);
-
-    // Strategy 3: Exact match with quotes (if available)
-    queries.push(`"${artistName}" "${songName}"`);
-
-    // Strategy 4: Just song name (if artist is not helping)
-    queries.push(songName);
-
-    // Strategy 5: Clean up common issues
+    // Strategy 2: Clean up common issues (often needed for special characters)
     const cleanArtist = this.cleanSearchTerm(artistName);
     const cleanSong = this.cleanSearchTerm(songName);
-    console.log("🧹 Cleaned terms:", {
-      original: { artistName, songName },
-      cleaned: { cleanArtist, cleanSong },
-    });
-
     if (cleanArtist !== artistName || cleanSong !== songName) {
       queries.push(`${cleanArtist} ${cleanSong}`);
     }
+
+    // Strategy 3: Song + Artist (alternative order)
+    queries.push(`${songName} ${artistName}`);
+
+    // Strategy 4: Exact match with quotes (less common to succeed)
+    queries.push(`"${artistName}" "${songName}"`);
+
+    // Strategy 5: Just song name (last resort)
+    queries.push(songName);
 
     const uniqueQueries = queries.filter(
       (q, index, arr) => arr.indexOf(q) === index
@@ -340,12 +396,10 @@ export class SongResolver {
 
       console.log(
         `📝 Extracted JSON string length: ${extractedJsonString.length} characters`
-      );
-
-      // Debug: Log first 500 characters of extracted JSON
+      ); // Debug: Log first 200 characters of extracted JSON (reduced for performance)
       console.log(
         "🔍 JSON preview:",
-        extractedJsonString.substring(0, 500) + "..."
+        extractedJsonString.substring(0, 200) + "..."
       );
       console.log("🔧 Parsing JSON...");
 
@@ -512,9 +566,7 @@ export class SongResolver {
       confidence -= 0.1;
       scoreBreakdown.push(`Low votes penalty (-0.1, ${votes} votes)`);
     }
-
     const finalConfidence = Math.max(0, Math.min(1, confidence));
-    console.log(`📈 Confidence breakdown: ${scoreBreakdown.join(", ")}`);
     console.log(`🎯 Final confidence: ${(finalConfidence * 100).toFixed(1)}%`);
 
     return finalConfidence;
@@ -572,6 +624,190 @@ export class SongResolver {
       rating: result.rating,
       difficulty: result.difficulty,
     };
+  }
+
+  /**
+   * Clear the cache (useful for testing or memory management)
+   */
+  static clearCache(): void {
+    this.cache.clear();
+    console.log("🗑️ Song resolver cache cleared");
+  }
+
+  /**
+   * Get cache statistics
+   */
+  static getCacheStats(): { size: number; entries: string[] } {
+    return {
+      size: this.cache.size,
+      entries: Array.from(this.cache.keys()),
+    };
+  }
+  /**
+   * Resolve multiple songs in parallel for playlist generation
+   * This is much more efficient than resolving songs one by one
+   */
+  static async resolveBatch(
+    songs: SongMetadata[],
+    options: {
+      maxConcurrent?: number; // Max parallel requests to avoid overwhelming the server
+      timeoutMs?: number; // Timeout per individual song
+      retryFailures?: boolean; // Retry failed songs once
+    } = {}
+  ): Promise<BatchResolverResult> {
+    const startTime = Date.now();
+    const maxConcurrent = options.maxConcurrent || 5; // Conservative default
+    const timeoutMs = options.timeoutMs || 10000; // 10 second timeout per song
+
+    console.log(
+      `[SongResolver] Starting batch resolution of ${songs.length} songs (max ${maxConcurrent} concurrent)`
+    );
+
+    const results: BatchResolverResult["songs"] = [];
+    const batches: SongMetadata[][] = [];
+
+    // Split into batches to control concurrency
+    for (let i = 0; i < songs.length; i += maxConcurrent) {
+      batches.push(songs.slice(i, i + maxConcurrent));
+    }
+
+    let successCount = 0;
+    let failureCount = 0;
+
+    for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+      const batch = batches[batchIndex];
+      console.log(
+        `[SongResolver] Processing batch ${batchIndex + 1}/${batches.length} (${
+          batch.length
+        } songs)`
+      );
+
+      const batchPromises = batch.map(async (song, index) => {
+        try {
+          // Add timeout to individual song resolution
+          const result = await Promise.race([
+            SongResolver.resolveSong(song),
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error("Timeout")), timeoutMs)
+            ),
+          ]);
+
+          if (result.success) {
+            successCount++;
+          } else {
+            failureCount++;
+          }
+
+          return {
+            input: song,
+            result: result,
+            error: undefined,
+          };
+        } catch (error) {
+          failureCount++;
+          const errorMessage =
+            error instanceof Error ? error.message : "Unknown error";
+          console.warn(
+            `[SongResolver] Failed to resolve "${song.songName}" by ${song.artistName}: ${errorMessage}`
+          );
+
+          return {
+            input: song,
+            result: null,
+            error: errorMessage,
+          };
+        }
+      });
+
+      const batchResults = await Promise.all(batchPromises);
+      results.push(...batchResults);
+
+      // Small delay between batches to be respectful to the server
+      if (batchIndex < batches.length - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+
+    const totalTime = Date.now() - startTime;
+    const averageTimePerSong = totalTime / songs.length;
+
+    console.log(
+      `[SongResolver] Batch resolution complete: ${successCount} success, ${failureCount} failed, ${totalTime}ms total (${averageTimePerSong.toFixed(
+        0
+      )}ms avg per song)`
+    );
+
+    // Retry failed songs if requested
+    if (options.retryFailures && failureCount > 0) {
+      const failedSongs = results
+        .filter((r) => !r.result || !r.result.success)
+        .map((r) => r.input);
+      console.log(
+        `[SongResolver] Retrying ${failedSongs.length} failed songs...`
+      );
+      const retryResults = await SongResolver.resolveBatch(failedSongs, {
+        ...options,
+        retryFailures: false, // Don't retry again
+      });
+
+      // Update results with retry outcomes
+      let retryIndex = 0;
+      for (let i = 0; i < results.length; i++) {
+        if (!results[i].result || !results[i].result!.success) {
+          if (retryIndex < retryResults.songs.length) {
+            results[i] = retryResults.songs[retryIndex];
+            retryIndex++;
+          }
+        }
+      }
+
+      // Update counters
+      successCount = results.filter((r) => r.result?.success).length;
+      failureCount = results.length - successCount;
+    }
+
+    return {
+      songs: results,
+      totalTime,
+      successCount,
+      failureCount,
+      averageTimePerSong,
+    };
+  }
+  /**
+   * Helper method to resolve songs for playlist generation
+   * Returns only successful results with clean data structure
+   */
+  static async resolveForPlaylist(
+    songs: SongMetadata[],
+    options?: {
+      maxConcurrent?: number;
+      timeoutMs?: number;
+      requireHighConfidence?: boolean; // Only return high-confidence matches
+    }
+  ): Promise<
+    Array<{
+      title: string;
+      artist: string;
+      url: string;
+      confidence: number;
+      resolveTime: number;
+    }>
+  > {
+    const batchResult = await this.resolveBatch(songs, options);
+
+    return batchResult.songs
+      .filter((s) => s.result?.success)
+      .map((s) => ({
+        title: s.input.songName,
+        artist: s.input.artistName,
+        url: s.result!.song!.tab_url,
+        confidence: s.result!.confidence,
+        resolveTime: 0, // We don't track individual resolve times in batch mode
+      }))
+      .filter((s) =>
+        options?.requireHighConfidence ? s.confidence >= 0.8 : true
+      );
   }
 }
 
