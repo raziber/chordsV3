@@ -78,3 +78,8 @@ gradlew.bak
 # Firebase (keep google-services.json for your project)
 # google-services.json
 GoogleService-Info.plist
+
+# python venv
+__pycache__/
+*.pyc
+references/python_tests/venv/
