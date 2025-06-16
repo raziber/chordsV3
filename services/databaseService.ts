@@ -349,9 +349,7 @@ export class DatabaseService {
       console.error("❌ Error renaming playlist:", error);
       return false;
     }
-  }
-
-  // ========================================
+  } // ========================================
   // SONG MANAGEMENT
   // ========================================
 
@@ -373,11 +371,7 @@ export class DatabaseService {
       );
 
       // Generate consistent song ID
-      const songId =
-        song.song_id?.toString() ||
-        `${song.song_name || "Unknown"}-${
-          song.artist_name || "Unknown"
-        }-${Date.now()}`;
+      const songId = this.generateSongId(song);
 
       // Check if song already exists
       const docSnap = await getDoc(playlistRef);
@@ -415,7 +409,6 @@ export class DatabaseService {
       throw error;
     }
   }
-
   /**
    * Remove a song from a specific playlist
    */
@@ -425,6 +418,10 @@ export class DatabaseService {
     songId: string
   ): Promise<boolean> {
     try {
+      console.log(
+        `🗑️ Attempting to remove song ${songId} from playlist ${playlistId}`
+      );
+
       const playlistRef = doc(
         this.db,
         "users",
@@ -437,6 +434,23 @@ export class DatabaseService {
       if (docSnap.exists()) {
         const data = docSnap.data();
         const songs = data?.songs || [];
+
+        console.log(`📋 Current songs in playlist: ${songs.length}`);
+        console.log(`🔍 Looking for song ID: ${songId}`);
+
+        const songToRemove = songs.find(
+          (song: PlaylistSong) => song.id === songId
+        );
+        if (songToRemove) {
+          console.log(`✅ Found song to remove: ${songToRemove.song_name}`);
+        } else {
+          console.log(`❌ Song with ID ${songId} not found in playlist`);
+          console.log(
+            `📋 Available song IDs:`,
+            songs.map((s: PlaylistSong) => s.id)
+          );
+        }
+
         const updatedSongs = songs.filter(
           (song: PlaylistSong) => song.id !== songId
         );
@@ -445,8 +459,12 @@ export class DatabaseService {
           songs: updatedSongs,
         });
 
-        console.log(`✅ Removed song from playlist ${playlistId}:`, songId);
+        console.log(
+          `✅ Removed song from playlist ${playlistId}. Songs count: ${songs.length} -> ${updatedSongs.length}`
+        );
         return true;
+      } else {
+        console.log(`❌ Playlist ${playlistId} not found`);
       }
 
       return false;
@@ -803,17 +821,32 @@ export class DatabaseService {
   static isUserAuthenticated(): boolean {
     return auth().currentUser !== null;
   }
-
   /**
    * Generate a unique song ID from TabResult
    */
   static generateSongId(song: TabResult): string {
-    return (
-      song.song_id?.toString() ||
-      `${song.song_name || "Unknown"}-${
-        song.artist_name || "Unknown"
-      }-${Date.now()}`
+    let songId: string;
+
+    // Use existing song_id if available, otherwise create one from song data
+    if (song.song_id) {
+      songId = song.song_id.toString();
+    } else {
+      // Create consistent ID from song name, artist, and URL
+      const songName = (song.song_name || "Unknown")
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .toLowerCase();
+      const artistName = (song.artist_name || "Unknown")
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .toLowerCase();
+      const urlHash = song.tab_url ? song.tab_url.split("/").pop() || "" : "";
+
+      songId = `${songName}-${artistName}-${urlHash}`;
+    }
+
+    console.log(
+      `🔑 Generated song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`
     );
+    return songId;
   }
 
   /**
@@ -873,6 +906,48 @@ export class DatabaseService {
         totalRecentlyPlayed: 0,
         totalSearches: 0,
       };
+    }
+  }
+  /**
+   * Check which playlists already contain a specific song
+   */
+  static async getSongPlaylistMembership(
+    userId: string,
+    song: TabResult
+  ): Promise<string[]> {
+    try {
+      const songId = this.generateSongId(song);
+
+      const playlistsRef = collection(this.db, "users", userId, "playlists");
+      const snapshot = await getDocs(playlistsRef);
+      const playlistsContainingSong: string[] = [];
+
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const songs = data?.songs || [];
+
+        // Check if this playlist contains the song
+        const songExists = songs.some(
+          (existingSong: PlaylistSong) =>
+            existingSong.id === songId ||
+            // Also check by song name and artist for more flexible matching
+            (existingSong.song_name === song.song_name &&
+              existingSong.artist_name === song.artist_name &&
+              existingSong.tab_url === song.tab_url)
+        );
+
+        if (songExists) {
+          playlistsContainingSong.push(data.id);
+        }
+      });
+
+      console.log(
+        `🔍 Song "${song.song_name}" found in ${playlistsContainingSong.length} playlists`
+      );
+      return playlistsContainingSong;
+    } catch (error) {
+      console.error("❌ Error checking song playlist membership:", error);
+      throw error;
     }
   }
 }

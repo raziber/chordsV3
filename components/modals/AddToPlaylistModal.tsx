@@ -26,6 +26,7 @@ interface PlaylistItem {
   name: string;
   songCount: number;
   isSelected: boolean;
+  isAlreadyAdded: boolean; // New field to track if song is already in this playlist
   coverUrl?: string;
   type: "liked" | "playlist";
 }
@@ -61,29 +62,51 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
 
   const selectedCount = playlists.filter((p) => p.isSelected).length;
 
+  // Check if there are any changes from the initial state
+  const hasChanges = playlists.some((playlist) => {
+    // Change detected if:
+    // 1. Playlist was initially added (isAlreadyAdded: true) but now not selected (isSelected: false) = removal
+    // 2. Playlist was initially not added (isAlreadyAdded: false) but now selected (isSelected: true) = addition
+    return (
+      (playlist.isAlreadyAdded && !playlist.isSelected) ||
+      (!playlist.isAlreadyAdded && playlist.isSelected)
+    );
+  });
   // Load playlists from database when modal becomes visible
   useEffect(() => {
-    if (visible && user?.id) {
+    if (visible && user?.id && song) {
       loadPlaylistsFromDatabase();
     }
-  }, [visible, user?.id]);
-
+  }, [visible, user?.id, song]);
   const loadPlaylistsFromDatabase = async () => {
-    if (!user?.id) return;
+    if (!user?.id || !song) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
-      const userPlaylists = await DatabaseService.getUserPlaylists(user.id);
+      // Get user playlists and check which ones already contain the song
+      const [userPlaylists, playlistsContainingSong] = await Promise.all([
+        DatabaseService.getUserPlaylists(user.id),
+        DatabaseService.getSongPlaylistMembership(user.id, song),
+      ]);
+      const playlistItems: PlaylistItem[] = userPlaylists.map((playlist) => {
+        const isAlreadyAdded = playlistsContainingSong.includes(playlist.id);
+        const item = {
+          id: playlist.id || `unknown-${Math.random()}`,
+          name: playlist.name || "Unknown Playlist",
+          songCount: Number(playlist.songCount) || 0,
+          isSelected: isAlreadyAdded, // Pre-select playlists that already contain the song
+          isAlreadyAdded,
+          type: (playlist.id === "liked-songs" ? "liked" : "playlist") as
+            | "liked"
+            | "playlist",
+        };
 
-      const playlistItems: PlaylistItem[] = userPlaylists.map((playlist) => ({
-        id: playlist.id,
-        name: playlist.name,
-        songCount: playlist.songCount || 0,
-        isSelected: false,
-        type: playlist.id === "liked-songs" ? "liked" : "playlist",
-      }));
+        // Debug log to check the data
+        console.log("📋 Created playlist item:", item);
+        return item;
+      });
 
       setPlaylists(playlistItems);
     } catch (error) {
@@ -106,7 +129,6 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
   const handleCloseCreateModal = useCallback(() => {
     setIsCreateModalVisible(false);
   }, []);
-
   const handlePlaylistCreated = useCallback(
     (playlistId: string, playlistName: string) => {
       console.log("🎵 New playlist created:", playlistName, playlistId);
@@ -146,11 +168,22 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
   const handleDone = useCallback(async () => {
     if (!song || !user?.id) return;
 
-    const selectedPlaylistIds = playlists
-      .filter((p) => p.isSelected)
-      .map((p) => p.id);
+    // Separate playlists into different action categories
+    const playlistsToAddTo = playlists.filter(
+      (p) => !p.isAlreadyAdded && p.isSelected
+    );
+    const playlistsToRemoveFrom = playlists.filter(
+      (p) => p.isAlreadyAdded && !p.isSelected
+    );
+    const playlistsUnchanged = playlists.filter(
+      (p) =>
+        (p.isAlreadyAdded && p.isSelected) ||
+        (!p.isAlreadyAdded && !p.isSelected)
+    );
 
-    if (selectedPlaylistIds.length === 0) {
+    // If no changes needed, just close
+    if (playlistsToAddTo.length === 0 && playlistsToRemoveFrom.length === 0) {
+      console.log(`📝 No changes needed for song "${song.song_name}"`);
       onClose();
       return;
     }
@@ -159,36 +192,122 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
     setError(null);
 
     try {
-      // Add song to each selected playlist
-      const addPromises = selectedPlaylistIds.map(async (playlistId) => {
-        try {
-          await DatabaseService.addSongToPlaylist(user.id, playlistId, song);
-          return { playlistId, success: true };
-        } catch (error) {
-          console.error(`❌ Error adding to playlist ${playlistId}:`, error);
-          return { playlistId, success: false };
+      const operations = [];
+
+      // Add songs to new playlists
+      if (playlistsToAddTo.length > 0) {
+        const addPromises = playlistsToAddTo.map(async (playlist) => {
+          try {
+            await DatabaseService.addSongToPlaylist(user.id, playlist.id, song);
+            return {
+              playlistId: playlist.id,
+              playlistName: playlist.name,
+              action: "add" as const,
+              success: true,
+            };
+          } catch (error) {
+            console.error(
+              `❌ Error adding to playlist ${playlist.name}:`,
+              error
+            );
+            return {
+              playlistId: playlist.id,
+              playlistName: playlist.name,
+              action: "add" as const,
+              success: false,
+            };
+          }
+        });
+        operations.push(...addPromises);
+      }
+
+      // Remove songs from deselected playlists
+      if (playlistsToRemoveFrom.length > 0) {
+        const songId = DatabaseService.generateSongId(song);
+        const removePromises = playlistsToRemoveFrom.map(async (playlist) => {
+          try {
+            await DatabaseService.removeSongFromPlaylist(
+              user.id,
+              playlist.id,
+              songId
+            );
+            return {
+              playlistId: playlist.id,
+              playlistName: playlist.name,
+              action: "remove" as const,
+              success: true,
+            };
+          } catch (error) {
+            console.error(
+              `❌ Error removing from playlist ${playlist.name}:`,
+              error
+            );
+            return {
+              playlistId: playlist.id,
+              playlistName: playlist.name,
+              action: "remove" as const,
+              success: false,
+            };
+          }
+        });
+        operations.push(...removePromises);
+      }
+
+      // Execute all operations
+      const results = await Promise.all(operations);
+
+      // Count results
+      const addedCount = results.filter(
+        (r) => r.action === "add" && r.success
+      ).length;
+      const removedCount = results.filter(
+        (r) => r.action === "remove" && r.success
+      ).length;
+      const failedCount = results.filter((r) => !r.success).length; // Always notify playlist update if any operations succeeded
+      if (addedCount > 0 || removedCount > 0) {
+        console.log("📋 Notifying playlist context of changes...");
+        notifyPlaylistUpdate();
+
+        // Give a small delay to ensure the context update propagates
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+
+      // Provide feedback
+      if (addedCount > 0 || removedCount > 0) {
+        let message = "";
+        if (addedCount > 0)
+          message += `Added to ${addedCount} playlist${
+            addedCount > 1 ? "s" : ""
+          }`;
+        if (removedCount > 0) {
+          if (message) message += ", ";
+          message += `removed from ${removedCount} playlist${
+            removedCount > 1 ? "s" : ""
+          }`;
         }
-      });
 
-      const results = await Promise.all(addPromises);
-      const successCount = results.filter((r) => r.success).length;
-      const failCount = results.length - successCount;
-
-      if (successCount > 0) {
-        console.log(
-          `✅ Successfully added song to ${successCount} playlist(s)`
-        );
+        console.log(`✅ ${message} for song "${song.song_name}"`);
 
         // Call the original callback for compatibility
-        onAddToPlaylists?.(selectedPlaylistIds, song);
+        const allSelectedIds = playlists
+          .filter((p) => p.isSelected)
+          .map((p) => p.id);
+        onAddToPlaylists?.(allSelectedIds, song);
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       }
 
-      if (failCount > 0) {
-        setError(
-          `Added to ${successCount} playlists, but ${failCount} failed.`
-        );
+      if (failedCount > 0) {
+        let successMessage = "";
+        if (addedCount > 0) successMessage += `Added to ${addedCount}`;
+        if (removedCount > 0) {
+          if (successMessage) successMessage += ", ";
+          successMessage += `removed from ${removedCount}`;
+        }
+        if (successMessage) successMessage += " playlists, ";
+        successMessage += `but ${failedCount} operations failed.`;
+
+        setError(successMessage);
         setTimeout(() => setError(null), 3000);
       }
     } catch (error) {
@@ -199,55 +318,69 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
       setIsLoading(false);
       onClose();
     }
-  }, [playlists, song, user?.id, onAddToPlaylists, onClose]);
-
+  }, [
+    playlists,
+    song,
+    user?.id,
+    onAddToPlaylists,
+    onClose,
+    notifyPlaylistUpdate,
+  ]);
   const filteredPlaylists = playlists.filter((playlist) =>
-    playlist.name.toLowerCase().includes(searchQuery.toLowerCase())
+    (playlist.name || "").toLowerCase().includes(searchQuery.toLowerCase())
   );
+  const renderPlaylistItem = ({ item }: { item: PlaylistItem }) => {
+    if (!item || !item.id || !item.name) {
+      console.warn("⚠️ Invalid playlist item:", item);
+      return null;
+    }
 
-  const renderPlaylistItem = ({ item }: { item: PlaylistItem }) => (
-    <TouchableOpacity
-      style={styles.playlistItem}
-      onPress={() => handlePlaylistToggle(item.id)}
-      activeOpacity={0.7}
-    >
-      {/* Playlist Icon/Cover */}
-      <View style={styles.playlistIcon}>
-        {item.type === "liked" ? (
-          <View style={styles.likedIcon}>
-            <Ionicons name="heart" size={24} color="#FFFFFF" />
-          </View>
-        ) : (
-          <View style={styles.playlistCover}>
-            <ThemedText style={styles.playlistCoverText}>
-              {item.name.charAt(0).toUpperCase()}
-            </ThemedText>
-          </View>
-        )}
-      </View>
+    return (
+      <TouchableOpacity
+        style={styles.playlistItem}
+        onPress={() => handlePlaylistToggle(item.id)}
+        activeOpacity={0.7}
+      >
+        {/* Playlist Icon/Cover */}
+        <View style={styles.playlistIcon}>
+          {item.type === "liked" ? (
+            <View style={styles.likedIcon}>
+              <Ionicons name="heart" size={24} color="#FFFFFF" />
+            </View>
+          ) : (
+            <View style={styles.playlistCover}>
+              <ThemedText style={styles.playlistCoverText}>
+                {item.name.charAt(0).toUpperCase()}
+              </ThemedText>
+            </View>
+          )}
+        </View>
 
-      {/* Playlist Info */}
-      <View style={styles.playlistInfo}>
-        <ThemedText style={styles.playlistName} numberOfLines={1}>
-          {item.name}
-        </ThemedText>
-        <ThemedText style={styles.playlistCount}>
-          {item.songCount} {item.songCount === 1 ? "song" : "songs"}
-        </ThemedText>
-      </View>
+        {/* Playlist Info */}
+        <View style={styles.playlistInfo}>
+          <ThemedText style={styles.playlistName} numberOfLines={1}>
+            {item.name}
+          </ThemedText>
+          <ThemedText style={styles.playlistCount}>
+            {`${item.songCount || 0} ${
+              (item.songCount || 0) === 1 ? "song" : "songs"
+            }`}
+          </ThemedText>
+        </View>
 
-      {/* Checkbox */}
-      <View style={styles.checkbox}>
-        {item.isSelected ? (
-          <View style={styles.checkedBox}>
-            <Ionicons name="checkmark" size={16} color="#FFFFFF" />
-          </View>
-        ) : (
-          <View style={styles.uncheckedBox} />
-        )}
-      </View>
-    </TouchableOpacity>
-  );
+        {/* Checkbox */}
+        <View style={styles.checkbox}>
+          {item.isSelected ? (
+            <View style={styles.checkedBox}>
+              <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+            </View>
+          ) : (
+            <View style={styles.uncheckedBox} />
+          )}
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   if (!visible) return null;
 
@@ -331,7 +464,9 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
             </View>
           ) : (
             <FlatList
-              data={filteredPlaylists}
+              data={filteredPlaylists.filter(
+                (item) => item && item.id && item.name
+              )}
               renderItem={renderPlaylistItem}
               keyExtractor={(item) => item.id}
               style={styles.playlistsList}
@@ -351,11 +486,11 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
             <TouchableOpacity
               style={[
                 styles.doneButton,
-                (selectedCount === 0 || isLoading) && styles.doneButtonDisabled,
+                (!hasChanges || isLoading) && styles.doneButtonDisabled,
               ]}
               onPress={handleDone}
               activeOpacity={0.8}
-              disabled={selectedCount === 0 || isLoading}
+              disabled={!hasChanges || isLoading}
             >
               {isLoading ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
@@ -363,7 +498,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
                 <ThemedText
                   style={[
                     styles.doneButtonText,
-                    selectedCount === 0 && styles.doneButtonTextDisabled,
+                    !hasChanges && styles.doneButtonTextDisabled,
                   ]}
                 >
                   Done
