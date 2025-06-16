@@ -22,6 +22,7 @@ import {
   SuggestionResponse,
   SuggestionFilters,
 } from "@/types/suggestions";
+import { resolveSongToUG, SongMetadata, UGSongMatch } from "@/lib/songResolver";
 
 // ========================================
 // SERVICE INTERFACE
@@ -60,6 +61,10 @@ export interface SuggestionServiceInterface {
   // General utility
   refreshSuggestions(userId?: string): Promise<void>;
   getSuggestionHistory(userId: string): Promise<SuggestionPlaylist[]>;
+
+  // Song resolution utility
+  resolveSongMetadataToUG(metadata: SongMetadata): Promise<UGSongMatch>;
+  resolveSongsToUG(songs: SongMetadata[]): Promise<UGSongMatch[]>;
 }
 
 // ========================================
@@ -175,6 +180,59 @@ export class SuggestionService implements SuggestionServiceInterface {
   async getSuggestionHistory(userId: string): Promise<SuggestionPlaylist[]> {
     // TODO: Implement suggestion history retrieval
     throw new Error("Method not implemented.");
+  }
+
+  // ========================================
+  // SONG RESOLUTION UTILITIES
+  // ========================================
+
+  async resolveSongMetadataToUG(metadata: SongMetadata): Promise<UGSongMatch> {
+    return resolveSongToUG(metadata.songName, metadata.artistName);
+  }
+
+  async resolveSongsToUG(songs: SongMetadata[]): Promise<UGSongMatch[]> {
+    const results: UGSongMatch[] = [];
+
+    for (const song of songs) {
+      try {
+        const result = await this.resolveSongMetadataToUG(song);
+        results.push(result);
+
+        // Add small delay to avoid rate limiting
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      } catch (error) {
+        results.push({
+          success: false,
+          confidence: 0,
+          searchQuery: `${song.artistName} ${song.songName}`,
+          error: error instanceof Error ? error.message : "Unknown error",
+        });
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Helper to convert external API song data to UG suggestions
+   */
+  async convertExternalSongsToSuggestions(
+    externalSongs: SongMetadata[]
+  ): Promise<SuggestionSong[]> {
+    const resolvedSongs = await this.resolveSongsToUG(externalSongs);
+
+    return resolvedSongs
+      .filter((resolved) => resolved.success && resolved.song)
+      .map((resolved) => ({
+        id: resolved.song!.id,
+        song_name: resolved.song!.song_name,
+        artist_name: resolved.song!.artist_name,
+        tab_url: resolved.song!.tab_url,
+        type: resolved.song!.type,
+        votes: resolved.song!.votes,
+        rating: resolved.song!.rating,
+        difficulty: resolved.song!.difficulty,
+      }));
   }
 
   // ========================================

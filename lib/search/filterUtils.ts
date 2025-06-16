@@ -74,15 +74,16 @@ export const mergeSuggestions = (
  */
 export const filterResults = (results: SearchResult[]): SearchResult[] => {
   if (!results || !results.length) return [];
-
   // Filter out results where:
   // 1. tab_url starts with "https://www.ultimate-guitar.com/pro"
   // 2. type is "Official"
+  // 3. type is "Pro"
   const filteredResults = results.filter((result: SearchResult) => {
     return !(
       (result.tab_url &&
         result.tab_url.startsWith("https://www.ultimate-guitar.com/pro")) ||
-      result.type === "Official"
+      result.type === "Official" ||
+      result.type === "Pro"
     );
   });
 
