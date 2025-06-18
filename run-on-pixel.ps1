@@ -3,9 +3,9 @@
 # To find your phone's IP: Settings → Wi-Fi → Tap connected network → Look for IP address
 # $deviceIP = "192.168.1.152"  # Diranga 2 Wi-Fi
 # $deviceIP = "132.69.204.20"   # University Wi-Fi
-# $deviceIP = "192.168.1.117"   # Mom's Home Wi-Fi
+$deviceIP = "192.168.1.118"   # Mom's Home Wi-Fi
 # $deviceIP = "192.168.1.126"   # Dad's Home Wi-Fi
-$deviceIP = "192.168.31.157"   # May's Home Wi-Fi
+# $deviceIP = "192.168.31.157"   # May's Home Wi-Fi
 
 $adbPath = "adb"
 
