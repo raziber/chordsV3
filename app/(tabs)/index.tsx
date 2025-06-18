@@ -12,6 +12,11 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { resolveSongToUG } from "@/lib/songResolver";
+import {
+  getTopSearchResult,
+  deepSearch,
+  batchSearchTopResults,
+} from "@/lib/search";
 
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -40,6 +45,63 @@ export default function HomeScreen() {
       Alert.alert("Error ❌", `Test failed with error: ${error}`, [
         { text: "OK" },
       ]);
+    }
+  };
+
+  const testGetTopSearchResult = async () => {
+    console.log("🧪 Testing getTopSearchResult...");
+    try {
+      const result = await getTopSearchResult("Hotel California");
+      console.log("✅ getTopSearchResult result:", result);
+      if (result) {
+        console.log(`Found: ${result.song_name} by ${result.artist_name}`);
+        console.log(`Type: ${result.type}, Votes: ${result.votes}`);
+        console.log(`URL: ${result.tab_url}`);
+      } else {
+        console.log("❌ No result found");
+      }
+    } catch (error) {
+      console.error("❌ getTopSearchResult failed:", error);
+    }
+  };
+
+  const testDeepSearch = async () => {
+    console.log("🧪 Testing deepSearch...");
+    try {
+      const results = await deepSearch("Stairway to Heaven", 3, 2);
+      console.log(`✅ deepSearch found ${results.length} results:`);
+      results.slice(0, 5).forEach((result, index) => {
+        console.log(
+          `${index + 1}. ${result.song_name} by ${result.artist_name} (${
+            result.votes
+          } votes)`
+        );
+      });
+      if (results.length > 5) {
+        console.log(`... and ${results.length - 5} more results`);
+      }
+    } catch (error) {
+      console.error("❌ deepSearch failed:", error);
+    }
+  };
+
+  const testBatchSearchTopResults = async () => {
+    console.log("🧪 Testing batchSearchTopResults...");
+    try {
+      const terms = ["Wonderwall", "Hotel California", "Bohemian Rhapsody"];
+      const results = await batchSearchTopResults(terms, {
+        maxConcurrentSearches: 2,
+      });
+      console.log(`✅ batchSearchTopResults found ${results.length} results:`);
+      results.forEach((result, index) => {
+        console.log(
+          `${index + 1}. ${result.song_name} by ${result.artist_name} (${
+            result.votes
+          } votes)`
+        );
+      });
+    } catch (error) {
+      console.error("❌ batchSearchTopResults failed:", error);
     }
   };
 
@@ -78,6 +140,41 @@ export default function HomeScreen() {
           </ThemedText>
         </TouchableOpacity>
       </ThemedView>
+
+      <ThemedView style={styles.stepContainer}>
+        <ThemedText type="subtitle">🔍 Test Search Functions</ThemedText>
+        <ThemedText>
+          Test the new search functions. Check the console for output.
+        </ThemedText>
+
+        <TouchableOpacity
+          style={styles.testButton}
+          onPress={testGetTopSearchResult}
+        >
+          <ThemedText style={styles.testButtonText}>
+            Test Top Search Result
+          </ThemedText>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.testButton, { backgroundColor: "#28A745" }]}
+          onPress={testDeepSearch}
+        >
+          <ThemedText style={styles.testButtonText}>
+            Test Deep Search
+          </ThemedText>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.testButton, { backgroundColor: "#FD7E14" }]}
+          onPress={testBatchSearchTopResults}
+        >
+          <ThemedText style={styles.testButtonText}>
+            Test Batch Search
+          </ThemedText>
+        </TouchableOpacity>
+      </ThemedView>
+
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>
