@@ -53,19 +53,8 @@ assets/
   Located in: `sandbox/`  
   Used for random testing scripts and experiments
 - **Index files (`index.ts`)**:  
-  ✅ Use `index.ts` files to re-export from folders that contain reusable groups, such as:
-  - `components/`
-  - `hooks/`
-  - `services/`
-  - `utils/`
-  - `constants/`
-    ❌ Do not use `index.ts` files in folders like:
-  - `config/`
-  - `types/`
-  - `assets/`
-  - `references/`
-  - `scripts/`
-    ➡ Purpose: simplify imports, provide a clean API for consumers, and centralize exports.
+  We do not use `index.ts` files in folders like `components/`, `hooks/`, `services/`, `utils/`, `constants/` — each file is imported directly for clarity.  
+  If in the future we group by feature (e.g. `features/profile/`), an `index.ts` may be used to simplify that feature's API.
 
 ## File Naming
 
@@ -128,15 +117,18 @@ Implements basic login method and error handling.
 - Use `StyleSheet.create` for styling
 - **No magic numbers or strings in code — define constants in a `constants/` file or locally within the file if very specific**
 
+## Terminal
+
+- Use PowerShell syntax in all generated or suggested commands.
+- Use `;` (semicolon) instead of `&&` when chaining commands.
+- Example:  
+  ✅ `cd "C:\Dev\Apps\Chords\V3\chordsV3"; npx tsc --noEmit --project .`  
+  ❌ Do not use: `cd "C:\Dev\Apps\Chords\V3\chordsV3" && npx tsc --noEmit --project .`
+
 ## Architecture
 
 - UI components stateless where possible — state via hooks, contexts, props
 - Business logic in services or hooks — not in components
-
-## Terminal
-
-- Use PowerShell syntax
-- Use `;` instead of `&&` when concatenating commands (e.g. `adb kill-server; adb start-server`)
 
 ## Scope
 

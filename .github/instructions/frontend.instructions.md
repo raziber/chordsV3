@@ -25,6 +25,8 @@ applyTo: "components/**/*.tsx"
 - Avoid business logic inside components; use services or utils
 - Prefer named exports (unless there's a good reason for default)
 - No magic numbers or strings — use constants where reasonable
+- Do not insert `{" "}` or empty text nodes **outside** of `<Text>` components — this causes warnings and breaks layout
+- Use `{" "}` inside `<Text>` **only when truly needed** for inline spacing — prefer `margin`, `padding`, `gap`, or proper JSX structure for layout spacing
 - Comment sections clearly with distinct headers (e.g. `// ======================= Hooks =======================`)
 
 ---
