@@ -84,6 +84,7 @@ assets/
 ## Terminal
 
 - use PowerShell syntax
+  - use ; instead of && when concatinating commands (eg. adb kill-server; adb start-server)
 
 ## Scope
 
