@@ -60,11 +60,11 @@ const TestButton = ({
 
 const SearchTestsSection = ({
   testGetTopSearchResult,
-  testDeepSearch,
+  testComprehensiveSearch,
   testBatchSearchTopResults,
 }: {
   testGetTopSearchResult: () => void;
-  testDeepSearch: () => void;
+  testComprehensiveSearch: () => void;
   testBatchSearchTopResults: () => void;
 }) => (
   <ThemedView style={styles.stepContainer}>
@@ -72,18 +72,15 @@ const SearchTestsSection = ({
     <ThemedText>
       Test the new search functions. Check the console for output.
     </ThemedText>
-
     <TestButton
       onPress={testGetTopSearchResult}
       title="Test Top Search Result"
     />
-
     <TestButton
-      onPress={testDeepSearch}
-      title="Test Deep Search"
+      onPress={testComprehensiveSearch}
+      title="Test Comprehensive Search"
       color={TEST_COLORS.success}
     />
-
     <TestButton
       onPress={testBatchSearchTopResults}
       title="Test Batch Search"
@@ -135,8 +132,11 @@ const GettingStartedSection = () => (
 // ======================= Main Component =======================
 export default function HomeScreen() {
   const { user } = useAuth();
-  const { testGetTopSearchResult, testDeepSearch, testBatchSearchTopResults } =
-    useTestFunctions();
+  const {
+    testGetTopSearchResult,
+    testComprehensiveSearch,
+    testBatchSearchTopResults,
+  } = useTestFunctions();
 
   return (
     <ParallaxScrollView
@@ -148,7 +148,7 @@ export default function HomeScreen() {
       <WelcomeSection user={user} />
       <SearchTestsSection
         testGetTopSearchResult={testGetTopSearchResult}
-        testDeepSearch={testDeepSearch}
+        testComprehensiveSearch={testComprehensiveSearch}
         testBatchSearchTopResults={testBatchSearchTopResults}
       />
       <GettingStartedSection />

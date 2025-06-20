@@ -5,7 +5,7 @@
 import { Alert } from "react-native";
 import {
   getTopSearchResult,
-  deepSearch,
+  comprehensiveSearch,
   batchSearchTopResults,
 } from "@/lib/search";
 
@@ -35,12 +35,15 @@ export const useTestFunctions = () => {
       console.error("❌ getTopSearchResult failed:", error);
     }
   };
-
-  const testDeepSearch = async () => {
-    console.log("🧪 Testing deepSearch...");
+  const testComprehensiveSearch = async () => {
+    console.log("🧪 Testing comprehensiveSearch...");
     try {
-      const results = await deepSearch(TEST_SONGS.stairwayToHeaven, 3, 2);
-      console.log(`✅ deepSearch found ${results.length} results:`);
+      const results = await comprehensiveSearch(
+        TEST_SONGS.stairwayToHeaven,
+        3,
+        2
+      );
+      console.log(`✅ comprehensiveSearch found ${results.length} results:`);
 
       results.slice(0, 5).forEach((result, index) => {
         console.log(
@@ -54,7 +57,7 @@ export const useTestFunctions = () => {
         console.log(`... and ${results.length - 5} more results`);
       }
     } catch (error) {
-      console.error("❌ deepSearch failed:", error);
+      console.error("❌ comprehensiveSearch failed:", error);
     }
   };
 
@@ -82,7 +85,7 @@ export const useTestFunctions = () => {
   };
   return {
     testGetTopSearchResult,
-    testDeepSearch,
+    testComprehensiveSearch,
     testBatchSearchTopResults,
   };
 };

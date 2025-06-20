@@ -2,7 +2,10 @@
 export { searchMultiplePagesParallel } from "./newPerformSearch";
 
 // User-facing search actions
-export { getTopSearchResult, deepSearch } from "./searchActions";
+export {
+  getTopSearchResult,
+  comprehensiveSearch,
+} from "@/services/basicSearchService";
 
 // Batch search operations
 export { batchSearchTopResults, type BatchSearchOptions } from "./batchSearch";

@@ -1,5 +1,5 @@
 import { searchMultiplePagesParallel } from "./newPerformSearch";
-import { getTopSearchResult } from "./searchActions";
+import { getTopSearchResult } from "@/services/basicSearchService";
 import { SearchResult } from "@/types/search";
 
 /**

@@ -18,7 +18,7 @@ This guide covers all search functionality in the Chords app, including search f
 
 The search system consists of three main modules:
 
-- **`searchActions.ts`** - User-facing search actions
+- **`basicSearchService.ts`** - Basic search service with quick and comprehensive search actions
 - **`batchSearch.ts`** - Batch operations for multiple searches
 - **`index.ts`** - Unified exports for easy importing
 
@@ -34,7 +34,7 @@ import {
 } from "@/lib/search";
 ```
 
-### Search Actions (`searchActions.ts`)
+### Basic Search Service (`basicSearchService.ts`)
 
 #### `getTopSearchResult(term: string)`
 
