@@ -4,10 +4,10 @@ applyTo: "components/**/*.tsx"
 
 # Frontend (UI) Instructions
 
-- Use React Native functional components + hooks; do not use class components
-- Place files in `components/`
-- Props must be fully typed — no implicit `any`
-- UI components stateless where possible — get data via props
-- State belongs in hooks, contexts, or parent components
+- Use functional components + hooks; no class components
+- Name: `PascalCase.tsx` (e.g. `LoginScreen.tsx`, `Button.tsx`)
+- Props fully typed — no implicit `any`
+- Components stateless where possible; data via props
+- State belongs in hooks, contexts, or parents
 - Break components into subcomponents if over 50 lines
 - Use `StyleSheet.create` for styling
