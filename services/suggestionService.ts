@@ -22,7 +22,8 @@ import {
   SuggestionResponse,
   SuggestionFilters,
 } from "@/types/suggestions";
-import { resolveSongToUG, SongMetadata, UGSongMatch } from "@/lib/songResolver";
+import { resolveSongToUG, SongMatch } from "@/lib/songResolver";
+import { SongMetadata } from "@/types/song";
 
 // ========================================
 // SERVICE INTERFACE
@@ -61,10 +62,9 @@ export interface SuggestionServiceInterface {
   // General utility
   refreshSuggestions(userId?: string): Promise<void>;
   getSuggestionHistory(userId: string): Promise<SuggestionPlaylist[]>;
-
   // Song resolution utility
-  resolveSongMetadataToUG(metadata: SongMetadata): Promise<UGSongMatch>;
-  resolveSongsToUG(songs: SongMetadata[]): Promise<UGSongMatch[]>;
+  resolveSongMetadataToUG(metadata: SongMetadata): Promise<SongMatch>;
+  resolveSongsToUG(songs: SongMetadata[]): Promise<SongMatch[]>;
 }
 
 // ========================================
@@ -181,17 +181,16 @@ export class SuggestionService implements SuggestionServiceInterface {
     // TODO: Implement suggestion history retrieval
     throw new Error("Method not implemented.");
   }
-
   // ========================================
   // SONG RESOLUTION UTILITIES
   // ========================================
 
-  async resolveSongMetadataToUG(metadata: SongMetadata): Promise<UGSongMatch> {
-    return resolveSongToUG(metadata.songName, metadata.artistName);
+  async resolveSongMetadataToUG(metadata: SongMetadata): Promise<SongMatch> {
+    return resolveSongToUG(metadata.title, metadata.artist);
   }
 
-  async resolveSongsToUG(songs: SongMetadata[]): Promise<UGSongMatch[]> {
-    const results: UGSongMatch[] = [];
+  async resolveSongsToUG(songs: SongMetadata[]): Promise<SongMatch[]> {
+    const results: SongMatch[] = [];
 
     for (const song of songs) {
       try {
@@ -203,8 +202,6 @@ export class SuggestionService implements SuggestionServiceInterface {
       } catch (error) {
         results.push({
           success: false,
-          confidence: 0,
-          searchQuery: `${song.artistName} ${song.songName}`,
           error: error instanceof Error ? error.message : "Unknown error",
         });
       }
@@ -220,18 +217,20 @@ export class SuggestionService implements SuggestionServiceInterface {
     externalSongs: SongMetadata[]
   ): Promise<SuggestionSong[]> {
     const resolvedSongs = await this.resolveSongsToUG(externalSongs);
-
     return resolvedSongs
       .filter((resolved) => resolved.success && resolved.song)
       .map((resolved) => ({
-        id: resolved.song!.id,
+        id: `${resolved.song!.artist_name}_${resolved.song!.song_name}`.replace(
+          /\s+/g,
+          "_"
+        ),
         song_name: resolved.song!.song_name,
         artist_name: resolved.song!.artist_name,
         tab_url: resolved.song!.tab_url,
         type: resolved.song!.type,
         votes: resolved.song!.votes,
-        rating: resolved.song!.rating,
-        difficulty: resolved.song!.difficulty,
+        rating: 0, // Default since not available in SongMatch
+        difficulty: undefined, // Default since not available in SongMatch
       }));
   }
 
