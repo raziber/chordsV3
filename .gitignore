@@ -82,4 +82,4 @@ GoogleService-Info.plist
 # python venv
 __pycache__/
 *.pyc
-references/python_tests/venv/
+sandbox/python_tests/venv/
