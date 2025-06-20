@@ -23,10 +23,15 @@ const fetchSearchSinglePageHtml = async (
 ): Promise<string | null> => {
   const encodedSearchTerm = encodeURIComponent(term.trim());
   const searchUrl = `https://www.ultimate-guitar.com/search.php?search_type=title&page=${page}&value=${encodedSearchTerm}`;
-
   try {
     const response = await fetch(searchUrl);
     if (!response.ok) {
+      // 404 on pagination pages is normal - it means no more results
+      if (response.status === 404 && page > 1) {
+        console.log(`No more pages available (page ${page} returned 404)`);
+        return null;
+      }
+
       console.error(
         `Search request for page ${page} failed with status ${response.status}`
       );
