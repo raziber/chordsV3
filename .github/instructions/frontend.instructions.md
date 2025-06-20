@@ -25,7 +25,7 @@ applyTo: "components/**/*.tsx"
 - Avoid business logic inside components; use services or utils
 - Prefer named exports (unless there's a good reason for default)
 - No magic numbers or strings — use constants where reasonable
-- Do not insert `{" "}` or empty text nodes **outside** of `<Text>` components — this causes warnings and breaks layout
+- DO NOT insert `{" "}` or empty text nodes **outside** of `<Text>` components — this causes warnings and breaks layout - NEVER DO THIS
 - Use `{" "}` inside `<Text>` **only when truly needed** for inline spacing — prefer `margin`, `padding`, `gap`, or proper JSX structure for layout spacing
 - Best practice for handlers and effects:
   - Keep effects + handlers inside the component when they directly deal with local state, refs, or UI behavior, and are small and focused.

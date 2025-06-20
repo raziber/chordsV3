@@ -84,6 +84,12 @@ assets/
   - Include a proper heading inside collapsible sections so anchors work
 - Prefer linking between docs rather than duplicating content
 - **No auto-generated refactor or update `.md` files — report what you changed in the chat or commit message instead**
+- **Documentation integration:**
+  - When creating a new service, add an entry to `docs/services-guide.md`
+  - When creating a new hook, add an entry to `docs/hooks-guide.md`
+  - When creating a new context, add an entry to `docs/contexts-guide.md`
+  - When creating a new component, add an entry to `docs/components-guide.md` (if maintained)
+  - Each entry should include the file name, short description, and example usage if appropriate
 
 ## Git Standards
 
