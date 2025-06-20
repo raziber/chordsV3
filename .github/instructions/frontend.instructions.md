@@ -5,9 +5,69 @@ applyTo: "components/**/*.tsx"
 # Frontend (UI) Instructions
 
 - Use functional components + hooks; no class components
-- Name: `PascalCase.tsx` (e.g. `LoginScreen.tsx`, `Button.tsx`)
+- Name files using `PascalCase.tsx` (e.g., `LoginScreen.tsx`, `Button.tsx`)
 - Props fully typed — no implicit `any`
-- Components stateless where possible; data via props
-- State belongs in hooks, contexts, or parents
+- Components stateless where possible; data flows via props
+- State belongs in hooks, contexts, or parents — not inside random components
 - Break components into subcomponents if over 50 lines
-- Use `StyleSheet.create` for styling
+- Put `StyleSheet.create` at the bottom of the file
+- Organize file sections clearly:
+  - Imports
+  - Types/interfaces
+  - Constants/config (if needed)
+  - The main component:
+    - Hooks (if any)
+    - Handlers (event functions, logic)
+    - Render (JSX)
+  - Styles (at the bottom)
+  - Export (if not inline)
+- Use `StyleSheet.create` for styling — no inline styles unless absolutely necessary
+- Avoid business logic inside components; use services or utils
+- Prefer named exports (unless there's a good reason for default)
+- No magic numbers or strings — use constants where reasonable
+- Comment sections clearly with distinct headers (e.g. `// ======================= Hooks =======================`)
+
+---
+
+# Example
+
+```tsx
+// ======================= Imports =======================
+import React, { useState } from "react";
+import { View, Text, Button, StyleSheet } from "react-native";
+
+// ======================= Types =======================
+interface CounterScreenProps {
+  initialCount?: number;
+}
+
+// ======================= Component =======================
+export function CounterScreen({ initialCount = 0 }: CounterScreenProps) {
+  // ======================= Hooks =======================
+  const [count, setCount] = useState(initialCount);
+
+  // ======================= Handlers =======================
+  const handleIncrement = () => setCount((prev) => prev + 1);
+
+  // ======================= Render =======================
+  return (
+    <View style={styles.container}>
+      <Text style={styles.countText}>Count: {count}</Text>
+      <Button title="Increment" onPress={handleIncrement} />
+    </View>
+  );
+}
+
+// ======================= Styles =======================
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  countText: {
+    fontSize: 24,
+    marginBottom: 12,
+  },
+});
+```

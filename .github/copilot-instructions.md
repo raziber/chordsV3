@@ -44,13 +44,28 @@ assets/
   Located in: `references/` (e.g. `vision.md`)
 - Docs:  
   Located in: `docs/`  
+  **Docs directory is for project-level documentation only** — architecture, services guide, hooks guide, setup instructions.  
+  ❗ Do **not** put logs, refactor summaries, update reports, or auto-generated change notes in `docs/`.  
+  ❗ If you refactor or update code, explain what was done **in the chat or commit message — no `.md` files needed for this.**
   Use `kebab-case.md` naming (e.g. `architecture.md`, `services-guide.md`)  
-  Organize docs by topic (e.g. `services-guide.md`, `hooks-guide.md`)  
-  Inside each file, use clear headings to document specific services/hooks/contexts/components  
-  Do not tie doc filenames directly to individual code file names
+  Organize docs by topic — do not tie filenames directly to specific code files.
 - Sandbox:  
   Located in: `sandbox/`  
   Used for random testing scripts and experiments
+- **Index files (`index.ts`)**:  
+  ✅ Use `index.ts` files to re-export from folders that contain reusable groups, such as:
+  - `components/`
+  - `hooks/`
+  - `services/`
+  - `utils/`
+  - `constants/`
+    ❌ Do not use `index.ts` files in folders like:
+  - `config/`
+  - `types/`
+  - `assets/`
+  - `references/`
+  - `scripts/`
+    ➡ Purpose: simplify imports, provide a clean API for consumers, and centralize exports.
 
 ## File Naming
 
@@ -67,28 +82,29 @@ assets/
 - Include author line: `Author: Razi Berg`
 - Each function should have a docstring _only if it adds clarity_ — skip for simple, self-explanatory functions
 - Comments should be short, clear, and to the point — no unnecessary verbosity
+- Comment sections clearly with distinct headers (e.g. `// ======================= Handlers =======================`)
 
 ## Documentation
 
-- Markdown files (`.md`) live in `docs/` for main docs
+- Markdown files (`.md`) live in `docs/` for project-level documentation (e.g. architecture, guides, setup)
 - Local `README.md` allowed in large folders for structure explanation
-- Doc files use `kebab-case.md` naming
-- Group related topics (e.g. all services in `services-guide.md`)
+- Group related topics in guides (e.g. all services in `services-guide.md`)
 - For multi-topic files:
-- Add an index at the top linking to sections
-- Make each topic collapsible using `<details><summary>...</summary>...</details>`
-- Include a proper heading inside collapsible sections so anchors work
+  - Add an index at the top linking to sections
+  - Make each topic collapsible using `<details><summary>...</summary>...</details>`
+  - Include a proper heading inside collapsible sections so anchors work
 - Prefer linking between docs rather than duplicating content
+- **No auto-generated refactor or update `.md` files — report what you changed in the chat or commit message instead**
 
 ## Git Standards
 
 - When adding to Git (`git add`), only stage files that are directly part of what you just updated — do not add unrelated changes
 - Write commit messages that are:
-- Short (ideally under 50 characters for the subject line)
-- Clear and specific (e.g. `Add authService login logic`, `Fix button style`, `Update docs for hooks`)
-- In present tense (e.g. `Add`, `Fix`, `Update`, not `Added`, `Fixed`, `Updated`)
-- Avoid generic messages like `misc changes` or `update`
-- Optionally, add a body (one paragraph max) if additional context is truly needed
+  - Short (ideally under 50 characters for the subject line)
+  - Clear and specific (e.g. `Add authService login logic`, `Fix button style`, `Update docs for hooks`)
+  - In present tense (e.g. `Add`, `Fix`, `Update`, not `Added`, `Fixed`, `Updated`)
+  - Avoid generic messages like `misc changes` or `update`
+  - Optionally, add a body (one paragraph max) if additional context is truly needed
 - Example commit message:
 
 ```
@@ -110,6 +126,7 @@ Implements basic login method and error handling.
 - Functions: ideally 4–6 lines; split if longer
 - Components: break into subcomponents if over 50 lines
 - Use `StyleSheet.create` for styling
+- **No magic numbers or strings in code — define constants in a `constants/` file or locally within the file if very specific**
 
 ## Architecture
 
