@@ -12,6 +12,20 @@ This is a React Native TypeScript app. Follow these conventions:
 - Contexts in: `contexts/`
 - Hooks in: `hooks/`
 - Services in: `services/`
+- Documentation files in: `docs/`
+- Documentation file format: `.md` (Markdown)
+
+## Documentation conventions
+
+- All project documentation lives in the `docs/` directory
+- Each major part (components, services, contexts, hooks, architecture) has its own `.md` file
+- Optionally, add local `README.md` files in folders that are large or complex
+- Markdown files follow clean structure:
+  - Clear, short sections (max ~6 lines per section)
+  - Consistent headings
+  - Fenced code blocks for examples
+  - Use bullet lists where appropriate
+  - Prefer linking to related docs rather than duplicating content
 
 ## Naming Conventions
 
@@ -37,4 +51,4 @@ This is a React Native TypeScript app. Follow these conventions:
 
 ## Scope
 
-Applies to all `.ts`, `.tsx` files in this repo
+Applies to all `.ts`, `.tsx`, and `.md` files in this repo
