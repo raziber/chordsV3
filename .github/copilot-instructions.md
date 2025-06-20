@@ -121,9 +121,10 @@ Implements basic login method and error handling.
 
 - Use PowerShell syntax in all generated or suggested commands.
 - Use `;` (semicolon) instead of `&&` when chaining commands.
-- Example:  
-  ✅ `cd "C:\Dev\Apps\Chords\V3\chordsV3"; npx tsc --noEmit --project .`  
+- Example:
+  ✅ `cd "C:\Dev\Apps\Chords\V3\chordsV3"; npx tsc --noEmit --project .`
   ❌ Do not use: `cd "C:\Dev\Apps\Chords\V3\chordsV3" && npx tsc --noEmit --project .`
+- Always escape paths or arguments that include special characters like parentheses or spaces (e.g. `app/(tabs)/search.tsx` → `"app/(tabs)/search.tsx"`)
 
 ## Architecture
 
