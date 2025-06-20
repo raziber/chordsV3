@@ -16,6 +16,9 @@ This is a React Native TypeScript app. Follow these conventions:
   Located in: `utils/`
 - Config files: `camelCase.ts` (e.g. `firebaseConfig.ts`)  
   Located in: `config/`
+- Constants: `camelCase.ts` or `UPPER_SNAKE_CASE.ts` as appropriate  
+  Located in: `constants/`  
+  Example files: `colors.ts`, `spacing.ts`, `STRINGS.ts`
 - Types: `PascalCase.types.ts` or `domain.types.ts` (e.g. `User.types.ts`, `auth.types.ts`)  
   Located in: `types/`
 - Pages/screens:  
@@ -45,6 +48,9 @@ assets/
   Organize docs by topic (e.g. `services-guide.md`, `hooks-guide.md`)  
   Inside each file, use clear headings to document specific services/hooks/contexts/components  
   Do not tie doc filenames directly to individual code file names
+- Sandbox:  
+  Located in: `sandbox/`  
+  Used for random testing scripts and experiments
 
 ## File Naming
 
@@ -52,21 +58,15 @@ assets/
 - Constants: `UPPER_SNAKE_CASE`
 - Classes / components / contexts: `PascalCase`
 - File names match primary export (e.g. `AuthContext.tsx` exports `AuthContext`)
+- Constants files named for their content (e.g. `colors.ts`, `spacing.ts`, `STRINGS.ts`)
 - Env files: `.env`, `.env.example` in repo root
 
 ## Comments & Documentation Inside Code
 
 - Every file should begin with a short comment explaining what the file is and what it does
-- Example file header:
-
-```ts
-// This file defines the AuthContext for authentication state and actions.
-// Author: Razi Berg
-```
-
-- Author should always be listed as: `Razi Berg`
-- Each function should have a docstring _only if it adds clarity_ — if the function is simple and self-explanatory, skip the comment
-- All comments should be short, clear, and to the point — avoid unnecessary verbosity
+- Include author line: `Author: Razi Berg`
+- Each function should have a docstring _only if it adds clarity_ — skip for simple, self-explanatory functions
+- Comments should be short, clear, and to the point — no unnecessary verbosity
 
 ## Documentation
 
@@ -75,12 +75,31 @@ assets/
 - Doc files use `kebab-case.md` naming
 - Group related topics (e.g. all services in `services-guide.md`)
 - For multi-topic files:
-
-  - Add an index at the top linking to sections
-  - Make each topic collapsible using `<details><summary>...</summary>...</details>`
-  - Include a proper heading inside collapsible sections so anchors work
-
+- Add an index at the top linking to sections
+- Make each topic collapsible using `<details><summary>...</summary>...</details>`
+- Include a proper heading inside collapsible sections so anchors work
 - Prefer linking between docs rather than duplicating content
+
+## Git Standards
+
+- When adding to Git (`git add`), only stage files that are directly part of what you just updated — do not add unrelated changes
+- Write commit messages that are:
+- Short (ideally under 50 characters for the subject line)
+- Clear and specific (e.g. `Add authService login logic`, `Fix button style`, `Update docs for hooks`)
+- In present tense (e.g. `Add`, `Fix`, `Update`, not `Added`, `Fixed`, `Updated`)
+- Avoid generic messages like `misc changes` or `update`
+- Optionally, add a body (one paragraph max) if additional context is truly needed
+- Example commit message:
+
+```
+
+Add authService login logic
+
+Implements basic login method and error handling.
+
+```
+
+- Prefer small, focused commits over large, catch-all commits
 
 ## Code Style
 
@@ -100,8 +119,7 @@ assets/
 ## Terminal
 
 - Use PowerShell syntax
-
-  - Use `;` instead of `&&` when concatenating commands (e.g. `adb kill-server; adb start-server`)
+- Use `;` instead of `&&` when concatenating commands (e.g. `adb kill-server; adb start-server`)
 
 ## Scope
 
