@@ -40,8 +40,9 @@ assets/
 - References / project notes:
   Located in: `references/` (e.g. `vision.md`)
 - Docs:
-  Located in: `docs/`  
-  Use `.md` files, one per major topic (e.g. `services.md`, `architecture.md`, `components.md`)
+  Located in: `docs/`
+  Use `kebab-case.md`
+  Use `.md` files, one per major topic (e.g. `deployment-notes.md`, `architecture.md`, `components.md`)
 
 ## File Naming
 
