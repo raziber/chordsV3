@@ -3,7 +3,6 @@
  * Author: Razi Berg
  */
 import { Alert } from "react-native";
-import { resolveSongToUG } from "@/lib/songResolver";
 import {
   getTopSearchResult,
   deepSearch,
@@ -12,7 +11,6 @@ import {
 
 // ======================= Constants =======================
 const TEST_SONGS = {
-  wonderwall: { title: "Wonderwall", artist: "Oasis" },
   hotelCalifornia: "Hotel California",
   stairwayToHeaven: "Stairway to Heaven",
   batchTestSongs: ["Wonderwall", "Hotel California", "Bohemian Rhapsody"],
@@ -20,35 +18,6 @@ const TEST_SONGS = {
 
 // ======================= Hook =======================
 export const useTestFunctions = () => {
-  const testSongResolver = async () => {
-    console.log("🧪 Testing song resolver...");
-    try {
-      const { title, artist } = TEST_SONGS.wonderwall;
-      const result = await resolveSongToUG(title, artist);
-
-      if (result.success && result.song) {
-        Alert.alert(
-          "Test Successful! ✅",
-          `Found: ${result.song.song_name} by ${result.song.artist_name}\n\n` +
-            `Type: ${result.song.type}\n` +
-            `Votes: ${result.song.votes}\n` +
-            `URL: ${result.song.tab_url}`,
-          [{ text: "Great!" }]
-        );
-      } else {
-        Alert.alert(
-          "Test Failed ❌",
-          result.error || "Could not find the song",
-          [{ text: "OK" }]
-        );
-      }
-    } catch (error) {
-      Alert.alert("Error ❌", `Test failed with error: ${error}`, [
-        { text: "OK" },
-      ]);
-    }
-  };
-
   const testGetTopSearchResult = async () => {
     console.log("🧪 Testing getTopSearchResult...");
     try {
@@ -111,9 +80,7 @@ export const useTestFunctions = () => {
       console.error("❌ batchSearchTopResults failed:", error);
     }
   };
-
   return {
-    testSongResolver,
     testGetTopSearchResult,
     testDeepSearch,
     testBatchSearchTopResults,

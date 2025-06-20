@@ -58,21 +58,6 @@ const TestButton = ({
   </TouchableOpacity>
 );
 
-const SongResolverTestSection = ({
-  testSongResolver,
-}: {
-  testSongResolver: () => void;
-}) => (
-  <ThemedView style={styles.stepContainer}>
-    <ThemedText type="subtitle">🧪 Test Song Resolver</ThemedText>
-    <ThemedText>
-      Test the simplified song resolver with "Wonderwall" by Oasis. It will
-      search Ultimate Guitar and return the highest-voted chords result.
-    </ThemedText>
-    <TestButton onPress={testSongResolver} title='Find "Wonderwall" by Oasis' />
-  </ThemedView>
-);
-
 const SearchTestsSection = ({
   testGetTopSearchResult,
   testDeepSearch,
@@ -150,12 +135,8 @@ const GettingStartedSection = () => (
 // ======================= Main Component =======================
 export default function HomeScreen() {
   const { user } = useAuth();
-  const {
-    testSongResolver,
-    testGetTopSearchResult,
-    testDeepSearch,
-    testBatchSearchTopResults,
-  } = useTestFunctions();
+  const { testGetTopSearchResult, testDeepSearch, testBatchSearchTopResults } =
+    useTestFunctions();
 
   return (
     <ParallaxScrollView
@@ -165,7 +146,6 @@ export default function HomeScreen() {
       }
     >
       <WelcomeSection user={user} />
-      <SongResolverTestSection testSongResolver={testSongResolver} />
       <SearchTestsSection
         testGetTopSearchResult={testGetTopSearchResult}
         testDeepSearch={testDeepSearch}
