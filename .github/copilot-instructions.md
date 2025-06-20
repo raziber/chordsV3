@@ -54,6 +54,20 @@ assets/
 - File names match primary export (e.g. `AuthContext.tsx` exports `AuthContext`)
 - Env files: `.env`, `.env.example` in repo root
 
+## Comments & Documentation Inside Code
+
+- Every file should begin with a short comment explaining what the file is and what it does
+- Example file header:
+
+```ts
+// This file defines the AuthContext for authentication state and actions.
+// Author: Razi Berg
+```
+
+- Author should always be listed as: `Razi Berg`
+- Each function should have a docstring _only if it adds clarity_ — if the function is simple and self-explanatory, skip the comment
+- All comments should be short, clear, and to the point — avoid unnecessary verbosity
+
 ## Documentation
 
 - Markdown files (`.md`) live in `docs/` for main docs
@@ -61,9 +75,11 @@ assets/
 - Doc files use `kebab-case.md` naming
 - Group related topics (e.g. all services in `services-guide.md`)
 - For multi-topic files:
+
   - Add an index at the top linking to sections
   - Make each topic collapsible using `<details><summary>...</summary>...</details>`
   - Include a proper heading inside collapsible sections so anchors work
+
 - Prefer linking between docs rather than duplicating content
 
 ## Code Style
@@ -83,8 +99,9 @@ assets/
 
 ## Terminal
 
-- use PowerShell syntax
-  - use ; instead of && when concatinating commands (eg. adb kill-server; adb start-server)
+- Use PowerShell syntax
+
+  - Use `;` instead of `&&` when concatenating commands (e.g. `adb kill-server; adb start-server`)
 
 ## Scope
 
