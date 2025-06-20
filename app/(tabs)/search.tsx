@@ -33,6 +33,7 @@ import { usePlaylistContext } from "@/contexts/PlaylistContext";
 // Services
 import DatabaseService from "@/services/databaseService";
 import { PlaylistService } from "@/services/playlistService";
+import { SearchHistoryService } from "@/services/searchHistoryService";
 
 // Utilities
 import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
@@ -184,30 +185,13 @@ export default function SearchScreen() {
             searchInputRef.current.blur();
           }
         },
-      });
-
-      // Add search to history for logged-in users
+      }); // Add search to history for logged-in users
       if (user?.id && term.trim()) {
-        try {
-          setTimeout(async () => {
-            const resultCount = await new Promise<number>((resolve) => {
-              setTimeout(() => {
-                setTabResults((currentResults) => {
-                  resolve(currentResults.length);
-                  return currentResults;
-                });
-              }, 100);
-            });
-
-            await DatabaseService.addSearchHistory(
-              user.id,
-              term.trim(),
-              resultCount
-            );
-          }, 500);
-        } catch (error) {
-          console.error("❌ Error saving search history:", error);
-        }
+        await SearchHistoryService.saveSearchWithResultCount(
+          user.id,
+          term.trim(),
+          setTabResults
+        );
       }
     },
     [user?.id]
