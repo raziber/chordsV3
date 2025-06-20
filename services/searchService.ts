@@ -5,7 +5,7 @@
  */
 
 import { SearchResult, TabResult } from "@/types/search";
-import { filterResults } from "./filterUtils";
+import { filterResults } from "@/lib/search/filterUtils";
 import {
   buildSearchUrl,
   parseSearchResponse,

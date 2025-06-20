@@ -37,7 +37,7 @@ import { SearchHistoryService } from "@/services/searchHistoryService";
 // Utilities
 import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
-import { performSearch } from "@/lib/search/performSearch";
+import { performSearch } from "@/services/searchService";
 import { fetchTabData } from "@/lib/search/fetchTabData";
 
 // Types
