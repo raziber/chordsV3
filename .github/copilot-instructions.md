@@ -35,14 +35,16 @@ assets/
 
 ```
 
-- Scripts:
+- Scripts:  
   Located in: `scripts/` (e.g. `run-on-pixel.ps1`)
-- References / project notes:
+- References / project notes:  
   Located in: `references/` (e.g. `vision.md`)
-- Docs:
-  Located in: `docs/`
-  Use `kebab-case.md`
-  Use `.md` files, one per major topic (e.g. `deployment-notes.md`, `architecture.md`, `components.md`)
+- Docs:  
+  Located in: `docs/`  
+  Use `kebab-case.md` naming (e.g. `architecture.md`, `services-guide.md`)  
+  Organize docs by topic (e.g. `services-guide.md`, `hooks-guide.md`)  
+  Inside each file, use clear headings to document specific services/hooks/contexts/components  
+  Do not tie doc filenames directly to individual code file names
 
 ## File Naming
 
@@ -56,6 +58,13 @@ assets/
 
 - Markdown files (`.md`) live in `docs/` for main docs
 - Local `README.md` allowed in large folders for structure explanation
+- Doc files use `kebab-case.md` naming
+- Group related topics (e.g. all services in `services-guide.md`)
+- For multi-topic files:
+  - Add an index at the top linking to sections
+  - Make each topic collapsible using `<details><summary>...</summary>...</details>`
+  - Include a proper heading inside collapsible sections so anchors work
+- Prefer linking between docs rather than duplicating content
 
 ## Code Style
 
@@ -71,6 +80,10 @@ assets/
 
 - UI components stateless where possible — state via hooks, contexts, props
 - Business logic in services or hooks — not in components
+
+## Terminal
+
+- use PowerShell syntax
 
 ## Scope
 
