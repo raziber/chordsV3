@@ -1,3 +1,6 @@
+// Search screen component for discovering and interacting with songs
+// Author: Razi Berg
+
 import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   StyleSheet,
@@ -22,64 +25,77 @@ import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { SongItem } from "@/components/SongItem";
 
-// Utilities and hooks
+// Hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useAuth } from "@/contexts/AuthContext";
+import { usePlaylistContext } from "@/contexts/PlaylistContext";
+
+// Services
+import DatabaseService from "@/services/databaseService";
+import { PlaylistService } from "@/services/playlistService";
+
+// Utilities
 import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
 import { performSearch } from "@/lib/search/performSearch";
 import { fetchTabData } from "@/lib/search/fetchTabData";
-// Services
-import DatabaseService from "@/services/databaseService";
-import { PlaylistService } from "@/services/playlistService";
-import { useAuth } from "@/contexts/AuthContext";
-import { usePlaylistContext } from "@/contexts/PlaylistContext";
 
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
 import { Song } from "@/types/song";
 
+// Constants
 const DEBOUNCE_DELAY = 500;
 
 export default function SearchScreen() {
-  // Get the current user from auth context
+  // ======================= Hooks =======================
   const { user } = useAuth();
-
-  // Get playlist update notifications
   const { notifyPlaylistUpdate } = usePlaylistContext();
 
-  // State
+  // ======================= Refs =======================
+  const searchInputRef = useRef<TextInput>(null);
+
+  // ======================= Theme Colors =======================
+  const backgroundColor = useThemeColor({}, "background");
+  const textColor = useThemeColor({}, "text");
+  const placeholderColor = useThemeColor({}, "tabIconDefault");
+  const accentColor = useThemeColor({}, "tint");
+
+  // ======================= State =======================
+  // Search state
   const [searchText, setSearchText] = useState("");
+  const [isInputFocused, setIsInputFocused] = useState(false);
+
+  // Suggestions state
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [lastValidSuggestions, setLastValidSuggestions] = useState<
     Suggestion[]
   >([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [lastRequestedTerm, setLastRequestedTerm] = useState("");
-  const [searchResults, setSearchResults] = useState<string | null>(null);
-  const [parsedResults, setParsedResults] = useState<string | null>(null);
+
+  // Search results state
   const [tabResults, setTabResults] = useState<TabResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
-  const [isInputFocused, setIsInputFocused] = useState(false);
-  const [selectedSong, setSelectedSong] = useState<Song | null>(null);
-  const [isLoadingTab, setIsLoadingTab] = useState(false);
-  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
-  const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set()); // Track liked songs
-  const [successMessage, setSuccessMessage] = useState<string | null>(null); // Track success messages
+  const [searchResults, setSearchResults] = useState<string | null>(null);
+  const [parsedResults, setParsedResults] = useState<string | null>(null);
 
-  // Song options modal state
+  // Modal state
+  const [selectedSong, setSelectedSong] = useState<Song | null>(null);
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
   const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
   const [selectedSongForOptions, setSelectedSongForOptions] =
     useState<TabResult | null>(null);
 
-  // Reference to the TextInput for keyboard management
-  const searchInputRef = useRef<TextInput>(null);
+  // Loading and feedback state
+  const [isLoadingTab, setIsLoadingTab] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Theme colors
-  const backgroundColor = useThemeColor({}, "background");
-  const textColor = useThemeColor({}, "text");
-  const placeholderColor = useThemeColor({}, "tabIconDefault");
-  const accentColor = useThemeColor({}, "tint");
+  // User data state
+  const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set());
+
+  // ======================= Effects =======================
   // Load liked songs when user changes
   useEffect(() => {
     const loadLikedSongs = async () => {
@@ -90,7 +106,6 @@ export default function SearchScreen() {
 
       try {
         console.log("🔄 Loading liked songs for user:", user.name);
-        // Use DatabaseService for better performance
         const likedIds = await DatabaseService.getLikedSongIds(user.id);
         setLikedSongIds(likedIds);
       } catch (error) {
@@ -102,19 +117,8 @@ export default function SearchScreen() {
     loadLikedSongs();
   }, [user?.id]);
 
-  const handleClearSearch = useCallback(() => {
-    setSearchText("");
-    setSuggestions([]);
-    setTabResults([]);
-    // searchResults and parsedResults are managed by performSearch,
-    // but clearing them here if needed would be:
-    // setSearchResults(null);
-    // setParsedResults(null);
-    setError(null); // Clear any previous errors
-    searchInputRef.current?.focus();
-  }, []);
-
-  // Custom hook to handle fetching suggestions
+  // ======================= Handlers =======================
+  // Fetch suggestions with debouncing
   const fetchSuggestionsHandler = useCallback(
     async (term: string) => {
       await fetchSuggestions(term, lastRequestedTerm, lastValidSuggestions, {
@@ -127,7 +131,47 @@ export default function SearchScreen() {
     },
     [lastRequestedTerm, lastValidSuggestions]
   );
-  // Function to perform the actual search and get results
+
+  // Debounced search for suggestions
+  useEffect(() => {
+    if (!searchText.trim()) {
+      setSuggestions([]);
+      return;
+    }
+
+    const debounceTimeout = setTimeout(() => {
+      fetchSuggestionsHandler(searchText.trim());
+    }, DEBOUNCE_DELAY);
+
+    return () => clearTimeout(debounceTimeout);
+  }, [searchText, fetchSuggestionsHandler]);
+
+  // Clear search input and results
+  const handleClearSearch = useCallback(() => {
+    setSearchText("");
+    setSuggestions([]);
+    setTabResults([]);
+    setError(null);
+    searchInputRef.current?.focus();
+  }, []);
+
+  // Handle input text changes
+  const handleSearchInputChange = useCallback(
+    (text: string) => {
+      setSearchText(text);
+      setError(null);
+
+      if (!text.trim()) {
+        setSuggestions([]);
+      } else {
+        const filtered = filterPreviousSuggestions(lastValidSuggestions, text);
+        setSuggestions(filtered);
+      }
+    },
+    [lastValidSuggestions]
+  );
+
+  // Perform search and get results
   const performActualSearch = useCallback(
     async (term: string) => {
       await performSearch(term, {
@@ -145,10 +189,8 @@ export default function SearchScreen() {
       // Add search to history for logged-in users
       if (user?.id && term.trim()) {
         try {
-          // Get the number of results to store with the search
           setTimeout(async () => {
             const resultCount = await new Promise<number>((resolve) => {
-              // Wait a moment for tabResults to be updated
               setTimeout(() => {
                 setTabResults((currentResults) => {
                   resolve(currentResults.length);
@@ -165,13 +207,27 @@ export default function SearchScreen() {
           }, 500);
         } catch (error) {
           console.error("❌ Error saving search history:", error);
-          // Don't throw - this is non-critical
         }
       }
     },
     [user?.id]
   );
-  // Handle tab result selection
+
+  // Handle suggestion selection
+  const handleSuggestionSelect = useCallback(
+    (suggestion: Suggestion) => {
+      setSearchText(suggestion.text);
+
+      if (searchInputRef.current) {
+        searchInputRef.current.focus();
+      }
+
+      performActualSearch(suggestion.text);
+    },
+    [performActualSearch]
+  );
+
+  // Handle tab result selection and load tab data
   const handleTabResultPress = useCallback(
     async (item: TabResult) => {
       if (!item.tab_url) {
@@ -183,7 +239,6 @@ export default function SearchScreen() {
       setError(null);
 
       try {
-        // Call the new function to fetch and parse tab data
         const song = await fetchTabData(item.tab_url);
 
         if (song) {
@@ -202,7 +257,6 @@ export default function SearchScreen() {
               });
             } catch (error) {
               console.error("❌ Error adding to recently played:", error);
-              // Don't throw - this is non-critical
             }
           }
         } else {
@@ -215,7 +269,9 @@ export default function SearchScreen() {
       }
     },
     [user?.id]
-  ); // Handle adding/removing song to/from liked songs
+  );
+
+  // Handle adding/removing songs from liked songs
   const handleAddToLikedSongs = useCallback(
     async (item: TabResult) => {
       if (!user?.id) {
@@ -229,7 +285,6 @@ export default function SearchScreen() {
         const isCurrentlyLiked = likedSongIds.has(songId);
 
         if (isCurrentlyLiked) {
-          // Remove from liked songs
           console.log("🗑️ Removing from liked songs:", item.song_name);
           const success = await DatabaseService.removeFromLikedSongs(
             user.id,
@@ -245,7 +300,6 @@ export default function SearchScreen() {
             notifyPlaylistUpdate();
           }
         } else {
-          // Add to liked songs
           console.log("🎵 Adding to liked songs:", item.song_name);
           const success = await DatabaseService.addToLikedSongs(user.id, item);
 
@@ -255,7 +309,6 @@ export default function SearchScreen() {
             notifyPlaylistUpdate();
           } else {
             console.log("ℹ️ Song was already in liked songs");
-            // Still update UI to reflect current state
             setLikedSongIds((prev) => new Set(prev).add(songId));
           }
         }
@@ -268,6 +321,7 @@ export default function SearchScreen() {
     [user?.id, likedSongIds, notifyPlaylistUpdate]
   );
 
+  // ======================= Modal Handlers =======================
   // Handle menu press to show options modal
   const handleMenuPress = useCallback((item: TabResult) => {
     setSelectedSongForOptions(item);
@@ -280,7 +334,7 @@ export default function SearchScreen() {
     setSelectedSongForOptions(null);
   }, []);
 
-  // Option handlers for the modal
+  // ======================= Song Option Handlers =======================
   const handleAddToPlaylist = useCallback((song: TabResult) => {
     console.log("🎵 Add to playlist:", song.song_name);
     // TODO: Implement add to playlist functionality
@@ -300,7 +354,6 @@ export default function SearchScreen() {
     console.log("📤 Share:", song.song_name);
     // TODO: Implement share functionality
   }, []);
-
   const handleDownload = useCallback((song: TabResult) => {
     console.log("💾 Download:", song.song_name);
     // TODO: Implement download functionality
@@ -311,55 +364,7 @@ export default function SearchScreen() {
     // TODO: Implement report functionality
   }, []);
 
-  // Debounced search to limit API calls
-  useEffect(() => {
-    if (!searchText.trim()) {
-      setSuggestions([]);
-      return;
-    }
-
-    const debounceTimeout = setTimeout(() => {
-      fetchSuggestionsHandler(searchText.trim());
-    }, DEBOUNCE_DELAY);
-
-    return () => clearTimeout(debounceTimeout);
-  }, [searchText, fetchSuggestionsHandler]);
-
-  // Handle input changes
-  const handleSearchInputChange = useCallback(
-    (text: string) => {
-      setSearchText(text);
-      setError(null);
-
-      if (!text.trim()) {
-        setSuggestions([]);
-      } else {
-        const filtered = filterPreviousSuggestions(lastValidSuggestions, text);
-        setSuggestions(filtered);
-      }
-    },
-    [lastValidSuggestions]
-  );
-
-  // Handle suggestion selection
-  const handleSuggestionSelect = useCallback(
-    (suggestion: Suggestion) => {
-      // console.log("Selected suggestion:", suggestion.text);
-
-      // Set the selected suggestion as the search text
-      setSearchText(suggestion.text);
-
-      // Ensure keyboard remains open on selection
-      if (searchInputRef.current) {
-        searchInputRef.current.focus();
-      }
-
-      // Perform the actual search with the selected suggestion
-      performActualSearch(suggestion.text);
-    },
-    [performActualSearch]
-  );
-
+  // ======================= Render Functions =======================
   const renderMainContent = () => {
     if (isSearching) {
       return (
@@ -369,6 +374,7 @@ export default function SearchScreen() {
         </ThemedView>
       );
     }
+
     if (error) {
       return (
         <ThemedView style={styles.centerContent}>
@@ -396,7 +402,6 @@ export default function SearchScreen() {
             const songId = DatabaseService.generateSongId(item);
             const isLiked = likedSongIds.has(songId);
 
-            // OPTION 1: Current complex approach using TabResultItem
             return (
               <TabResultItem
                 item={item}
@@ -406,32 +411,6 @@ export default function SearchScreen() {
                 onMenuPress={handleMenuPress}
               />
             );
-
-            // OPTION 2: Simplified approach using SongItem (uncomment to use)
-            // return (
-            //   <SongItem
-            //     item={item}
-            //     isLiked={isLiked}
-            //     onLikedChange={(song, liked) => {
-            //       const songId = DatabaseService.generateSongId(song);
-            //       if (liked) {
-            //         setLikedSongIds(prev => new Set(prev).add(songId));
-            //       } else {
-            //         setLikedSongIds(prev => {
-            //           const newSet = new Set(prev);
-            //           newSet.delete(songId);
-            //           return newSet;
-            //         });
-            //       }
-            //       notifyPlaylistUpdate();
-            //     }}
-            //     onError={(error) => setError(error)}
-            //     onAddToPlaylist={(song) => {
-            //       console.log("🎵 Add to playlist:", song.song_name);
-            //       // TODO: Implement add to playlist functionality
-            //     }}
-            //   />
-            // );
           }}
           ListHeaderComponent={
             <ThemedText style={styles.resultsTitle}>
@@ -443,7 +422,6 @@ export default function SearchScreen() {
       );
     }
 
-    // Not searching, no error, no tab results.
     return (
       <ThemedView style={styles.centerContent}>
         {searchText.trim() ? (
@@ -459,8 +437,8 @@ export default function SearchScreen() {
     const showOverlay =
       isInputFocused &&
       searchText.trim() !== "" &&
-      !isSearching && // Not when a main search is happening
-      (isLoading || suggestions.length > 0); // isLoading is for suggestions fetch
+      !isSearching &&
+      (isLoading || suggestions.length > 0);
 
     if (!showOverlay) {
       return null;
@@ -493,6 +471,7 @@ export default function SearchScreen() {
     );
   };
 
+  // ======================= Main Component =======================
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor }}>
       <KeyboardAvoidingView
@@ -501,7 +480,7 @@ export default function SearchScreen() {
         keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
       >
         <ThemedView style={styles.container}>
-          {/* Search input - always visible */}
+          {/* Search Input Section */}
           <View style={styles.searchBarContainer}>
             <View style={styles.searchInputWrapper}>
               <TextInput
@@ -528,15 +507,15 @@ export default function SearchScreen() {
             </View>
           </View>
 
-          {/* Main content area */}
+          {/* Main Content */}
           {renderMainContent()}
 
-          {/* Suggestions overlay */}
+          {/* Suggestions Overlay */}
           {renderSuggestionsOverlay()}
         </ThemedView>
       </KeyboardAvoidingView>
 
-      {/* Song Detail Modal */}
+      {/* Modals */}
       {selectedSong && (
         <SongDetailModal
           isVisible={isDetailModalVisible}
@@ -545,7 +524,6 @@ export default function SearchScreen() {
         />
       )}
 
-      {/* Song Options Modal */}
       {selectedSongForOptions && (
         <SongOptionsModal
           visible={isOptionsModalVisible}
@@ -563,6 +541,7 @@ export default function SearchScreen() {
   );
 }
 
+// ======================= Styles =======================
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -581,9 +560,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 16,
     fontSize: 16,
-    // fontFamily: "Inter_18pt-Regular", // Ensure this font is loaded if used
     borderWidth: 1,
-    borderColor: "#e0e0e0", // Consider using theme colors
+    borderColor: "#e0e0e0",
   },
   clearButton: {
     marginLeft: 8,
@@ -605,25 +583,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   errorText: {
-    color: "red", // Consider using theme color for errors
+    color: "red",
     textAlign: "center",
     paddingHorizontal: 16,
   },
   successText: {
-    color: "#34C759", // Green color for success messages
+    color: "#34C759",
     textAlign: "center",
     paddingHorizontal: 16,
     fontWeight: "500",
   },
   resultsTitle: {
     fontSize: 18,
-    // fontFamily: "Inter_18pt-Bold", // Ensure this font is loaded if used
-    fontWeight: "bold", // Fallback if custom font is not available
+    fontWeight: "bold",
     marginBottom: 8,
   },
   suggestionsContainer: {
     position: "absolute",
-    top: 66, // Just below the search input
+    top: 66,
     left: 16,
     right: 16,
     maxHeight: 485,
@@ -635,7 +612,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 5,
-    zIndex: 10, // Ensure suggestions are on top
+    zIndex: 10,
   },
   suggestionLoader: {
     paddingVertical: 20,
@@ -643,6 +620,6 @@ const styles = StyleSheet.create({
   noSuggestionsText: {
     padding: 10,
     textAlign: "center",
-    fontStyle: "italic", // Differentiate "no suggestions" text
+    fontStyle: "italic",
   },
 });
