@@ -32,7 +32,6 @@ import { usePlaylistContext } from "@/contexts/PlaylistContext";
 
 // Services
 import DatabaseService from "@/services/databaseService";
-import { PlaylistService } from "@/services/playlistService";
 import { SearchHistoryService } from "@/services/searchHistoryService";
 
 // Utilities
