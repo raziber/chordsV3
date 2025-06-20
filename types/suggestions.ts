@@ -1,9 +1,9 @@
 /**
- * Song Suggestion Interfaces
- *
- * This file defines interfaces for various types of song suggestions
- * that can be integrated throughout the app.
+ * Song suggestion interfaces for various types of music recommendations
+ * Author: Razi Berg
  */
+
+import { AlbumCover, ArtistCover } from "./search";
 
 // ========================================
 // CORE SUGGESTION TYPES
@@ -18,14 +18,8 @@ export interface SuggestionSong {
   votes?: number;
   rating?: number;
   difficulty?: string;
-  album_cover?: {
-    has_album_cover?: boolean;
-    web_album_cover?: string | { small?: string; [key: string]: any };
-  };
-  artist_cover?: {
-    has_artist_cover?: boolean;
-    web_artist_cover?: string | { small?: string; [key: string]: any };
-  };
+  album_cover?: AlbumCover;
+  artist_cover?: ArtistCover;
 }
 
 export interface SuggestionPlaylist {
@@ -89,8 +83,10 @@ export enum SuggestionType {
 // SEED DATA INTERFACES
 // ========================================
 
+export type SeedDataType = "song" | "artist" | "playlist" | "user_history";
+
 export interface SeedData {
-  type: "song" | "artist" | "playlist" | "user_history";
+  type: SeedDataType;
   songs?: SuggestionSong[];
   artistName?: string;
   playlistId?: string;
@@ -111,10 +107,12 @@ export interface HomescreenSuggestion {
   isVisible: boolean;
 }
 
+export type ChartType = "top_100" | "trending" | "new_releases";
+
 export interface ChartPlaylist extends SuggestionPlaylist {
   category: PlaylistCategory.GLOBAL_CHART | PlaylistCategory.REGIONAL_CHART;
   chartPosition?: number;
-  chartType: "top_100" | "trending" | "new_releases";
+  chartType: ChartType;
   region?: string; // e.g., "Israel", "Global", "US"
 }
 
@@ -124,11 +122,14 @@ export interface GenrePlaylist extends SuggestionPlaylist {
   subGenres?: string[];
 }
 
+export type MoodTempo = "slow" | "medium" | "fast";
+export type EnergyLevel = "low" | "medium" | "high";
+
 export interface MoodPlaylist extends SuggestionPlaylist {
   category: PlaylistCategory.MOOD_PLAYLIST;
   mood: string; // e.g., "chill", "energetic", "melancholic", "upbeat"
-  tempo?: "slow" | "medium" | "fast";
-  energy?: "low" | "medium" | "high";
+  tempo?: MoodTempo;
+  energy?: EnergyLevel;
 }
 
 // ========================================
@@ -155,13 +156,8 @@ export interface ArtistRadioSuggestion {
 // PERSONALIZED SUGGESTIONS
 // ========================================
 
-export interface PersonalizedSuggestion {
-  id: string;
-  type: SuggestionType.PERSONALIZED_PLAYLIST;
-  userId: string;
-  playlist: SuggestionPlaylist;
-  basedOn: PersonalizationFactors;
-}
+export type TimeOfDay = "morning" | "afternoon" | "evening" | "night";
+export type DayType = "weekday" | "weekend";
 
 export interface PersonalizationFactors {
   recentlyPlayed?: SuggestionSong[];
@@ -169,8 +165,16 @@ export interface PersonalizationFactors {
   mostPlayedArtists?: string[];
   playlistHistory?: string[];
   searchHistory?: string[];
-  timeOfDay?: "morning" | "afternoon" | "evening" | "night";
-  dayOfWeek?: "weekday" | "weekend";
+  timeOfDay?: TimeOfDay;
+  dayOfWeek?: DayType;
+}
+
+export interface PersonalizedSuggestion {
+  id: string;
+  type: SuggestionType.PERSONALIZED_PLAYLIST;
+  userId: string;
+  playlist: SuggestionPlaylist;
+  basedOn: PersonalizationFactors;
 }
 
 // ========================================
@@ -190,15 +194,6 @@ export interface PlaylistAdditionSuggestion {
 // API REQUEST/RESPONSE INTERFACES
 // ========================================
 
-export interface SuggestionRequest {
-  type: SuggestionType;
-  userId?: string;
-  seedData?: SeedData;
-  limit?: number;
-  region?: string;
-  filters?: SuggestionFilters;
-}
-
 export interface SuggestionFilters {
   genres?: string[];
   excludeGenres?: string[];
@@ -208,14 +203,25 @@ export interface SuggestionFilters {
   includeInstrumental?: boolean;
 }
 
+export interface SuggestionRequest {
+  type: SuggestionType;
+  userId?: string;
+  seedData?: SeedData;
+  limit?: number;
+  region?: string;
+  filters?: SuggestionFilters;
+}
+
+export interface SuggestionResponseMetadata {
+  totalResults: number;
+  page?: number;
+  hasMore?: boolean;
+  requestId: string;
+}
+
 export interface SuggestionResponse {
   success: boolean;
   data?: SuggestionPlaylist[] | SuggestionSong[];
   error?: string;
-  metadata?: {
-    totalResults: number;
-    page?: number;
-    hasMore?: boolean;
-    requestId: string;
-  };
+  metadata?: SuggestionResponseMetadata;
 }

@@ -1,8 +1,43 @@
-// Types for search functionality
+/**
+ * Types for search functionality - handles suggestions, search results, and tab data
+ * Author: Razi Berg
+ */
+
+// ========================================
+// CORE SEARCH TYPES
+// ========================================
+
 export interface Suggestion {
   id: string;
   text: string;
 }
+
+export type SearchEntityId = string | number;
+
+// ========================================
+// COVER IMAGE TYPES
+// ========================================
+
+export interface CoverImageData {
+  small?: string;
+  medium?: string;
+  large?: string;
+  [key: string]: string | undefined;
+}
+
+export interface AlbumCover {
+  has_album_cover: boolean;
+  web_album_cover?: string | CoverImageData;
+}
+
+export interface ArtistCover {
+  has_artist_cover: boolean;
+  web_artist_cover?: string | CoverImageData;
+}
+
+// ========================================
+// SEARCH RESULT INTERFACES
+// ========================================
 
 export interface ParsedSearchResult {
   id: string;
@@ -12,25 +47,24 @@ export interface ParsedSearchResult {
   rating?: number;
   votes?: number;
   url?: string;
-  [key: string]: any; // For any additional fields in the JSON
 }
 
 export interface SearchResult {
-  id?: string | number;
-  song_id?: string | number;
+  id?: SearchEntityId;
+  song_id?: SearchEntityId;
   song_name?: string;
-  artist_id?: string | number;
+  artist_id?: SearchEntityId;
   artist_name?: string;
   type?: string;
   tab_url?: string;
   marketing_type?: string;
   votes?: number;
   duration?: string;
-  [key: string]: any; // For other properties that may exist
 }
 
 export interface TabResult {
-  song_id?: string | number;
+  id?: SearchEntityId;
+  song_id?: SearchEntityId;
   tab_url?: string;
   votes?: number;
   song_name?: string;
@@ -38,13 +72,6 @@ export interface TabResult {
   type?: string;
   difficulty?: string;
   rating?: number;
-  album_cover?: {
-    has_album_cover?: boolean;
-    web_album_cover?: string | { small?: string; [key: string]: any };
-  };
-  artist_cover?: {
-    has_artist_cover?: boolean;
-    web_artist_cover?: string | { small?: string; [key: string]: any };
-  };
-  [key: string]: any; // For other properties
+  album_cover?: AlbumCover;
+  artist_cover?: ArtistCover;
 }

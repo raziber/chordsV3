@@ -1,6 +1,11 @@
 /**
- * Song data structure for storing tab information
+ * Song data structure for storing tab information and chord data
+ * Author: Razi Berg
  */
+
+// ========================================
+// CHORD AND TAB TYPES
+// ========================================
 
 export interface ChordData {
   root: string;
@@ -25,6 +30,29 @@ export interface TabString {
   length: number; // Total length of the tab line
   notes: TabNote[]; // Array of notes/frets on this string
 }
+
+export interface ChordShape {
+  id: string;
+  frets: number[];
+  fingers: number[];
+  type: string;
+  baseDisplayNote?: string;
+  fret?: number;
+  listCapos?: CapoInfo[];
+  noteIndex?: number;
+  notes?: number[];
+}
+
+export interface CapoInfo {
+  fret: number;
+  startString: number;
+  lastString: number;
+  finger: number;
+}
+
+// ========================================
+// SONG STRUCTURE TYPES
+// ========================================
 
 export interface LineModifiers {
   repeat?: number; // Number of times to repeat (from x2, x4, etc.)
@@ -52,9 +80,15 @@ export interface Tuning {
   index?: number;
 }
 
+// ========================================
+// SONG METADATA AND MAIN INTERFACE
+// ========================================
+
+export type EntityId = string | number;
+
 export interface SongMetadata {
-  songId?: string | number;
-  artistId?: string | number;
+  songId?: EntityId;
+  artistId?: EntityId;
   title: string;
   artist: string;
   creationDate?: string;
@@ -64,7 +98,7 @@ export interface SongMetadata {
   key?: string;
   tuning?: Tuning;
   type?: string;
-  version?: string | number;
+  version?: EntityId;
   sourceUrl: string;
   timeSignature?: string;
   tempo?: number;
@@ -78,39 +112,27 @@ export interface SongMetadata {
   userIq?: number;
 }
 
-export interface ChordShape {
-  id: string;
-  frets: number[];
-  fingers: number[];
-  type: string;
-  baseDisplayNote?: string;
-  fret?: number;
-  listCapos?: Array<{
-    fret: number;
-    startString: number;
-    lastString: number;
-    finger: number;
-  }>;
-  noteIndex?: number;
-  notes?: number[];
-}
-
 export interface Song {
   metadata: SongMetadata;
   preIntro?: string | null; // Optional pre-intro content
   sections: Section[];
   chordShapes?: Record<string, ChordShape[]>; // Chord name to array of chord shapes (applicature)
-  rawData?: any; // Store the original raw data for reference
+  rawData?: unknown; // Store the original raw data for reference
 }
 
-// Error handling for parsing
+// ========================================
+// ERROR HANDLING TYPES
+// ========================================
+
+export type ParsingErrorType =
+  | "UnclosedTag"
+  | "InvalidChordLine"
+  | "MalformedTabBlock"
+  | "InvalidSection"
+  | "GeneralParsingError";
+
 export interface ParsingError {
-  errorType:
-    | "UnclosedTag"
-    | "InvalidChordLine"
-    | "MalformedTabBlock"
-    | "InvalidSection"
-    | "GeneralParsingError";
+  errorType: ParsingErrorType;
   rawText: string;
   prompt: string;
 }
