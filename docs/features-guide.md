@@ -1,33 +1,48 @@
-# AddToPlaylistModal Database Integration - Complete Implementation
+# Features Guide
 
-## Overview
+This guide covers the implementation details and usage instructions for major features in the Chords app.
+
+## Table of Contents
+
+- [Playlist Management](#playlist-management)
+- [Search Features](#search-features)
+- [User Management](#user-management)
+- [Song Management](#song-management)
+- [Future Features](#future-features)
+
+---
+
+<details>
+<summary><h2 id="playlist-management">Playlist Management</h2></summary>
+
+### Add to Playlist Feature
 
 The `AddToPlaylistModal` has been successfully integrated with the `DatabaseService` to replace dummy data with real playlist data from Firestore. Users can now add songs to their actual playlists stored in the database.
 
-## ✅ What Was Implemented
+#### ✅ What Was Implemented
 
-### 1. **Database Integration**
+##### 1. Database Integration
 
 - Added `DatabaseService` import and `useAuth` hook
 - Implemented `loadPlaylistsFromDatabase()` function
 - Added `useEffect` to load playlists when modal opens
 - Proper error handling and loading states
 
-### 2. **Real Data Loading**
+##### 2. Real Data Loading
 
 - Fetches user's actual playlists from Firestore
 - Converts `Playlist` objects to `PlaylistItem` interface
 - Handles "Liked Songs" special playlist properly
 - Shows actual song counts for each playlist
 
-### 3. **Database Operations**
+##### 3. Database Operations
 
 - `handleDone()` now adds songs to selected playlists in database
 - Batch operations with error handling per playlist
 - Success/failure feedback with proper error messages
 - Maintains backward compatibility with original callback
 
-### 4. **UI Enhancements**
+##### 4. UI Enhancements
 
 - Loading spinner while fetching playlists
 - Error messages for failed operations
@@ -35,15 +50,15 @@ The `AddToPlaylistModal` has been successfully integrated with the `DatabaseServ
 - Loading state on "Done" button during operations
 - Progress feedback for batch operations
 
-### 5. **Updated Components**
+##### 5. Updated Components
 
 - `SongOptionsModal` properly integrated with new modal
 - Maintains existing API compatibility
 - All existing usages continue to work
 
-## 🔧 How It Works
+#### 🔧 How It Works
 
-### Data Flow:
+##### Data Flow:
 
 ```
 1. User opens SongOptionsModal
@@ -55,21 +70,21 @@ The `AddToPlaylistModal` has been successfully integrated with the `DatabaseServ
 7. Both modals close
 ```
 
-### Database Operations:
+##### Database Operations:
 
 - **Load**: `DatabaseService.getUserPlaylists(userId)`
 - **Add**: `DatabaseService.addSongToPlaylist(userId, playlistId, song)`
 - **Special**: Handles "liked-songs" playlist correctly
 
-## 📱 User Experience
+#### 📱 User Experience
 
-### Before (Dummy Data):
+##### Before (Dummy Data):
 
 - Static list of fake playlists
 - No actual database operations
 - Hebrew text was hardcoded
 
-### After (Real Data):
+##### After (Real Data):
 
 - User's actual playlists from database
 - Real song counts
@@ -77,7 +92,7 @@ The `AddToPlaylistModal` has been successfully integrated with the `DatabaseServ
 - Proper loading and error states
 - Works with any user's data
 
-## 🚀 Testing
+#### 🚀 Testing
 
 Use the test component `examples/TestAddToPlaylistModal.tsx`:
 
@@ -88,7 +103,7 @@ import TestAddToPlaylistModal from "@/examples/TestAddToPlaylistModal";
 <TestAddToPlaylistModal />;
 ```
 
-### Test Steps:
+##### Test Steps:
 
 1. Ensure user is signed in
 2. Open the test component
@@ -99,15 +114,15 @@ import TestAddToPlaylistModal from "@/examples/TestAddToPlaylistModal";
 7. Check console for success logs
 8. Verify songs appear in selected playlists
 
-## 🔌 Integration Points
+#### 🔌 Integration Points
 
-### Required Dependencies:
+##### Required Dependencies:
 
 - `@/services/databaseService` - Database operations
 - `@/contexts/AuthContext` - User authentication
 - `@/types/search` - TabResult interface
 
-### Props Interface:
+##### Props Interface:
 
 ```tsx
 interface AddToPlaylistModalProps {
@@ -119,15 +134,15 @@ interface AddToPlaylistModalProps {
 }
 ```
 
-### Key Functions:
+##### Key Functions:
 
 - `loadPlaylistsFromDatabase()` - Fetches user playlists
 - `handleDone()` - Adds song to selected playlists
 - `handlePlaylistToggle()` - Manages selection state
 
-## 🎯 Features
+#### 🎯 Features
 
-### ✅ Implemented:
+##### ✅ Implemented:
 
 - [x] Real playlist loading from database
 - [x] Song addition to multiple playlists
@@ -137,7 +152,7 @@ interface AddToPlaylistModalProps {
 - [x] Backward compatibility with existing code
 - [x] Special handling for "Liked Songs" playlist
 
-### 🔄 Future Enhancements:
+##### 🔄 Future Enhancements:
 
 - [ ] Playlist creation from modal
 - [ ] Playlist search/filtering
@@ -145,9 +160,9 @@ interface AddToPlaylistModalProps {
 - [ ] Playlist reordering
 - [ ] Playlist cover images from actual songs
 
-## 🐛 Error Handling
+#### 🐛 Error Handling
 
-### Scenarios Covered:
+##### Scenarios Covered:
 
 - Network failures during playlist loading
 - Individual playlist addition failures
@@ -155,13 +170,13 @@ interface AddToPlaylistModalProps {
 - Empty playlist state
 - Partial success in batch operations
 
-### Error Messages:
+##### Error Messages:
 
 - "Failed to load playlists. Please try again."
 - "Added to X playlists, but Y failed."
 - "Something went wrong. Please try again."
 
-## 📝 Console Logs
+#### 📝 Console Logs
 
 Look for these logs during testing:
 
@@ -169,12 +184,96 @@ Look for these logs during testing:
 - `❌ Error adding to playlist {playlistId}`
 - `🎵 Add to playlist callback: {songName}`
 
-## 🔗 Files Modified
+#### 🔗 Files Modified
 
 1. **AddToPlaylistModal.tsx** - Main implementation
 2. **SongOptionsModal.tsx** - Integration point
 3. **TestAddToPlaylistModal.tsx** - Test component (new)
 
-## 🎉 Result
+#### 🎉 Result
 
 The AddToPlaylistModal now provides a complete, production-ready playlist management experience with real database integration, proper error handling, and excellent user feedback. Users can seamlessly add songs to their actual playlists with confidence and clear feedback about the operation's success or failure.
+
+</details>
+
+---
+
+<details>
+<summary><h2 id="search-features">Search Features</h2></summary>
+
+### Real-time Search
+
+The app provides real-time search functionality with auto-suggestions and comprehensive result filtering.
+
+### Batch Search
+
+Support for searching multiple songs simultaneously for playlist creation and bulk operations.
+
+### Search History
+
+Automatic tracking of user search history with the ability to revisit previous searches.
+
+</details>
+
+---
+
+<details>
+<summary><h2 id="user-management">User Management</h2></summary>
+
+### Authentication
+
+Google Sign-In integration with Firebase Auth for secure user authentication.
+
+### Profile Management
+
+User profile creation and management with photo support and last login tracking.
+
+### Data Privacy
+
+All user data is properly secured with Firestore security rules ensuring users can only access their own data.
+
+</details>
+
+---
+
+<details>
+<summary><h2 id="song-management">Song Management</h2></summary>
+
+### Recently Played
+
+Automatic tracking of recently played songs with configurable history limits.
+
+### Liked Songs
+
+Special "Liked Songs" playlist with quick like/unlike functionality and haptic feedback.
+
+### Song Details
+
+Comprehensive song detail view with chords, lyrics, and tab information.
+
+</details>
+
+---
+
+<details>
+<summary><h2 id="future-features">Future Features</h2></summary>
+
+### Planned Enhancements
+
+- Offline support for downloaded songs
+- Social features (sharing playlists)
+- Advanced search filters
+- Chord transposition
+- Metronome integration
+- Practice mode with loop functionality
+
+</details>
+
+---
+
+## Related Files
+
+- `examples/` - Feature example implementations
+- `components/modals/` - Modal components for features
+- `services/` - Business logic for features
+- `contexts/` - State management for features
