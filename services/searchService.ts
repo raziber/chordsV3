@@ -46,7 +46,7 @@ const fetchPage = async (
         console.log(`No more pages available (page ${page} returned 404)`);
         return [];
       }
-      
+
       console.error(
         `Search request for page ${page} failed with status ${response.status}`
       );
