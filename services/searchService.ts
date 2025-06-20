@@ -41,6 +41,12 @@ const fetchPage = async (
     const response = await fetch(searchUrl);
 
     if (!response.ok) {
+      // 404 on pagination pages is normal - it means no more results
+      if (response.status === 404 && page > 1) {
+        console.log(`No more pages available (page ${page} returned 404)`);
+        return [];
+      }
+      
       console.error(
         `Search request for page ${page} failed with status ${response.status}`
       );
