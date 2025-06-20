@@ -1,39 +1,101 @@
+/**
+ * Progressive search service for Ultimate Guitar tabs
+ * Fetches search results page by page and updates UI progressively
+ * Author: Razi Berg
+ */
+
 import { SearchResult, TabResult } from "@/types/search";
 import { extractJsonFromHtml } from "./extractJsonFromHtml";
-import { filterResults } from "./filterUtils"; // Assuming filterResults returns TabResult[] or SearchResult[] compatible with TabResult
+import { filterResults } from "./filterUtils";
 
-const MAX_PAGES_TO_FETCH = 5; // Max number of pages to fetch in the background
+// ======================= Constants =======================
+
+const MAX_PAGES_TO_FETCH = 5;
+const ULTIMATE_GUITAR_BASE_URL = "https://www.ultimate-guitar.com/search.php";
+
+// ======================= Types =======================
 
 interface PerformSearchCallbacks {
   setIsSearching?: (isSearching: boolean) => void;
-  // setSearchResults?: (results: string | null) => void; // Raw HTML of the first page (optional)
-  // setParsedResults?: (parsed: string | null) => void; // Parsed JSON of the first page (optional)
-  setTabResults: (updater: (prevResults: TabResult[]) => TabResult[]) => void; // Updater function for progressive updates
+  setTabResults: (updater: (prevResults: TabResult[]) => TabResult[]) => void;
   setError?: (error: string | null) => void;
   onBlurInput?: () => void;
   onDismissKeyboard?: () => void;
 }
 
-// Helper to ensure song_id is consistently a number for map keys, if needed.
-// filterResults uses .toString(), so this might primarily be for TabResult consistency.
-function parseSongId(songId: any): number | null {
-  if (typeof songId === "number") return songId;
-  if (typeof songId === "string") {
-    const parsed = parseInt(songId, 10);
-    if (!isNaN(parsed)) return parsed;
-  }
-  return null;
+interface ParsedSearchResponse {
+  results: SearchResult[];
+  hasMore: boolean;
+  notFound: boolean;
 }
 
+// ======================= Utilities =======================
+
+const buildSearchUrl = (term: string, page: number): string => {
+  const encodedTerm = encodeURIComponent(term.trim());
+  return `${ULTIMATE_GUITAR_BASE_URL}?search_type=title&page=${page}&value=${encodedTerm}`;
+};
+
+const parseSearchResponse = (
+  htmlContent: string,
+  page: number
+): ParsedSearchResponse => {
+  const extractedJsonString = extractJsonFromHtml(htmlContent);
+
+  if (!extractedJsonString) {
+    console.warn(`No JSON data found in response for page ${page}`);
+    return { results: [], hasMore: false, notFound: true };
+  }
+
+  try {
+    const parsedJson = JSON.parse(extractedJsonString);
+    const rawResults =
+      parsedJson?.store?.page?.data?.results ||
+      parsedJson?.results ||
+      parsedJson;
+
+    const notFound = parsedJson?.store?.page?.data?.not_found === true;
+    const hasResults = Array.isArray(rawResults) && rawResults.length > 0;
+
+    if (notFound || !hasResults) {
+      console.log(`Page ${page} reported not_found or no results`);
+      return { results: [], hasMore: false, notFound: true };
+    }
+
+    if (!Array.isArray(rawResults)) {
+      console.warn(`Results from page ${page} is not an array:`, rawResults);
+      return { results: [], hasMore: false, notFound: true };
+    }
+
+    return {
+      results: rawResults as SearchResult[],
+      hasMore: true,
+      notFound: false,
+    };
+  } catch (parseError) {
+    console.error(`Error parsing JSON for page ${page}:`, parseError);
+    return { results: [], hasMore: false, notFound: true };
+  }
+};
+
+const sortByVotes = (results: TabResult[]): TabResult[] => {
+  return [...results].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+};
+
+// ======================= Core Functions =======================
+
+/**
+ * Fetches and parses a single page of search results
+ */
 const fetchPage = async (
   term: string,
   page: number
 ): Promise<SearchResult[] | null> => {
-  const encodedSearchTerm = encodeURIComponent(term.trim());
-  const searchUrl = `https://www.ultimate-guitar.com/search.php?search_type=title&page=${page}&value=${encodedSearchTerm}`;
+  const searchUrl = buildSearchUrl(term, page);
 
   try {
     const response = await fetch(searchUrl);
+
     if (!response.ok) {
       console.error(
         `Search request for page ${page} failed with status ${response.status}`
@@ -42,76 +104,34 @@ const fetchPage = async (
     }
 
     const htmlContent = await response.text();
-    const extractedJsonString = extractJsonFromHtml(htmlContent);
+    const { results, notFound } = parseSearchResponse(htmlContent, page);
 
-    if (extractedJsonString) {
-      try {
-        const parsedJson = JSON.parse(extractedJsonString);
-        // Assuming the raw results are in a structure that filterResults can handle,
-        // e.g., parsedJson itself is an array or parsedJson.results etc.
-        // Adjust if the structure is nested like parsedJson?.store?.page?.data?.results
-        const rawResults =
-          parsedJson?.store?.page?.data?.results ||
-          parsedJson?.results ||
-          parsedJson;
-
-        if (
-          parsedJson?.store?.page?.data?.not_found === true ||
-          (Array.isArray(rawResults) && rawResults.length === 0)
-        ) {
-          console.log(`Page ${page} reported not_found or no results.`);
-          return []; // No results for this page
-        }
-        if (Array.isArray(rawResults)) {
-          return rawResults as SearchResult[];
-        }
-        console.warn(`Results from page ${page} is not an array:`, rawResults);
-        return null;
-      } catch (parseError) {
-        console.error(`Error parsing JSON for page ${page}:`, parseError);
-        return null;
-      }
-    } else {
-      console.warn(`No JSON data found in the response for page ${page}`);
-      return null;
-    }
+    return notFound ? [] : results;
   } catch (fetchError) {
     console.error(`Network error fetching page ${page}:`, fetchError);
     return null;
   }
 };
 
-const processAndMergeResults = (
-  newRawResultsFromPage: SearchResult[],
-  currentProcessedResults: TabResult[],
-  isInitialLoad: boolean
+/**
+ * Merges new search results with existing ones, handling deduplication by song_id
+ */
+const mergeResults = (
+  newResults: SearchResult[],
+  currentResults: TabResult[]
 ): TabResult[] => {
-  // Step 1: Apply the existing filterResults to the new raw data from the current page.
-  // This handles pro/official filtering and selects the best version per song_id FOR THIS PAGE.
-  const newPageFilteredResults = filterResults(
-    newRawResultsFromPage
-  ) as TabResult[]; // Assuming SearchResult is compatible with TabResult
-
-  if (isInitialLoad) {
-    // For the first page, the filtered results are the initial set.
-    // filterResults already sorts by votes, but we can re-sort if necessary.
-    return [...newPageFilteredResults].sort(
-      (a, b) => (b.votes || 0) - (a.votes || 0)
-    );
-  }
-
-  // Step 2: Merge newPageFilteredResults with currentProcessedResults for subsequent pages.
+  const filteredNewResults = filterResults(newResults) as TabResult[];
   const resultMap = new Map<string | number, TabResult>();
 
-  // Add current results to the map (these are already filtered and unique per song_id)
-  currentProcessedResults.forEach((item) => {
+  // Add existing results to map
+  currentResults.forEach((item) => {
     if (item.song_id !== undefined) {
       resultMap.set(item.song_id, item);
     }
   });
 
-  // Add/update with new results from the current page
-  newPageFilteredResults.forEach((newItem) => {
+  // Add/update with new results (keep highest voted version)
+  filteredNewResults.forEach((newItem) => {
     if (newItem.song_id === undefined) return;
 
     const existingItem = resultMap.get(newItem.song_id);
@@ -120,11 +140,68 @@ const processAndMergeResults = (
     }
   });
 
-  return Array.from(resultMap.values()).sort(
-    (a, b) => (b.votes || 0) - (a.votes || 0)
-  );
+  return sortByVotes(Array.from(resultMap.values()));
 };
 
+/**
+ * Processes initial page results
+ */
+const processInitialResults = (rawResults: SearchResult[]): TabResult[] => {
+  const filteredResults = filterResults(rawResults) as TabResult[];
+  return sortByVotes(filteredResults);
+};
+
+/**
+ * Handles background pagination for additional search results
+ */
+const fetchAdditionalPages = async (
+  term: string,
+  callbacks: PerformSearchCallbacks,
+  startPage: number = 2
+): Promise<void> => {
+  const { setTabResults } = callbacks;
+
+  for (let page = startPage; page <= MAX_PAGES_TO_FETCH; page++) {
+    try {
+      const additionalRawResults = await fetchPage(term, page);
+
+      if (additionalRawResults === null) {
+        console.warn(`Could not fetch page ${page}. Stopping pagination.`);
+        break;
+      }
+
+      if (additionalRawResults.length === 0) {
+        console.log(
+          `No more results found on page ${page}. Stopping pagination.`
+        );
+        break;
+      }
+
+      // Merge and update results
+      setTabResults((prevResults) =>
+        mergeResults(additionalRawResults, prevResults)
+      );
+
+      // Check if filtering yielded any results
+      if (filterResults(additionalRawResults).length === 0) {
+        console.log(
+          `Page ${page} yielded no results after filtering. Stopping pagination.`
+        );
+        break;
+      }
+    } catch (pageError) {
+      console.error(`Error processing page ${page}:`, pageError);
+      break;
+    }
+  }
+};
+
+// ======================= Main Export =======================
+
+/**
+ * Performs progressive search for guitar tabs from Ultimate Guitar
+ * Fetches first page immediately, then continues with background pagination
+ */
 export const performSearch = async (
   term: string,
   callbacks: PerformSearchCallbacks
@@ -139,87 +216,44 @@ export const performSearch = async (
 
   if (!term.trim()) return;
 
+  // Prepare UI for search
   onDismissKeyboard?.();
   onBlurInput?.();
   setIsSearching?.(true);
   setError?.(null);
-  // Initialize with empty array, callback will update
   setTabResults(() => []);
 
   try {
+    // Fetch initial page
     const initialRawResults = await fetchPage(term, 1);
 
     if (initialRawResults === null) {
-      // fetchPage returning null means a fetch or parse error for the page
       throw new Error("Failed to fetch initial search results.");
     }
 
-    // Process and set initial results
-    setTabResults(
-      (_prevResults) => processAndMergeResults(initialRawResults, [], true) // Pass empty array for currentResults on initial load
-    );
+    // Process and display initial results
+    const initialProcessedResults = processInitialResults(initialRawResults);
+    setTabResults(() => initialProcessedResults);
 
-    const pageOneFilteredResults = filterResults(initialRawResults);
-    if (pageOneFilteredResults.length === 0) {
+    if (initialProcessedResults.length === 0) {
       console.log(
-        "No results found on the first page after filtering. Stopping further fetches."
+        "No results found on first page after filtering. Stopping further fetches."
       );
-      setIsSearching?.(false); // Page 1 yielded no results
+      setIsSearching?.(false);
       return;
     }
 
-    // Page 1 has results and they have been set, so stop the main loading indicator
+    // Stop main loading indicator after first page
     setIsSearching?.(false);
 
-    // Fetch subsequent pages if the first page had results
-    for (let page = 2; page <= MAX_PAGES_TO_FETCH; page++) {
-      try {
-        const additionalRawResults = await fetchPage(term, page);
-
-        if (additionalRawResults === null) {
-          // Error fetching this specific page, stop further pagination for this search
-          console.warn(`Could not fetch page ${page}. Stopping pagination.`);
-          break;
-        }
-
-        if (additionalRawResults.length === 0) {
-          // This page is empty (e.g., UG's not_found or API returned empty array)
-          console.log(
-            `No more results found on page ${page} (raw). Stopping pagination.`
-          );
-          break;
-        }
-
-        // Process and merge results for the additional page
-        // Important: filterResults is called *inside* processAndMergeResults
-        setTabResults((prevResults) =>
-          processAndMergeResults(additionalRawResults, prevResults, false)
-        );
-
-        // If after processing, this page added no *new* unique items,
-        // or if filterResults on additionalRawResults is empty, we might stop.
-        // For simplicity, we rely on MAX_PAGES_TO_FETCH or an empty raw page from API.
-        if (filterResults(additionalRawResults).length === 0) {
-          console.log(
-            `Page ${page} yielded no results after filtering. Stopping pagination.`
-          );
-          break;
-        }
-      } catch (pageError) {
-        // Catch errors related to fetching/processing a single subsequent page
-        console.error(`Error processing page ${page}:`, pageError);
-        // Optionally set an error state or decide to break the loop
-        break; // Stop pagination on error for a subsequent page
-      }
-    }
+    // Continue with background pagination
+    await fetchAdditionalPages(term, callbacks);
   } catch (err) {
     console.error("Error during search operation:", err);
     setError?.(
       `Search failed: ${err instanceof Error ? err.message : String(err)}`
     );
-    setTabResults(() => []); // Reset to empty on major error
-    setIsSearching?.(false); // Ensure loading is stopped on error
-  } finally {
-    // setIsSearching?.(false); // Removed from here
+    setTabResults(() => []);
+    setIsSearching?.(false);
   }
 };
