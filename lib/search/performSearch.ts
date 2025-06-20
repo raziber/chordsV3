@@ -5,13 +5,12 @@
  */
 
 import { SearchResult, TabResult } from "@/types/search";
-import { extractJsonFromHtml } from "./extractJsonFromHtml";
 import { filterResults } from "./filterUtils";
+import { buildSearchUrl, parseSearchResponse, sortByVotes } from "@/utils/searchUtils";
 
 // ======================= Constants =======================
 
 const MAX_PAGES_TO_FETCH = 5;
-const ULTIMATE_GUITAR_BASE_URL = "https://www.ultimate-guitar.com/search.php";
 
 // ======================= Types =======================
 
@@ -22,65 +21,6 @@ interface PerformSearchCallbacks {
   onBlurInput?: () => void;
   onDismissKeyboard?: () => void;
 }
-
-interface ParsedSearchResponse {
-  results: SearchResult[];
-  hasMore: boolean;
-  notFound: boolean;
-}
-
-// ======================= Utilities =======================
-
-const buildSearchUrl = (term: string, page: number): string => {
-  const encodedTerm = encodeURIComponent(term.trim());
-  return `${ULTIMATE_GUITAR_BASE_URL}?search_type=title&page=${page}&value=${encodedTerm}`;
-};
-
-const parseSearchResponse = (
-  htmlContent: string,
-  page: number
-): ParsedSearchResponse => {
-  const extractedJsonString = extractJsonFromHtml(htmlContent);
-
-  if (!extractedJsonString) {
-    console.warn(`No JSON data found in response for page ${page}`);
-    return { results: [], hasMore: false, notFound: true };
-  }
-
-  try {
-    const parsedJson = JSON.parse(extractedJsonString);
-    const rawResults =
-      parsedJson?.store?.page?.data?.results ||
-      parsedJson?.results ||
-      parsedJson;
-
-    const notFound = parsedJson?.store?.page?.data?.not_found === true;
-    const hasResults = Array.isArray(rawResults) && rawResults.length > 0;
-
-    if (notFound || !hasResults) {
-      console.log(`Page ${page} reported not_found or no results`);
-      return { results: [], hasMore: false, notFound: true };
-    }
-
-    if (!Array.isArray(rawResults)) {
-      console.warn(`Results from page ${page} is not an array:`, rawResults);
-      return { results: [], hasMore: false, notFound: true };
-    }
-
-    return {
-      results: rawResults as SearchResult[],
-      hasMore: true,
-      notFound: false,
-    };
-  } catch (parseError) {
-    console.error(`Error parsing JSON for page ${page}:`, parseError);
-    return { results: [], hasMore: false, notFound: true };
-  }
-};
-
-const sortByVotes = (results: TabResult[]): TabResult[] => {
-  return [...results].sort((a, b) => (b.votes || 0) - (a.votes || 0));
-};
 
 // ======================= Core Functions =======================
 
