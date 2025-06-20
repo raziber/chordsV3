@@ -18,7 +18,7 @@ import {
 } from "@react-native-firebase/auth";
 import { PlaylistService } from "@/services/playlistService";
 // Import Firebase config to ensure Firebase is initialized
-import "../firebaseConfig";
+import "../config/firebaseConfig";
 
 interface User {
   id: string;

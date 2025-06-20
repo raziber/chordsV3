@@ -1,5 +1,5 @@
 // Import Firebase config first, before everything else
-import "../firebaseConfig";
+import "../config/firebaseConfig";
 
 import {
   DarkTheme,
