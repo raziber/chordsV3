@@ -4,51 +4,73 @@ This is a React Native TypeScript app. Follow these conventions:
 
 ## Structure
 
-- Components: `PascalCase.tsx` (e.g. `LoginScreen.tsx`, `Button.tsx`)
-- Contexts: `PascalCaseContext.tsx` (e.g. `AuthContext.tsx`, `ThemeContext.tsx`)
-- Hooks: `useCamelCase.ts` (e.g. `useAuth.ts`)
-- Services: `camelCaseService.ts` (e.g. `authService.ts`, `dataService.ts`)
-- Components in: `components/`
-- Contexts in: `contexts/`
-- Hooks in: `hooks/`
-- Services in: `services/`
-- Documentation files in: `docs/`
-- Documentation file format: `.md` (Markdown)
+- Components: `PascalCase.tsx` (e.g. `LoginScreen.tsx`, `Button.tsx`)  
+  Located in: `components/`
+- Contexts: `PascalCaseContext.tsx` (e.g. `AuthContext.tsx`, `ThemeContext.tsx`)  
+  Located in: `contexts/`
+- Hooks: `useCamelCase.ts` (e.g. `useAuth.ts`)  
+  Located in: `hooks/`
+- Services: `camelCaseService.ts` (e.g. `authService.ts`, `dataService.ts`)  
+  Located in: `services/`
+- Utils: `camelCase.ts` (e.g. `formatDate.ts`, `parseQuery.ts`)  
+  Located in: `utils/`
+- Config files: `camelCase.ts` (e.g. `firebaseConfig.ts`)  
+  Located in: `config/`
+- Types: `PascalCase.types.ts` or `domain.types.ts` (e.g. `User.types.ts`, `auth.types.ts`)  
+  Located in: `types/`
+- Pages/screens:  
+  Located in: `app/`  
+  Includes route files (e.g. `app/(tabs)/search.tsx`, `app/(tabs)/index.tsx`, `app/_layout.tsx`)
+- Assets:  
+  Located in: `assets/`  
+  Structure:
 
-## Documentation conventions
+```
 
-- All project documentation lives in the `docs/` directory
-- Each major part (components, services, contexts, hooks, architecture) has its own `.md` file
-- Optionally, add local `README.md` files in folders that are large or complex
-- Markdown files follow clean structure:
-  - Clear, short sections (max ~6 lines per section)
-  - Consistent headings
-  - Fenced code blocks for examples
-  - Use bullet lists where appropriate
-  - Prefer linking to related docs rather than duplicating content
+assets/
+├── fonts/
+├── images/
+├── icons/ (if many)
+├── logos/ (if many)
 
-## Naming Conventions
+```
 
-- Variables/functions: `camelCase`
+- Scripts:
+  Located in: `scripts/` (e.g. `run-on-pixel.ps1`)
+- References / project notes:
+  Located in: `references/` (e.g. `vision.md`)
+- Docs:
+  Located in: `docs/`  
+  Use `.md` files, one per major topic (e.g. `services.md`, `architecture.md`, `components.md`)
+
+## File Naming
+
+- Variables / functions: `camelCase`
 - Constants: `UPPER_SNAKE_CASE`
-- Classes/components/contexts: `PascalCase`
-- File names match the export inside (e.g. `AuthContext.tsx` exports `AuthContext`)
+- Classes / components / contexts: `PascalCase`
+- File names match primary export (e.g. `AuthContext.tsx` exports `AuthContext`)
+- Env files: `.env`, `.env.example` in repo root
+
+## Documentation
+
+- Markdown files (`.md`) live in `docs/` for main docs
+- Local `README.md` allowed in large folders for structure explanation
 
 ## Code Style
 
-- Use functional components + hooks — no class components
-- Use `const` unless reassignment is necessary
-- No leftover `console.log` in final code (OK for temporary debug use)
+- Functional components + hooks; no class components
+- `const` preferred; use `let` only if reassignment needed
+- No leftover `console.log` in final code (OK during debug)
 - Prettier style: 2-space indent, single quotes, trailing commas
-- Functions short (4–6 lines ideally); split longer logic
+- Functions: ideally 4–6 lines; split if longer
 - Components: break into subcomponents if over 50 lines
 - Use `StyleSheet.create` for styling
 
 ## Architecture
 
-- UI components stateless where possible; state in hooks, contexts, or passed via props
+- UI components stateless where possible — state via hooks, contexts, props
 - Business logic in services or hooks — not in components
 
 ## Scope
 
-Applies to all `.ts`, `.tsx`, and `.md` files in this repo
+Applies to all `.ts`, `.tsx`, `.md` files in this repo
