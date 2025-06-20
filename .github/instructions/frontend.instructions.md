@@ -27,6 +27,9 @@ applyTo: "components/**/*.tsx"
 - No magic numbers or strings — use constants where reasonable
 - Do not insert `{" "}` or empty text nodes **outside** of `<Text>` components — this causes warnings and breaks layout
 - Use `{" "}` inside `<Text>` **only when truly needed** for inline spacing — prefer `margin`, `padding`, `gap`, or proper JSX structure for layout spacing
+- Best practice for handlers and effects:
+  - Keep effects + handlers inside the component when they directly deal with local state, refs, or UI behavior, and are small and focused.
+  - Extract to a service or custom hook when the logic contains business logic, unrelated side effects, or exceeds ~8-10 lines of work, or when you want testability and reuse.
 - Comment sections clearly with distinct headers (e.g. `// ======================= Hooks =======================`)
 
 ---
