@@ -6,7 +6,6 @@ This guide covers all services in the Chords app that handle data operations, se
 
 - [Database Service](#database-service)
 - [Playlist Service](#playlist-service)
-- [Suggestion Service](#suggestion-service)
 - [Architecture Overview](#architecture-overview)
 
 ---
@@ -299,105 +298,6 @@ const organized = await PlaylistService.autoOrganizePlaylist(
 ---
 
 <details>
-<summary><h2 id="suggestion-service">Suggestion Service</h2></summary>
-
-### Overview
-
-The `SuggestionService` provides intelligent song and playlist recommendations based on user behavior, preferences, and content analysis.
-
-### Core Features
-
-- Personalized song recommendations
-- Similar song discovery
-- Trending content identification
-- User preference learning
-
-### Song Recommendations
-
-```typescript
-// Get personalized song recommendations
-const recommendations = await SuggestionService.getPersonalizedSongs(
-  userId,
-  limit // optional, default 20
-);
-
-// Find similar songs
-const similar = await SuggestionService.findSimilarSongs(
-  songId,
-  criteria // 'artist', 'genre', 'chords'
-);
-
-// Get trending songs
-const trending = await SuggestionService.getTrendingSongs(
-  timeframe // 'day', 'week', 'month'
-);
-```
-
-### Playlist Recommendations
-
-```typescript
-// Suggest songs for existing playlist
-const suggestions = await SuggestionService.suggestForPlaylist(
-  playlistId,
-  count // number of suggestions
-);
-
-// Recommend playlists to user
-const playlists = await SuggestionService.recommendPlaylists(
-  userId,
-  categories // optional filter
-);
-
-// Get collaborative recommendations
-const collaborative = await SuggestionService.getCollaborativeRecommendations(
-  userId,
-  friendUserIds
-);
-```
-
-### Learning and Adaptation
-
-```typescript
-// Track user interaction for learning
-await SuggestionService.trackInteraction(userId, {
-  type: "song_play",
-  songId: songId,
-  duration: playDuration,
-  context: "playlist",
-});
-
-// Update user preferences
-await SuggestionService.updatePreferences(userId, {
-  genres: ["rock", "acoustic"],
-  difficulty: "intermediate",
-  instruments: ["guitar", "ukulele"],
-});
-
-// Get user preference profile
-const profile = await SuggestionService.getUserProfile(userId);
-```
-
-### Analytics Integration
-
-```typescript
-// Get recommendation performance metrics
-const metrics = await SuggestionService.getRecommendationMetrics(
-  userId,
-  timeframe
-);
-
-// A/B test recommendation algorithms
-const testResults = await SuggestionService.runRecommendationTest(
-  userId,
-  testVariant
-);
-```
-
-</details>
-
----
-
-<details>
 <summary><h2 id="architecture-overview">Architecture Overview</h2></summary>
 
 ### Service Layer Architecture
@@ -416,7 +316,6 @@ Database/External APIs
 
 - **DatabaseService**: Core data operations (no dependencies)
 - **PlaylistService**: Built on DatabaseService + business logic
-- **SuggestionService**: Uses DatabaseService + ML/analytics APIs
 
 ### Design Principles
 
@@ -435,11 +334,6 @@ export const serviceConfig = {
     retryAttempts: 3,
     timeout: 5000,
     cacheTTL: 300000, // 5 minutes
-  },
-  suggestions: {
-    apiEndpoint: process.env.SUGGESTIONS_API_URL,
-    modelVersion: "v2.1",
-    batchSize: 50,
   },
   playlist: {
     maxSongsPerPlaylist: 1000,

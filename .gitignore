@@ -83,3 +83,6 @@ GoogleService-Info.plist
 __pycache__/
 *.pyc
 sandbox/python_tests/venv/
+
+# Test coverage
+coverage/

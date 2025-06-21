@@ -252,7 +252,7 @@ UI Components (SearchStateDisplay, SearchInput)
     ↓
 Search Hooks (useSearch, useSearchState)
     ↓
-Search Services (searchService, suggestionService)
+Search Services (searchService)
     ↓
 Data Layer (databaseService, Firebase)
 ```
