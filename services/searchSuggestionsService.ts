@@ -1,4 +1,5 @@
-// Service for fetching and managing search suggestions from Ultimate Guitar API
+// Service for managing search suggestions from Ultimate Guitar API
+// Handles fetching, caching, and filtering of search suggestions for display
 // Author: Razi Berg
 
 import { Suggestion } from "@/types/search";
@@ -7,9 +8,9 @@ import {
   filterPreviousSuggestions,
 } from "@/lib/search/filterUtils";
 
-interface SuggestionsCallbacks {
-  setSuggestions: (suggestions: Suggestion[]) => void;
-  setLastValidSuggestions?: (suggestions: Suggestion[]) => void;
+interface SearchSuggestionsCallbacks {
+  setDisplayedSuggestions: (suggestions: Suggestion[]) => void;
+  setCachedSuggestions?: (suggestions: Suggestion[]) => void;
   setIsLoading?: (isLoading: boolean) => void;
   setError?: (error: string | null) => void;
   setLastRequestedTerm?: (term: string) => void;
@@ -19,27 +20,26 @@ interface SuggestionsCallbacks {
  * Gets search suggestions from the Ultimate Guitar API
  * @param term Search term to get suggestions for
  * @param lastRequestedTerm Last searched term to prevent duplicate requests
- * @param lastValidSuggestions Previously cached suggestions for fallback
+ * @param cachedSuggestions Previously cached suggestions for fallback
  * @param callbacks Object containing callback functions for state updates
  * @returns Promise that resolves when the fetch operation completes
  */
 export const getSearchSuggestions = async (
   term: string,
   lastRequestedTerm: string,
-  lastValidSuggestions: Suggestion[],
-  callbacks: SuggestionsCallbacks
+  cachedSuggestions: Suggestion[],
+  callbacks: SearchSuggestionsCallbacks
 ): Promise<void> => {
   const {
-    setSuggestions,
-    setLastValidSuggestions,
+    setDisplayedSuggestions,
+    setCachedSuggestions,
     setIsLoading,
     setError,
     setLastRequestedTerm,
   } = callbacks;
-
   // Skip empty searches
   if (!term.trim()) {
-    setSuggestions([]);
+    setDisplayedSuggestions([]);
     return;
   }
 
@@ -63,32 +63,44 @@ export const getSearchSuggestions = async (
 
   try {
     console.log(`🔍 Fetching suggestions for: "${term}"`);
-    const suggestions = await getSuggestionsFromAPI(term);
+    const apiSuggestions = await fetchSuggestionsFromAPI(term);
 
-    if (suggestions.length > 0) {
+    if (apiSuggestions.length > 0) {
       // Additional filtering for multi-word searches
-      let filteredSuggestions = suggestions;
+      let filteredApiSuggestions = apiSuggestions;
       if (term.includes(" ")) {
         const fullLowercaseTerm = term.toLowerCase().trim();
-        filteredSuggestions = suggestions.filter((suggestion) =>
-          suggestion.text.toLowerCase().includes(fullLowercaseTerm)
+        filteredApiSuggestions = apiSuggestions.filter(
+          (suggestion: Suggestion) =>
+            suggestion.text.toLowerCase().includes(fullLowercaseTerm)
         );
       }
 
-      const finalSuggestions = filterSuggestions(filteredSuggestions, term);
-      setSuggestions(finalSuggestions);
+      const displayedSuggestions = filterSuggestions(
+        filteredApiSuggestions,
+        term
+      );
+      setDisplayedSuggestions(displayedSuggestions);
 
       // Cache valid results
-      if (filteredSuggestions.length > 0 && setLastValidSuggestions) {
-        setLastValidSuggestions(filteredSuggestions);
+      if (filteredApiSuggestions.length > 0 && setCachedSuggestions) {
+        setCachedSuggestions(filteredApiSuggestions);
       }
     } else {
       // Fall back to cached results
-      const filtered = filterPreviousSuggestions(lastValidSuggestions, term);
-      setSuggestions(filtered);
+      const filteredCachedSuggestions = filterPreviousSuggestions(
+        cachedSuggestions,
+        term
+      );
+      setDisplayedSuggestions(filteredCachedSuggestions);
     }
   } catch (error) {
-    handleSuggestionsError(error, term, lastValidSuggestions, setSuggestions);
+    handleSuggestionsError(
+      error,
+      term,
+      cachedSuggestions,
+      setDisplayedSuggestions
+    );
   } finally {
     if (setIsLoading) {
       setIsLoading(false);
@@ -97,11 +109,11 @@ export const getSearchSuggestions = async (
 };
 
 /**
- * Fetches suggestions from Ultimate Guitar API
+ * Fetches raw suggestions from Ultimate Guitar API
  * @param term Search term
- * @returns Array of formatted suggestions
+ * @returns Array of formatted suggestions from API response
  */
-const getSuggestionsFromAPI = async (term: string): Promise<Suggestion[]> => {
+const fetchSuggestionsFromAPI = async (term: string): Promise<Suggestion[]> => {
   const firstLetter = term.charAt(0).toLowerCase();
   const apiSearchTerm = term.toLowerCase().trim().replace(/\s+/g, "_");
   const encodedSearchTerm = encodeURIComponent(apiSearchTerm);
@@ -130,14 +142,14 @@ const getSuggestionsFromAPI = async (term: string): Promise<Suggestion[]> => {
  * Handles errors from suggestions API
  * @param error The error that occurred
  * @param term The search term that caused the error
- * @param lastValidSuggestions Cached suggestions to fall back to
- * @param setSuggestions Callback to update suggestions state
+ * @param cachedSuggestions Cached suggestions to fall back to
+ * @param setDisplayedSuggestions Callback to update displayed suggestions state
  */
 const handleSuggestionsError = (
   error: unknown,
   term: string,
-  lastValidSuggestions: Suggestion[],
-  setSuggestions: (suggestions: Suggestion[]) => void
+  cachedSuggestions: Suggestion[],
+  setDisplayedSuggestions: (suggestions: Suggestion[]) => void
 ): void => {
   const errorMessage = error instanceof Error ? error.message : String(error);
   const statusCode = errorMessage.match(/status (\d+)/)?.[1];
@@ -152,11 +164,14 @@ const handleSuggestionsError = (
   }
 
   // Fall back to cached results
-  if (lastValidSuggestions.length > 0) {
-    const filtered = filterPreviousSuggestions(lastValidSuggestions, term);
-    setSuggestions(filtered);
+  if (cachedSuggestions.length > 0) {
+    const filteredCachedSuggestions = filterPreviousSuggestions(
+      cachedSuggestions,
+      term
+    );
+    setDisplayedSuggestions(filteredCachedSuggestions);
   } else {
-    setSuggestions([]);
+    setDisplayedSuggestions([]);
   }
 };
 

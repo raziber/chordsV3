@@ -303,12 +303,12 @@ const organized = await PlaylistService.autoOrganizePlaylist(
 
 ### Overview
 
-The `SuggestionsService` handles fetching and managing search suggestions from the Ultimate Guitar API. It provides intelligent caching, error handling, and fallback mechanisms for a smooth user experience.
+The `SearchSuggestionsService` handles fetching and managing search suggestions from the Ultimate Guitar API. It provides intelligent caching, error handling, and fallback mechanisms for a smooth user experience.
 
 ### Quick Start
 
 ```typescript
-import { getSearchSuggestions } from "@/services/suggestionsService";
+import { getSearchSuggestions } from "@/services/searchSuggestionsService";
 
 // In a component handler
 const fetchSuggestionsHandler = useCallback(
@@ -388,7 +388,7 @@ Database/External APIs
 
 - **DatabaseService**: Core data operations (no dependencies)
 - **PlaylistService**: Built on DatabaseService + business logic
-- **SuggestionsService**: Built on DatabaseService + analytics and recommendation logic
+- **SearchSuggestionsService**: Built on DatabaseService + analytics and recommendation logic
 
 ### Design Principles
 
