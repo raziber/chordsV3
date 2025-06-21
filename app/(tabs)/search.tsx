@@ -125,8 +125,8 @@ export default function SearchScreen() {
         lastRequestedTerm,
         lastValidSuggestions,
         {
-          setSuggestions,
-          setLastValidSuggestions,
+          setDisplayedSuggestions: setSuggestions,
+          setCachedSuggestions: setLastValidSuggestions,
           setIsLoading,
           setError,
           setLastRequestedTerm,
