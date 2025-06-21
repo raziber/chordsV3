@@ -1,5 +1,5 @@
 ---
-applyTo: "components/**/*.tsx"
+applyTo: "**/*.tsx"
 ---
 
 # Frontend (UI) Instructions
