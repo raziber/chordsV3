@@ -36,7 +36,7 @@ import { SearchHistoryService } from "@/services/searchHistoryService";
 
 // Utilities
 import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
-import { fetchSuggestions } from "@/lib/search/fetchSuggestions";
+import { getSearchSuggestions } from "@/services/suggestionsService";
 import { performSearch } from "@/services/searchService";
 import { fetchTabData } from "@/lib/search/fetchTabData";
 
@@ -117,17 +117,21 @@ export default function SearchScreen() {
     loadLikedSongs();
   }, [user?.id]);
 
-  // ======================= Handlers =======================
-  // Fetch suggestions with debouncing
+  // ======================= Handlers =======================  // Fetch suggestions with debouncing
   const fetchSuggestionsHandler = useCallback(
     async (term: string) => {
-      await fetchSuggestions(term, lastRequestedTerm, lastValidSuggestions, {
-        setSuggestions,
-        setLastValidSuggestions,
-        setIsLoading,
-        setError,
-        setLastRequestedTerm,
-      });
+      await getSearchSuggestions(
+        term,
+        lastRequestedTerm,
+        lastValidSuggestions,
+        {
+          setSuggestions,
+          setLastValidSuggestions,
+          setIsLoading,
+          setError,
+          setLastRequestedTerm,
+        }
+      );
     },
     [lastRequestedTerm, lastValidSuggestions]
   );

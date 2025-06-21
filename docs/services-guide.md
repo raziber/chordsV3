@@ -6,6 +6,7 @@ This guide covers all services in the Chords app that handle data operations, se
 
 - [Database Service](#database-service)
 - [Playlist Service](#playlist-service)
+- [Suggestions Service](#suggestions-service)
 - [Architecture Overview](#architecture-overview)
 
 ---
@@ -298,6 +299,77 @@ const organized = await PlaylistService.autoOrganizePlaylist(
 ---
 
 <details>
+<summary><h2 id="suggestions-service">Suggestions Service</h2></summary>
+
+### Overview
+
+The `SuggestionsService` handles fetching and managing search suggestions from the Ultimate Guitar API. It provides intelligent caching, error handling, and fallback mechanisms for a smooth user experience.
+
+### Quick Start
+
+```typescript
+import { getSearchSuggestions } from "@/services/suggestionsService";
+
+// In a component handler
+const fetchSuggestionsHandler = useCallback(
+  async (term: string) => {
+    await getSearchSuggestions(term, lastRequestedTerm, lastValidSuggestions, {
+      setSuggestions,
+      setLastValidSuggestions,
+      setIsLoading,
+      setError,
+      setLastRequestedTerm,
+    });
+  },
+  [lastRequestedTerm, lastValidSuggestions]
+);
+```
+
+### Features
+
+- **Smart Caching**: Prevents duplicate API requests for the same term
+- **Fallback Logic**: Uses cached suggestions when API is unavailable
+- **Rate Limit Handling**: Gracefully handles 403 errors from Ultimate Guitar
+- **Multi-word Support**: Enhanced filtering for complex search terms
+- **Loading States**: Manages loading and error states for UI feedback
+
+### API Integration
+
+The service connects to Ultimate Guitar's suggestions endpoint:
+
+- **Endpoint**: `https://www.ultimate-guitar.com/static/article/suggestions/{firstLetter}/{searchTerm}.js`
+- **Format**: Converts search terms to API-compatible format (lowercase, underscores)
+- **Encoding**: Handles special characters and spaces properly
+
+### Error Handling
+
+```typescript
+// The service handles various error scenarios:
+// - 403 (Rate Limited): Falls back to cached suggestions
+// - Network errors: Uses previous valid suggestions
+// - Empty responses: Filters cached results
+// - Invalid terms: Returns empty array
+```
+
+### Callback Pattern
+
+Uses a callback pattern to update component state without coupling the service to specific components:
+
+```typescript
+interface SuggestionsCallbacks {
+  setSuggestions: (suggestions: Suggestion[]) => void;
+  setLastValidSuggestions?: (suggestions: Suggestion[]) => void;
+  setIsLoading?: (isLoading: boolean) => void;
+  setError?: (error: string | null) => void;
+  setLastRequestedTerm?: (term: string) => void;
+}
+```
+
+</details>
+
+---
+
+<details>
 <summary><h2 id="architecture-overview">Architecture Overview</h2></summary>
 
 ### Service Layer Architecture
@@ -316,6 +388,7 @@ Database/External APIs
 
 - **DatabaseService**: Core data operations (no dependencies)
 - **PlaylistService**: Built on DatabaseService + business logic
+- **SuggestionsService**: Built on DatabaseService + analytics and recommendation logic
 
 ### Design Principles
 
