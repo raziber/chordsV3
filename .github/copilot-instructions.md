@@ -79,27 +79,27 @@ assets/
 - Local `README.md` allowed in large folders for structure explanation
 - Group related topics in guides (e.g. all services in `services-guide.md`)
 - For multi-topic files:
-  - Add an index at the top linking to sections
-  - Make each topic collapsible using `<details><summary>...</summary>...</details>`
-  - Include a proper heading inside collapsible sections so anchors work
+- Add an index at the top linking to sections
+- Make each topic collapsible using `<details><summary>...</summary>...</details>`
+- Include a proper heading inside collapsible sections so anchors work
 - Prefer linking between docs rather than duplicating content
 - **No auto-generated refactor or update `.md` files — report what you changed in the chat or commit message instead**
 - **Documentation integration:**
-  - When creating a new service, add an entry to `docs/services-guide.md`
-  - When creating a new hook, add an entry to `docs/hooks-guide.md`
-  - When creating a new context, add an entry to `docs/contexts-guide.md`
-  - When creating a new component, add an entry to `docs/components-guide.md` (if maintained)
-  - Each entry should include the file name, short description, and example usage if appropriate
+- When creating a new service, add an entry to `docs/services-guide.md`
+- When creating a new hook, add an entry to `docs/hooks-guide.md`
+- When creating a new context, add an entry to `docs/contexts-guide.md`
+- When creating a new component, add an entry to `docs/components-guide.md` (if maintained)
+- Each entry should include the file name, short description, and example usage if appropriate
 
 ## Git Standards
 
 - When adding to Git (`git add`), only stage files that are directly part of what you just updated — do not add unrelated changes
 - Write commit messages that are:
-  - Short (ideally under 50 characters for the subject line)
-  - Clear and specific (e.g. `Add authService login logic`, `Fix button style`, `Update docs for hooks`)
-  - In present tense (e.g. `Add`, `Fix`, `Update`, not `Added`, `Fixed`, `Updated`)
-  - Avoid generic messages like `misc changes` or `update`
-  - Optionally, add a body (one paragraph max) if additional context is truly needed
+- Short (ideally under 50 characters for the subject line)
+- Clear and specific (e.g. `Add authService login logic`, `Fix button style`, `Update docs for hooks`)
+- In present tense (e.g. `Add`, `Fix`, `Update`, not `Added`, `Fixed`, `Updated`)
+- Avoid generic messages like `misc changes` or `update`
+- Optionally, add a body (one paragraph max) if additional context is truly needed
 - Example commit message:
 
 ```
@@ -122,15 +122,37 @@ Implements basic login method and error handling.
 - Components: break into subcomponents if over 50 lines
 - Use `StyleSheet.create` for styling
 - **No magic numbers or strings in code — define constants in a `constants/` file or locally within the file if very specific**
+- **Tests**: Write tests for new utilities, services, and hooks; aim for 80%+ coverage on business logic
+
+## Testing
+
+- **Framework**: Jest with jest-expo preset
+- **Structure**: Each module type has its own `__tests__/` directory
+- `utils/__tests__/` – Unit tests for utility functions
+- `services/__tests__/` – Tests for business logic and Firebase operations
+- `hooks/__tests__/` – Tests for custom React hooks
+- `components/__tests__/` – Component tests (already exists)
+- **File naming**: `fileName.test.ts` or `fileName.test.tsx`
+- **Test commands**:
+- `npm test` – Watch mode for development
+- `npm run test:ci` – CI mode with coverage
+- `npm run test:utils` / `test:services` / `test:hooks` – Test specific modules
+- `npm run test:coverage` – Generate coverage reports
+- **Coverage reports**: Generated in `coverage/` directory (gitignored)
+- **Documentation**: Complete testing guide in `docs/testing-guide.md`
 
 ## Terminal
 
-- Use PowerShell syntax in all generated or suggested commands.
-- Use `;` (semicolon) instead of `&&` when chaining commands.
+- Use PowerShell syntax in all generated or suggested commands
+- Use `;` (semicolon) instead of `&&` when chaining commands
 - Example:
   ✅ `cd "C:\Dev\Apps\Chords\V3\chordsV3"; npx tsc --noEmit --project .`
   ❌ Do not use: `cd "C:\Dev\Apps\Chords\V3\chordsV3" && npx tsc --noEmit --project .`
 - Always escape paths or arguments that include special characters like parentheses or spaces (e.g. `app/(tabs)/search.tsx` → `"app/(tabs)/search.tsx"`)
+- Testing commands:
+  ✅ `npm test`  
+  ✅ `npm run test:coverage`  
+  ✅ `npm run test:utils`
 
 ## Architecture
 
