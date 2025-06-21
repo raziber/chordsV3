@@ -45,7 +45,7 @@ import { Suggestion, SearchResult, TabResult } from "@/types/search";
 import { Song } from "@/types/song";
 
 // Constants
-const DEBOUNCE_DELAY = 500;
+const DEBOUNCE_DELAY = 30;
 
 export default function SearchScreen() {
   // ======================= Hooks =======================
@@ -162,25 +162,21 @@ export default function SearchScreen() {
     (text: string) => {
       setSearchText(text);
       setError(null);
+
       if (!text.trim()) {
         setSuggestions([]);
       } else {
-        // Only show cached suggestions if they're relevant to the new search term
-        // Check if any cached suggestion starts with the new term (prefix matching)
+        // Show relevant cached suggestions immediately if available
         const lowercaseText = text.toLowerCase();
-        const hasRelevantCache = lastValidSuggestions.some((suggestion) =>
+        const relevantCached = lastValidSuggestions.filter((suggestion) =>
           suggestion.text.toLowerCase().startsWith(lowercaseText)
         );
 
-        if (hasRelevantCache) {
-          const filtered = filterPreviousSuggestions(
-            lastValidSuggestions,
-            text
-          );
-          setSuggestions(filtered);
-        } else {
-          setSuggestions([]);
+        // Only set cached suggestions if we have relevant ones
+        if (relevantCached.length > 0) {
+          setSuggestions(relevantCached);
         }
+        // Don't clear suggestions if no relevant cache - let API handle it
       }
     },
     [lastValidSuggestions]
@@ -430,13 +426,12 @@ export default function SearchScreen() {
       </ThemedView>
     );
   };
-
   const renderSuggestionsOverlay = () => {
     const showOverlay =
       isInputFocused &&
       searchText.trim() !== "" &&
       !isSearching &&
-      (isLoading || suggestions.length > 0);
+      suggestions.length > 0; // Only show when there are actual suggestions
 
     if (!showOverlay) {
       return null;
@@ -444,27 +439,15 @@ export default function SearchScreen() {
 
     return (
       <View style={styles.suggestionsContainer}>
-        {isLoading ? (
-          <ActivityIndicator
-            size="small"
-            color={accentColor}
-            style={styles.suggestionLoader}
-          />
-        ) : suggestions.length > 0 ? (
-          <FlatList
-            data={suggestions}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
-            )}
-            keyboardShouldPersistTaps="always"
-            keyboardDismissMode="none"
-          />
-        ) : (
-          <ThemedText style={styles.noSuggestionsText}>
-            No suggestions found.
-          </ThemedText>
-        )}
+        <FlatList
+          data={suggestions}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <SuggestionItem item={item} onSelect={handleSuggestionSelect} />
+          )}
+          keyboardShouldPersistTaps="always"
+          keyboardDismissMode="none"
+        />
       </View>
     );
   };
