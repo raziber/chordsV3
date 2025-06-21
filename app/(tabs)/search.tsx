@@ -157,19 +157,30 @@ export default function SearchScreen() {
     setTabResults([]);
     setError(null);
     searchInputRef.current?.focus();
-  }, []);
-
-  // Handle input text changes
+  }, []); // Handle input text changes
   const handleSearchInputChange = useCallback(
     (text: string) => {
       setSearchText(text);
       setError(null);
-
       if (!text.trim()) {
         setSuggestions([]);
       } else {
-        const filtered = filterPreviousSuggestions(lastValidSuggestions, text);
-        setSuggestions(filtered);
+        // Only show cached suggestions if they're relevant to the new search term
+        // Check if any cached suggestion starts with the new term (prefix matching)
+        const lowercaseText = text.toLowerCase();
+        const hasRelevantCache = lastValidSuggestions.some((suggestion) =>
+          suggestion.text.toLowerCase().startsWith(lowercaseText)
+        );
+
+        if (hasRelevantCache) {
+          const filtered = filterPreviousSuggestions(
+            lastValidSuggestions,
+            text
+          );
+          setSuggestions(filtered);
+        } else {
+          setSuggestions([]);
+        }
       }
     },
     [lastValidSuggestions]

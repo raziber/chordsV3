@@ -22,10 +22,10 @@ export const filterSuggestions = (
 };
 
 /**
- * Filters previous suggestions based on the current query
+ * Filters previous suggestions based on the current query using prefix matching
  * @param previousSuggestions Array of previously fetched suggestions
  * @param query Current search query
- * @returns Filtered suggestions that match the current query
+ * @returns Filtered suggestions that start with the query
  */
 export const filterPreviousSuggestions = (
   previousSuggestions: Suggestion[],
@@ -36,7 +36,7 @@ export const filterPreviousSuggestions = (
   const lowercaseQuery = query.toLowerCase();
 
   return previousSuggestions.filter((suggestion) =>
-    suggestion.text.toLowerCase().includes(lowercaseQuery)
+    suggestion.text.toLowerCase().startsWith(lowercaseQuery)
   );
 };
 

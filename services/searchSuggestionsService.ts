@@ -42,10 +42,8 @@ export const getSearchSuggestions = async (
     setDisplayedSuggestions([]);
     return;
   }
-
   // Prevent duplicate requests
   if (term === lastRequestedTerm) {
-    console.log(`⏭️ Skipping duplicate request for: "${term}"`);
     return;
   }
 
@@ -60,9 +58,7 @@ export const getSearchSuggestions = async (
   if (setError) {
     setError(null);
   }
-
   try {
-    console.log(`🔍 Fetching suggestions for: "${term}"`);
     const apiSuggestions = await fetchSuggestionsFromAPI(term);
 
     if (apiSuggestions.length > 0) {
@@ -119,7 +115,6 @@ const fetchSuggestionsFromAPI = async (term: string): Promise<Suggestion[]> => {
   const encodedSearchTerm = encodeURIComponent(apiSearchTerm);
   const url = `https://www.ultimate-guitar.com/static/article/suggestions/${firstLetter}/${encodedSearchTerm}.js`;
 
-  console.log("📡 API URL:", url);
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -153,7 +148,6 @@ const handleSuggestionsError = (
 ): void => {
   const errorMessage = error instanceof Error ? error.message : String(error);
   const statusCode = errorMessage.match(/status (\d+)/)?.[1];
-
   if (statusCode === "403") {
     console.info(
       "⚠️ Search limit reached (403) - using filtered suggestions for:",
