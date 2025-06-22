@@ -79,3 +79,61 @@ export const parseSearchResponse = (
 export const sortByVotes = (results: TabResult[]): TabResult[] => {
   return [...results].sort((a, b) => (b.votes || 0) - (a.votes || 0));
 };
+
+/**
+ * Filters search results by removing pro tabs and official tabs,
+ * then groups results by song_id and returns the highest voted result for each song
+ * @param results Search results to filter
+ * @returns Filtered and grouped results with the highest voted tab for each song
+ */
+export const filterResults = (results: SearchResult[]): SearchResult[] => {
+  if (!results || !results.length) return [];
+
+  // Filter out results where:
+  // 1. tab_url starts with "https://www.ultimate-guitar.com/pro"
+  // 2. type is "Official"
+  // 3. type is "Pro"
+  const filteredResults = results.filter((result: SearchResult) => {
+    return !(
+      (result.tab_url &&
+        result.tab_url.startsWith("https://www.ultimate-guitar.com/pro")) ||
+      result.type === "Official" ||
+      result.type === "Pro"
+    );
+  });
+
+  // Step 1: Group results by song_id
+  const songGroups = new Map();
+
+  filteredResults.forEach((result) => {
+    // Skip items without a song_id
+    if (!result.song_id) return;
+
+    const songId = result.song_id.toString();
+
+    if (!songGroups.has(songId)) {
+      songGroups.set(songId, []);
+    }
+
+    songGroups.get(songId).push(result);
+  });
+
+  // Step 2: For each group, find the result with the most votes
+  const uniqueResults: SearchResult[] = [];
+
+  songGroups.forEach((resultsForSong) => {
+    // Sort results by votes (highest first)
+    resultsForSong.sort((a: SearchResult, b: SearchResult) => {
+      const votesA: number = a.votes || 0;
+      const votesB: number = b.votes || 0;
+      return votesB - votesA;
+    });
+
+    // Take the first result (highest votes)
+    if (resultsForSong.length > 0) {
+      uniqueResults.push(resultsForSong[0]);
+    }
+  });
+
+  return uniqueResults;
+};

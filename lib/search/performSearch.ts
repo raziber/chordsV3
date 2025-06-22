@@ -5,11 +5,11 @@
  */
 
 import { SearchResult, TabResult } from "@/types/search";
-import { filterResults } from "./filterUtils";
 import {
   buildSearchUrl,
   parseSearchResponse,
   sortByVotes,
+  filterResults,
 } from "@/utils/searchUtils";
 
 // ======================= Constants =======================

@@ -3,10 +3,50 @@
 // Author: Razi Berg
 
 import { Suggestion } from "@/types/search";
-import {
-  filterSuggestions,
-  filterPreviousSuggestions,
-} from "@/lib/search/filterUtils";
+
+// ======================= Suggestion Filtering Utilities =======================
+
+/**
+ * Filters suggestions based on a search term
+ * @param suggestions Array of suggestions to filter
+ * @param term Search term to filter by
+ * @returns Filtered suggestions
+ */
+const filterSuggestions = (
+  suggestions: Suggestion[],
+  term: string
+): Suggestion[] => {
+  // If there's only one suggestion and it exactly matches the search term (case insensitive),
+  // return an empty array to hide the suggestions overlay
+  if (
+    suggestions.length === 1 &&
+    suggestions[0].text.toLowerCase() === term.toLowerCase().trim()
+  ) {
+    return [];
+  }
+  return suggestions;
+};
+
+/**
+ * Filters previous suggestions based on the current query using prefix matching
+ * @param previousSuggestions Array of previously fetched suggestions
+ * @param query Current search query
+ * @returns Filtered suggestions that start with the query
+ */
+const filterPreviousSuggestions = (
+  previousSuggestions: Suggestion[],
+  query: string
+): Suggestion[] => {
+  if (!query) return [];
+
+  const lowercaseQuery = query.toLowerCase();
+
+  return previousSuggestions.filter((suggestion) =>
+    suggestion.text.toLowerCase().startsWith(lowercaseQuery)
+  );
+};
+
+// ======================= Service Interface =======================
 
 interface SearchSuggestionsCallbacks {
   setDisplayedSuggestions: (suggestions: Suggestion[]) => void;

@@ -35,7 +35,6 @@ import DatabaseService from "@/services/databaseService";
 import { SearchHistoryService } from "@/services/searchHistoryService";
 
 // Utilities
-import { filterPreviousSuggestions } from "@/lib/search/filterUtils";
 import { getSearchSuggestions } from "@/services/searchSuggestionsService";
 import { performSearch } from "@/services/searchService";
 import { fetchTabData } from "@/lib/search/fetchTabData";

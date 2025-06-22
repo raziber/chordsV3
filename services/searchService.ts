@@ -5,8 +5,7 @@
  */
 
 import { SearchResult, TabResult } from "@/types/search";
-import { filterResults } from "@/lib/search/filterUtils";
-import { sortByVotes } from "@/utils/searchUtils";
+import { filterResults, sortByVotes } from "@/utils/searchUtils";
 import { comprehensiveSearch } from "@/services/basicSearchService";
 
 // ======================= Constants =======================
