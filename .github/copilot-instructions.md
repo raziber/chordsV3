@@ -147,8 +147,11 @@ Implements basic login method and error handling.
 - Use PowerShell syntax; `;` not `&&`
 - Escape paths with special characters
 - Example:
+  ✅ `git add "app/(tabs)/index.tsx"`
+  ❌ git add `app/(tabs)/index.tsx`
   ✅ `cd "C:\Dev\Apps\Chords\V3\chordsV3"; npx tsc --noEmit --project .`
   ❌ `cd "C:\Dev\Apps\Chords\V3\chordsV3" && npx tsc --noEmit --project .`
+
 - Test commands:
   ✅ `npm test`
   ✅ `npm run test:coverage`
