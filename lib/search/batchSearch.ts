@@ -1,4 +1,4 @@
-import { searchMultiplePagesParallel } from "./newPerformSearch";
+import { searchMultiplePagesParallel } from "@/services/songTransformationService";
 import { getTopSearchResult } from "@/services/basicSearchService";
 import { SearchResult } from "@/types/search";
 

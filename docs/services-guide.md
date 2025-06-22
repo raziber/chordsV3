@@ -6,6 +6,7 @@ This guide covers all services in the Chords app that handle data operations, se
 
 - [Database Service](#database-service)
 - [Playlist Service](#playlist-service)
+- [Song Transformation Service](#song-transformation-service)
 - [Suggestions Service](#suggestions-service)
 - [Spotify Auth Service](#spotify-auth-service)
 - [Last.fm Service](#lastfm-service)
@@ -295,6 +296,116 @@ const organized = await PlaylistService.autoOrganizePlaylist(
   criteria // 'artist', 'genre', 'difficulty'
 );
 ```
+
+</details>
+
+---
+
+<details>
+<summary><h2 id="song-transformation-service">Song Transformation Service</h2></summary>
+
+### Overview
+
+The `songTransformationService` converts song/artist data from external sources (Last.fm, Spotify, etc.) into Ultimate Guitar search results:
+
+- **Data Transformation**: Converts song titles and artist names into UG search queries
+- **Parallel Processing**: Fetches multiple pages simultaneously for comprehensive results
+- **Smart Concurrency**: Respects rate limits with configurable concurrent request limits
+- **Result Deduplication**: Automatically removes duplicate tabs, keeping the highest-voted version
+- **Content Filtering**: Removes Pro tabs, Power tabs, and unwanted content types
+- **Legacy Support**: Maintains backward compatibility with existing search functions
+
+### Quick Start
+
+```typescript
+import {
+  transformSongDataToUGResults,
+  searchMultiplePagesParallel, // Legacy function
+} from "@/services/songTransformationService";
+
+// Transform specific song/artist data to UG results
+const results = await transformSongDataToUGResults("Wonderwall", "Oasis");
+
+// Legacy general search (for backward compatibility)
+const legacyResults = await searchMultiplePagesParallel("wonderwall oasis", 3);
+```
+
+### Main Functions
+
+**`transformSongDataToUGResults(songTitle, artistName, maxPages?, maxConcurrentRequests?)`**
+
+Primary function for transforming song/artist data:
+
+- `songTitle`: The song title to search for
+- `artistName`: The artist name to search for
+- `maxPages`: Optional. Max pages to fetch (defaults to `SEARCH_DEFAULTS.QUICK_SEARCH_PAGES`)
+- `maxConcurrentRequests`: Optional. Max concurrent requests (defaults to `SEARCH_DEFAULTS.MAX_THREADS`)
+
+**`searchMultiplePagesParallel(searchTerm, maxPages, maxConcurrentRequests?)`**
+
+Legacy function for general search terms:
+
+- `searchTerm`: The general search term
+- `maxPages`: Maximum number of pages to fetch
+- `maxConcurrentRequests`: Optional. Max concurrent requests
+
+### Use Cases
+
+```typescript
+// Transform Last.fm track data
+const lastfmTrack = { name: "Hotel California", artist: { name: "Eagles" } };
+const ugResults = await transformSongDataToUGResults(
+  lastfmTrack.name,
+  lastfmTrack.artist.name
+);
+
+// Transform Spotify track data
+const spotifyTrack = {
+  name: "Stairway to Heaven",
+  artists: [{ name: "Led Zeppelin" }],
+};
+const ugResults2 = await transformSongDataToUGResults(
+  spotifyTrack.name,
+  spotifyTrack.artists[0].name,
+  2 // Search 2 pages for more results
+);
+
+// Batch transformation
+const tracks = [
+  { title: "Wonderwall", artist: "Oasis" },
+  { title: "Black", artist: "Metallica" },
+  { title: "Creep", artist: "Radiohead" },
+];
+
+const allResults = await Promise.all(
+  tracks.map((track) => transformSongDataToUGResults(track.title, track.artist))
+);
+```
+
+### Features
+
+- **Automatic Filtering**: Removes Pro tabs, Power tabs, Drum tabs, and Video content
+- **Vote-Based Deduplication**: For duplicate songs, keeps the version with most votes
+- **Batch Processing**: Processes pages in batches to respect concurrency limits
+- **404 Handling**: Treats 404s on pagination as normal end-of-results
+- **Error Recovery**: Continues processing even if some pages fail
+- **Flexible Input**: Handles both structured song/artist data and general search terms
+
+### Integration with External APIs
+
+Perfect for transforming data from:
+
+- **Last.fm API**: Similar tracks, user favorites, charts
+- **Spotify API**: Playlists, recommendations, user library
+- **Apple Music**: Track collections, playlists
+- **CSV/JSON Data**: Song lists, setlists, favorites
+
+### Configuration
+
+Uses constants from `@/constants/searchConstants`:
+
+- `SEARCH_DEFAULTS.MAX_THREADS`: Default concurrent request limit
+- `SEARCH_DEFAULTS.QUICK_SEARCH_PAGES`: Default page count for quick searches
 
 </details>
 

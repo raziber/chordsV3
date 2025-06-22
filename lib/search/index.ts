@@ -1,5 +1,5 @@
 // Core search engine
-export { searchMultiplePagesParallel } from "./newPerformSearch";
+export { searchMultiplePagesParallel } from "@/services/songTransformationService";
 
 // User-facing search actions
 export {

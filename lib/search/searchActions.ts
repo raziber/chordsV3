@@ -4,7 +4,7 @@
  * Author: Razi Berg
  */
 
-import { searchMultiplePagesParallel } from "./newPerformSearch";
+import { searchMultiplePagesParallel } from "@/services/songTransformationService";
 import { SearchResult } from "@/types/search";
 import { SEARCH_DEFAULTS, SEARCH_LIMITS } from "@/constants/searchConstants";
 
