@@ -241,7 +241,11 @@ const LastfmTestSection = () => {
     setIsLoading(true);
     try {
       // Test with a popular song
-      const songs = await lastfmService.findSimilarSongs("Believe", "Cher", 5);
+      const songs = await lastfmService.findSimilarSongs(
+        "Perfect",
+        "Ed Sheeran",
+        5
+      );
       setSimilarSongs(songs);
 
       if (songs.length > 0) {
@@ -256,7 +260,7 @@ const LastfmTestSection = () => {
 
         Alert.alert(
           "Similar Songs Found!",
-          `Found ${songs.length} similar songs to "Believe" by Cher:\n\n${songList}`,
+          `Found ${songs.length} similar songs to "Perfect" by Ed Sheeran:\n\n${songList}`,
           [{ text: "OK" }]
         );
       } else {
