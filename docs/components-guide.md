@@ -284,20 +284,6 @@ interface ThemedViewProps extends ViewProps {
 }
 ```
 
-### ExternalLink
-
-Link component for opening external URLs.
-
-**Props:**
-
-```typescript
-interface ExternalLinkProps {
-  href: string;
-  children: React.ReactNode;
-  style?: StyleProp<TextStyle>;
-}
-```
-
 ### HapticTab
 
 Tab component with haptic feedback.
