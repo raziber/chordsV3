@@ -85,17 +85,16 @@ async function makeApiRequest<T>(
   const urlParams = buildApiParams(method, params);
   const url = `${LASTFM_API_BASE_URL}?${urlParams.toString()}`;
 
-  console.log("🌐 Last.fm API request URL:", url);
+    console.log("🌐 Last.fm API request URL:", url);
 
   try {
     const response = await fetch(url);
 
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-    }
-    const data: LastfmApiResponse<T> = await response.json();
+    }    const data: LastfmApiResponse<T> = await response.json();
 
-    console.log("🔍 Last.fm API raw response:", JSON.stringify(data, null, 2));
+    // console.log("🔍 Last.fm API raw response:", JSON.stringify(data, null, 2));
 
     // Check for API errors
     if (data.error) {
@@ -185,7 +184,7 @@ export async function getSimilarTracks(
       apiParams
     );
 
-    console.log("🔍 Last.fm API response:", JSON.stringify(response, null, 2));
+    // console.log("🔍 Last.fm API response:", JSON.stringify(response, null, 2));
 
     if (!response.similartracks?.track) {
       console.log("❌ No similartracks.track found in response");
@@ -195,12 +194,11 @@ export async function getSimilarTracks(
     // Handle both single track and array responses
     const tracks = Array.isArray(response.similartracks.track)
       ? response.similartracks.track
-      : [response.similartracks.track];
-
-    console.log(`📊 Raw tracks from API: ${tracks.length}`);
-    tracks.forEach((track, index) => {
-      console.log(`  ${index + 1}. Raw track:`, track);
-    });
+      : [response.similartracks.track];    console.log(`📊 Similar tracks found: ${tracks.length}`);
+    // Detailed track logging (commented out to reduce verbosity)
+    // tracks.forEach((track, index) => {
+    //   console.log(`  ${index + 1}. Raw track:`, track);
+    // });
 
     return tracks.map(transformToSimilarTrack);
   } catch (error) {

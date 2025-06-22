@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 
-import React from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   ScrollView,
@@ -41,6 +41,10 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   onClose,
   song,
 }) => {
+  // State for nested song detail modal from suggestions
+  const [nestedSong, setNestedSong] = useState<Song | null>(null);
+  const [isNestedModalVisible, setIsNestedModalVisible] = useState(false);
+
   const {
     isPreIntroExpanded,
     setIsPreIntroExpanded,
@@ -52,6 +56,18 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     handleChordClick,
     closeChordModal,
   } = useSongDetailModal(isVisible);
+
+  // Handler for opening nested song detail modal from suggestions
+  const handleSuggestionSongDetail = useCallback((suggestionSong: Song) => {
+    setNestedSong(suggestionSong);
+    setIsNestedModalVisible(true);
+  }, []);
+
+  // Handler for closing nested modal
+  const handleNestedModalClose = useCallback(() => {
+    setIsNestedModalVisible(false);
+    setNestedSong(null);
+  }, []);
 
   // Don't render anything if modal isn't visible or if no song data
   if (!isVisible || !song) {
@@ -131,14 +147,12 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   </View>
                 ))}
 
-                <SuggestionsSection song={song} />
+                <SuggestionsSection song={song} onSongDetailOpen={handleSuggestionSongDetail} />
               </ScrollView>
             </ThemedView>
           </Animated.View>
         </View>
-      </Modal>
-
-      <ChordDiagramModal
+      </Modal>      <ChordDiagramModal
         isVisible={isChordModalVisible}
         onClose={closeChordModal}
         chordName={selectedChord || ""}
@@ -148,6 +162,15 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             : []
         }
       />
+
+      {/* Nested Song Detail Modal for suggestions */}
+      {nestedSong && (
+        <SongDetailModal
+          isVisible={isNestedModalVisible}
+          song={nestedSong}
+          onClose={handleNestedModalClose}
+        />
+      )}
     </>
   );
 };

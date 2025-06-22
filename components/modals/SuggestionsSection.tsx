@@ -8,7 +8,6 @@ import { View, StyleSheet, ActivityIndicator, FlatList } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
-import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { Song } from "@/types/song";
 import { SearchResult, TabResult } from "@/types/search";
 import { getSimilarTracks } from "@/services/lastfmService";
@@ -23,6 +22,7 @@ import { fetchTabData } from "@/lib/search/fetchTabData";
 
 interface SuggestionsSectionProps {
   song: Song;
+  onSongDetailOpen?: (song: Song) => void;
 }
 
 // ======================= Constants =======================
@@ -89,15 +89,12 @@ const transformSimilarTracksToUGResults = async (
 
 export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
   song,
+  onSongDetailOpen,
 }) => {
   const [suggestions, setSuggestions] = useState<TabResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set());
-
-  // Song detail modal state
-  const [selectedSong, setSelectedSong] = useState<Song | null>(null);
-  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
 
   // Song options modal state
   const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
@@ -124,7 +121,6 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
   }, [user?.id]);
 
   // ======================= Song Interaction Handlers =======================
-
   /**
    * Handles song press to open song detail modal
    */
@@ -143,8 +139,8 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
         const songData = await fetchTabData(songItem.tab_url);
 
         if (songData) {
-          setSelectedSong(songData);
-          setIsDetailModalVisible(true);
+          // Use callback to let parent handle the modal
+          onSongDetailOpen?.(songData);
 
           // Add to recently played for logged-in users
           if (user?.id) {
@@ -170,7 +166,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
         setIsLoading(false);
       }
     },
-    [user?.id]
+    [user?.id, onSongDetailOpen]
   );
 
   /**
@@ -375,8 +371,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
         scrollEnabled={false} // Disable scrolling since we're in a modal
       />
     );
-  };
-  return (
+  };  return (
     <>
       <View style={styles.suggestionsSection}>
         <ThemedText style={styles.suggestionsSectionTitle}>
@@ -399,15 +394,6 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
           onReport={handleReport}
         />
       )}
-
-      {/* Song Detail Modal */}
-      {selectedSong && (
-        <SongDetailModal
-          isVisible={isDetailModalVisible}
-          song={selectedSong}
-          onClose={() => setIsDetailModalVisible(false)}
-        />
-      )}
     </>
   );
 };
@@ -425,7 +411,7 @@ const styles = StyleSheet.create({
     color: "#00eeFF",
   },
   suggestionsContainer: {
-    backgroundColor: "#f8f8f8",
+    backgroundColor: "#0f0f0f",
     borderRadius: 8,
     padding: 16,
     minHeight: 100,
