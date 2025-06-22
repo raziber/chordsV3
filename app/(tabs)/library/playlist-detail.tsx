@@ -1,3 +1,8 @@
+/**
+ * Playlist detail screen displaying songs in a specific playlist
+ * Handles playlist viewing, song interaction, and playlist management
+ * Author: Razi Berg
+ */
 import React, { useState, useCallback, useEffect } from "react";
 import {
   StyleSheet,
@@ -11,37 +16,69 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
-// Components
+// ======================= Components =======================
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 
-// Utilities and hooks
+// ======================= Hooks & Services =======================
 import { useThemeColor } from "@/hooks/useThemeColor";
 import DatabaseService, { type PlaylistSong } from "@/services/databaseService";
 import { PlaylistService } from "@/services/playlistService"; // Keep for fallback compatibility
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
+
+// ======================= Types =======================
 import { TabResult } from "@/types/search";
 import { Song } from "@/types/song";
+
+// ======================= Utils =======================
 import { fetchTabData } from "@/lib/search/fetchTabData";
 
+// ======================= Constants =======================
+import {
+  ERROR_DISPLAY_TIMEOUT,
+  BACK_BUTTON_SIZE,
+  BACK_BUTTON_ICON_SIZE,
+  ICON_SIZE_LARGE,
+  HEADER_PADDING,
+  HEADER_PADDING_BOTTOM,
+  BACK_BUTTON_MARGIN_RIGHT,
+  TITLE_CONTAINER_PADDING_TOP,
+  CENTER_CONTENT_HORIZONTAL_PADDING,
+  CENTER_CONTENT_TOP_PADDING,
+  PLAYLIST_TITLE_FONT_SIZE,
+  PLAYLIST_TITLE_LINE_HEIGHT,
+  PLAYLIST_TITLE_MARGIN_BOTTOM,
+  SONG_COUNT_FONT_SIZE,
+  SONG_COUNT_LINE_HEIGHT,
+  EMPTY_TEXT_FONT_SIZE,
+  EMPTY_TEXT_MARGIN_TOP,
+  EMPTY_TEXT_MARGIN_BOTTOM,
+  EMPTY_SUBTEXT_FONT_SIZE,
+  LOADING_TEXT_FONT_SIZE,
+  LOADING_TEXT_MARGIN_TOP,
+  ERROR_TEXT_FONT_SIZE,
+  ERROR_TEXT_MARGIN_TOP,
+  TOUCH_OPACITY,
+  TITLE_MAX_LINES,
+  COLORS,
+} from "@/constants/playlistDetailConstants";
+
 export default function PlaylistDetailScreen() {
-  // Get route parameters
+  // ======================= Route Parameters =======================
   const { playlistId, playlistName } = useLocalSearchParams<{
     playlistId: string;
     playlistName: string;
   }>();
 
-  // Get the current user from auth context
+  // ======================= Context Hooks =======================
   const { user } = useAuth();
-
-  // Get playlist update notifications
   const { refreshTrigger, notifyPlaylistUpdate } = usePlaylistContext();
 
-  // State  // State
+  // ======================= State =======================
   const [songs, setSongs] = useState<PlaylistSong[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -56,12 +93,15 @@ export default function PlaylistDetailScreen() {
   const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
   const [selectedSongForOptions, setSelectedSongForOptions] =
     useState<TabResult | null>(null);
-  useState<TabResult | null>(null);
-
-  // Theme colors
+  // ======================= Theme Colors =======================
   const backgroundColor = useThemeColor({}, "background");
   const textColor = useThemeColor({}, "text");
-  const accentColor = useThemeColor({}, "tint"); // Convert PlaylistSong to TabResult for compatibility with TabResultItem
+  const accentColor = useThemeColor({}, "tint");
+
+  // ======================= Helper Functions =======================
+  /**
+   * Converts PlaylistSong to TabResult for compatibility with TabResultItem
+   */
   const convertToTabResult = useCallback((song: PlaylistSong): TabResult => {
     return {
       song_id: song.id || "",
@@ -72,7 +112,10 @@ export default function PlaylistDetailScreen() {
     };
   }, []);
 
-  // Load playlist songs
+  // ======================= Data Loading =======================
+  /**
+   * Loads playlist songs from database and updates local state
+   */
   const loadPlaylistSongs = useCallback(async () => {
     if (!user?.id || !playlistId) {
       setSongs([]);
@@ -113,18 +156,23 @@ export default function PlaylistDetailScreen() {
       setIsLoading(false);
     }
   }, [user?.id, playlistId, playlistName]);
-
   useEffect(() => {
     loadPlaylistSongs();
   }, [loadPlaylistSongs, refreshTrigger]);
 
-  // Handle refresh
+  /**
+   * Handles pull-to-refresh functionality
+   */
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     await loadPlaylistSongs();
     setIsRefreshing(false);
   }, [loadPlaylistSongs]);
-  // Handle song press (play song)
+
+  // ======================= Song Interaction Handlers =======================
+  /**
+   * Handles song press to open song detail modal
+   */
   const handleSongPress = useCallback(
     async (song: TabResult) => {
       if (!song.tab_url) {
@@ -169,7 +217,10 @@ export default function PlaylistDetailScreen() {
     },
     [user?.id]
   );
-  // Handle add/remove from liked songs
+
+  /**
+   * Handles adding/removing songs from liked songs
+   */
   const handleAddToLikedSongs = useCallback(
     async (item: TabResult) => {
       if (!user?.id) {
@@ -216,59 +267,65 @@ export default function PlaylistDetailScreen() {
       } catch (error: any) {
         console.error("❌ Failed to update liked songs:", error);
         setError("Failed to update favorites. Please try again.");
-        setTimeout(() => setError(null), 1000);
+        setTimeout(() => setError(null), ERROR_DISPLAY_TIMEOUT);
       }
     },
     [user?.id, likedSongIds, notifyPlaylistUpdate]
   );
 
-  // Handle menu press to show options modal
+  /**
+   * Shows song options modal for the selected song
+   */
   const handleMenuPress = useCallback((item: TabResult) => {
     setSelectedSongForOptions(item);
     setIsOptionsModalVisible(true);
   }, []);
 
-  // Handle closing the options modal
+  /**
+   * Closes the song options modal
+   */
   const handleCloseOptionsModal = useCallback(() => {
     setIsOptionsModalVisible(false);
     setSelectedSongForOptions(null);
   }, []);
+  // ======================= Modal Option Handlers =======================
+  // TODO: Implement these handlers with actual functionality
 
-  // Option handlers for the modal
   const handleAddToPlaylist = useCallback((song: TabResult) => {
     console.log("🎵 Add to playlist:", song.song_name);
-    // TODO: Implement add to playlist functionality
   }, []);
 
   const handleAddToQueue = useCallback((song: TabResult) => {
     console.log("⏭️ Add to queue:", song.song_name);
-    // TODO: Implement add to queue functionality
   }, []);
 
   const handlePlayNext = useCallback((song: TabResult) => {
     console.log("▶️ Play next:", song.song_name);
-    // TODO: Implement play next functionality
   }, []);
 
   const handleShare = useCallback((song: TabResult) => {
     console.log("📤 Share:", song.song_name);
-    // TODO: Implement share functionality
   }, []);
 
   const handleDownload = useCallback((song: TabResult) => {
     console.log("💾 Download:", song.song_name);
-    // TODO: Implement download functionality
   }, []);
 
   const handleReport = useCallback((song: TabResult) => {
     console.log("🚨 Report:", song.song_name);
-    // TODO: Implement report functionality
   }, []);
 
-  // Handle back button
+  // ======================= Navigation Handlers =======================
+  /**
+   * Handles back navigation
+   */
   const handleBack = useCallback(() => {
     router.back();
   }, []);
+  // ======================= Render Functions =======================
+  /**
+   * Renders individual song item in the playlist
+   */
   const renderSongItem = ({ item }: { item: PlaylistSong }) => {
     // Add safety checks for the item
     if (!item || !item.id) {
@@ -291,18 +348,28 @@ export default function PlaylistDetailScreen() {
     );
   };
 
+  /**
+   * Renders the playlist header with title and song count
+   */
   const renderHeader = () => (
     <View style={styles.headerContainer}>
       <View style={styles.titleRow}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={handleBack}
-          activeOpacity={0.7}
+          activeOpacity={TOUCH_OPACITY}
         >
-          <Ionicons name="chevron-back" size={28} color="#FFFFFF" />
+          <Ionicons
+            name="chevron-back"
+            size={BACK_BUTTON_ICON_SIZE}
+            color={COLORS.WHITE}
+          />
         </TouchableOpacity>
         <View style={styles.titleContainer}>
-          <ThemedText style={styles.playlistTitle} numberOfLines={2}>
+          <ThemedText
+            style={styles.playlistTitle}
+            numberOfLines={TITLE_MAX_LINES}
+          >
             {playlistName}
           </ThemedText>
           <ThemedText style={styles.songCount}>
@@ -313,9 +380,16 @@ export default function PlaylistDetailScreen() {
     </View>
   );
 
+  /**
+   * Renders empty state when playlist has no songs
+   */
   const renderEmptyState = () => (
     <ThemedView style={styles.centerContent}>
-      <Ionicons name="musical-notes-outline" size={64} color="#666" />
+      <Ionicons
+        name="musical-notes-outline"
+        size={ICON_SIZE_LARGE}
+        color={COLORS.GRAY_MEDIUM}
+      />
       <ThemedText style={styles.emptyText}>This playlist is empty</ThemedText>
       <ThemedText style={styles.emptySubtext}>
         Add some songs to get started!
@@ -323,6 +397,9 @@ export default function PlaylistDetailScreen() {
     </ThemedView>
   );
 
+  /**
+   * Renders loading state with spinner
+   */
   const renderLoadingState = () => (
     <ThemedView style={styles.centerContent}>
       <ActivityIndicator size="large" color={accentColor} />
@@ -330,13 +407,21 @@ export default function PlaylistDetailScreen() {
     </ThemedView>
   );
 
+  /**
+   * Renders error state with error message
+   */
   const renderErrorState = () => (
     <ThemedView style={styles.centerContent}>
-      <Ionicons name="alert-circle-outline" size={64} color="#FF4444" />
+      <Ionicons
+        name="alert-circle-outline"
+        size={ICON_SIZE_LARGE}
+        color={COLORS.ERROR}
+      />
       <ThemedText style={styles.errorText}>{error}</ThemedText>
     </ThemedView>
   );
 
+  // ======================= Main Render =======================
   if (isLoading) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor }]}>
@@ -404,80 +489,86 @@ export default function PlaylistDetailScreen() {
   );
 }
 
+// ======================= Styles =======================
 const styles = StyleSheet.create({
+  // Container styles
   container: {
     flex: 1,
   },
   content: {
     flex: 1,
   },
+  // Header styles
   headerContainer: {
-    padding: 16,
-    paddingBottom: 8,
+    padding: HEADER_PADDING,
+    paddingBottom: HEADER_PADDING_BOTTOM,
   },
   titleRow: {
     flexDirection: "row",
     alignItems: "flex-start",
   },
   backButton: {
-    width: 44,
-    height: 44,
+    width: BACK_BUTTON_SIZE,
+    height: BACK_BUTTON_SIZE,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 8,
+    marginRight: BACK_BUTTON_MARGIN_RIGHT,
   },
   titleContainer: {
     flex: 1,
-    paddingTop: 8,
+    paddingTop: TITLE_CONTAINER_PADDING_TOP,
   },
   playlistTitle: {
-    fontSize: 28,
+    fontSize: PLAYLIST_TITLE_FONT_SIZE,
     fontFamily: "Inter_18pt-Bold",
-    color: "#FFFFFF",
-    lineHeight: 34,
-    marginBottom: 4,
+    color: COLORS.WHITE,
+    lineHeight: PLAYLIST_TITLE_LINE_HEIGHT,
+    marginBottom: PLAYLIST_TITLE_MARGIN_BOTTOM,
   },
   songCount: {
-    fontSize: 16,
+    fontSize: SONG_COUNT_FONT_SIZE,
     fontFamily: "Inter_18pt-Regular",
-    color: "#999",
-    lineHeight: 20,
+    color: COLORS.GRAY_LIGHT,
+    lineHeight: SONG_COUNT_LINE_HEIGHT,
   },
+
+  // State styles
   centerContent: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 60,
+    paddingHorizontal: CENTER_CONTENT_HORIZONTAL_PADDING,
+    paddingTop: CENTER_CONTENT_TOP_PADDING,
   },
   emptyContainer: {
     flexGrow: 1,
   },
+  // Text styles
   emptyText: {
-    fontSize: 18,
+    fontSize: EMPTY_TEXT_FONT_SIZE,
     textAlign: "center",
-    color: "#999",
+    color: COLORS.GRAY_LIGHT,
     fontFamily: "Inter_18pt-SemiBold",
-    marginTop: 16,
-    marginBottom: 8,
+    marginTop: EMPTY_TEXT_MARGIN_TOP,
+    marginBottom: EMPTY_TEXT_MARGIN_BOTTOM,
   },
   emptySubtext: {
-    fontSize: 14,
+    fontSize: EMPTY_SUBTEXT_FONT_SIZE,
     textAlign: "center",
-    color: "#666",
+    color: COLORS.GRAY_MEDIUM,
     fontFamily: "Inter_18pt-Regular",
   },
   loadingText: {
-    fontSize: 16,
-    marginTop: 12,
-    color: "#999",
+    fontSize: LOADING_TEXT_FONT_SIZE,
+    marginTop: LOADING_TEXT_MARGIN_TOP,
+    color: COLORS.GRAY_LIGHT,
     fontFamily: "Inter_18pt-Regular",
   },
   errorText: {
-    fontSize: 16,
+    fontSize: ERROR_TEXT_FONT_SIZE,
     textAlign: "center",
-    color: "#FF4444",
+    color: COLORS.ERROR,
     fontFamily: "Inter_18pt-Regular",
-    marginTop: 16,
+    marginTop: ERROR_TEXT_MARGIN_TOP,
   },
 });
