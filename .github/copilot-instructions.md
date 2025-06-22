@@ -96,6 +96,29 @@ assets/
 - Add entries to guides when creating new services/hooks/contexts/components
 - Each entry should include the file name, short description, example usage if appropriate
 
+## Refactoring
+
+When refactoring a file:
+
+- Follow **all conventions** in this document — code style, structure, naming, constants, tests, etc.
+- Rename variables, functions, constants as needed to use meaningful names; no abbreviations
+- Change file name or directory **only if truly necessary** to align with structure/naming rules
+- Split large files into smaller focused files if appropriate
+- Remove magic numbers or strings — replace with constants
+- Add or update tests for changed behavior or new logic
+- If external dependencies are affected, update all related code and ensure nothing breaks
+- Remove dead code, unused variables, unnecessary comments
+- Do not create separate `.md` files describing the refactor — explain in commit messages or chat
+- Example commit:
+
+```
+
+Refactor authService login method
+
+Renamed variables for clarity, removed magic numbers, added unit tests.
+
+```
+
 ## Git Standards
 
 - Stage only files related to your change — no unrelated changes
@@ -148,10 +171,7 @@ Implements basic login method and error handling.
 - Escape paths with special characters
 - Example:
   ✅ `git add "app/(tabs)/index.tsx"`
-  ❌ git add `app/(tabs)/index.tsx`
   ✅ `cd "C:\Dev\Apps\Chords\V3\chordsV3"; npx tsc --noEmit --project .`
-  ❌ `cd "C:\Dev\Apps\Chords\V3\chordsV3" && npx tsc --noEmit --project .`
-
 - Test commands:
   ✅ `npm test`
   ✅ `npm run test:coverage`
