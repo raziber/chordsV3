@@ -371,7 +371,8 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
         scrollEnabled={false} // Disable scrolling since we're in a modal
       />
     );
-  };  return (
+  };
+  return (
     <>
       <View style={styles.suggestionsSection}>
         <ThemedText style={styles.suggestionsSectionTitle}>

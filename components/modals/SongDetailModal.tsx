@@ -147,12 +147,16 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   </View>
                 ))}
 
-                <SuggestionsSection song={song} onSongDetailOpen={handleSuggestionSongDetail} />
+                <SuggestionsSection
+                  song={song}
+                  onSongDetailOpen={handleSuggestionSongDetail}
+                />
               </ScrollView>
             </ThemedView>
           </Animated.View>
         </View>
-      </Modal>      <ChordDiagramModal
+      </Modal>{" "}
+      <ChordDiagramModal
         isVisible={isChordModalVisible}
         onClose={closeChordModal}
         chordName={selectedChord || ""}
@@ -162,7 +166,6 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             : []
         }
       />
-
       {/* Nested Song Detail Modal for suggestions */}
       {nestedSong && (
         <SongDetailModal
