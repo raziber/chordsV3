@@ -28,12 +28,19 @@ if ($choice -match '^\d+$' -and $choice -ge 1 -and $choice -le $ipOptions.Count)
     exit
 }
 
+# Prompt for port
+$devicePort = Read-Host "Enter the port your device shows for wireless debugging (e.g. 39961)"
+
+if (-not $devicePort -or -not ($devicePort -match '^\d+$')) {
+    Write-Host "Invalid port. Exiting."
+    exit
+}
+
 # adb path
 $adbPath = "adb"
 
 # Connection info
-Write-Host "Connecting to $deviceIP..."
-Write-Host "Make sure your phone has:"
+Write-Host "Connecting to ${deviceIP}:${devicePort}..."Write-Host "Make sure your phone has:"
 Write-Host "  1. Developer options enabled"
 Write-Host "  2. USB debugging enabled"  
 Write-Host "  3. Wireless debugging enabled"
@@ -41,7 +48,7 @@ Write-Host "  4. Is on the same Wi-Fi network as this computer"
 Write-Host ""
 
 # Connect
-& $adbPath connect "$deviceIP`:5555" | Out-Null
+& $adbPath connect "$deviceIP`:$devicePort"
 Start-Sleep -Seconds 1
 
 # Check connected devices
@@ -59,7 +66,7 @@ foreach ($line in $deviceLines) {
         $deviceId = $matches[1]
         Write-Host "Found device: $deviceId"
         
-        if ($deviceId -match "$deviceIP:5555" -or $deviceId -match "adb-.*-.*\._adb-tls-connect\._tcp") {
+        if ($deviceId -match "${deviceIP}:${devicePort}") {
             $targetDevice = $deviceId
             Write-Host "Selected Wi-Fi device: $targetDevice"
             break
@@ -82,13 +89,8 @@ if ($targetDevice) {
     Write-Host "Launching Expo on Wi-Fi device: $targetDevice"
     Write-Host ""
 
-    if ($targetDevice -match "^$deviceIP:5555$") {
-        npx expo run:android --device "$targetDevice"
-    } else {
-        Write-Host "Using wireless debugging device, letting Expo auto-detect..."
-        $env:ANDROID_SERIAL = $targetDevice
-        npx expo run:android
-    }
+    $env:ANDROID_SERIAL = $targetDevice
+    npx expo run:android
 } else {
     Write-Host "Could not find a suitable Wi-Fi device."
     Write-Host "Available devices:"
