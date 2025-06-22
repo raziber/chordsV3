@@ -174,9 +174,9 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
           accessibilityRole="button"
         >
           <Ionicons
-            name={localIsLiked ? "heart" : "add-circle-outline"}
+            name={localIsLiked ? "checkmark-circle" : "add-circle-outline"}
             size={24}
-            color={localIsLiked ? "#FF4081" : "#999"}
+            color={localIsLiked ? "#4CAF50" : "#999"}
           />
         </TouchableOpacity>
       </View>
