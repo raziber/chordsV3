@@ -7,6 +7,7 @@ This guide covers all services in the Chords app that handle data operations, se
 - [Database Service](#database-service)
 - [Playlist Service](#playlist-service)
 - [Suggestions Service](#suggestions-service)
+- [Spotify Auth Service](#spotify-auth-service)
 - [Architecture Overview](#architecture-overview)
 
 ---
@@ -370,25 +371,155 @@ interface SuggestionsCallbacks {
 ---
 
 <details>
+<summary><h2 id="spotify-auth-service">Spotify Auth Service</h2></summary>
+
+### Overview
+
+The `spotifyAuthService` handles OAuth authentication with Spotify using the Authorization Code Flow with PKCE (Proof Key for Code Exchange). It provides secure authentication without requiring a client secret in the mobile app.
+
+### Quick Start
+
+```typescript
+import {
+  spotifyAuthService,
+  type SpotifyUser,
+} from "@/services/spotifyAuthService";
+
+// Check if user is already authenticated
+const isAuth = await spotifyAuthService.isAuthenticated();
+
+// Login (opens Spotify auth in browser)
+const tokens = await spotifyAuthService.login();
+
+// Get current user info
+const user = await spotifyAuthService.getCurrentUser();
+
+// Logout
+await spotifyAuthService.logout();
+```
+
+### Authentication Flow
+
+1. **PKCE Setup**: Generates code verifier and challenge for security
+2. **Authorization**: Opens Spotify login in browser with PKCE parameters
+3. **Redirect**: User redirects back to app with authorization code
+4. **Token Exchange**: Exchanges code + verifier for access/refresh tokens
+5. **Secure Storage**: Stores tokens using Expo SecureStore
+6. **Auto Refresh**: Automatically refreshes expired tokens when needed
+
+### Key Features
+
+- **PKCE Security**: No client secret required, secure for mobile apps
+- **Automatic Token Management**: Handles expiration and refresh automatically
+- **Secure Storage**: Tokens stored securely on device using Expo SecureStore
+- **Type Safety**: Full TypeScript support with exported interfaces
+
+### Configuration
+
+Uses constants from `constants/spotify.ts`:
+
+```typescript
+export const SPOTIFY_CLIENT_ID = "6ded5c5d171b419cab3b72fa0b24ec25";
+export const SPOTIFY_REDIRECT_URI = makeRedirectUri({ scheme: "myapp" });
+export const SPOTIFY_SCOPES = ["user-read-email", "user-read-private"];
+```
+
+### API Methods
+
+#### Authentication
+
+```typescript
+// Login with OAuth flow
+const tokens = await spotifyAuthService.login();
+
+// Check authentication status
+const isAuthenticated = await spotifyAuthService.isAuthenticated();
+
+// Logout and clear tokens
+await spotifyAuthService.logout();
+
+// Get valid access token (auto-refreshes if needed)
+const accessToken = await spotifyAuthService.getValidAccessToken();
+```
+
+#### API Requests
+
+```typescript
+// Make authenticated request to Spotify API
+const response = await spotifyAuthService.makeAuthenticatedRequest("/me");
+
+// Get current user profile
+const user: SpotifyUser = await spotifyAuthService.getCurrentUser();
+```
+
+### Error Handling
+
+The service handles common authentication scenarios:
+
+- **Token Expiration**: Automatically refreshes tokens when needed
+- **Authentication Required**: Throws clear errors when login is needed
+- **Network Errors**: Provides meaningful error messages
+- **Invalid Tokens**: Clears invalid tokens and requires re-authentication
+
+### Example Usage
+
+```typescript
+// Complete authentication flow
+const handleSpotifyLogin = async () => {
+  try {
+    // Check if already authenticated
+    const isAuth = await spotifyAuthService.isAuthenticated();
+
+    if (!isAuth) {
+      // Start OAuth flow
+      await spotifyAuthService.login();
+    }
+
+    // Get user info
+    const user = await spotifyAuthService.getCurrentUser();
+    console.log(`Hello ${user.display_name}!`);
+  } catch (error) {
+    console.error("Spotify authentication failed:", error);
+  }
+};
+```
+
+### Security Notes
+
+- Uses PKCE flow recommended for mobile apps
+- Client secret is not required or stored in app
+- Tokens are stored securely using Expo SecureStore
+- Redirect URI must match Spotify app configuration
+
+```
+
+</details>
+
+---
+
+<details>
 <summary><h2 id="architecture-overview">Architecture Overview</h2></summary>
 
 ### Service Layer Architecture
 
 ```
+
 UI Components
-    ↓
+↓
 Contexts & Hooks
-    ↓
+↓
 Services Layer
-    ↓
+↓
 Database/External APIs
-```
+
+````
 
 ### Service Dependencies
 
 - **DatabaseService**: Core data operations (no dependencies)
 - **PlaylistService**: Built on DatabaseService + business logic
 - **SearchSuggestionsService**: Built on DatabaseService + analytics and recommendation logic
+- **spotifyAuthService**: OAuth authentication with Spotify API using PKCE flow
 
 ### Design Principles
 
@@ -414,7 +545,7 @@ export const serviceConfig = {
     allowDuplicates: false,
   },
 };
-```
+````
 
 ### Testing Services
 

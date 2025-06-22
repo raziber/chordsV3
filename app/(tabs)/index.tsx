@@ -2,7 +2,14 @@
  * Home Screen - Main landing screen with test functions for search and song resolution
  * Author: Razi Berg
  */
-import { Image, StyleSheet, Platform, TouchableOpacity } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  Platform,
+  TouchableOpacity,
+  Alert,
+} from "react-native";
+import { useState } from "react";
 
 import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
@@ -10,12 +17,17 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestFunctions } from "@/hooks/useTestFunctions";
+import {
+  spotifyAuthService,
+  type SpotifyUser,
+} from "@/services/spotifyAuthService";
 
 // ======================= Constants =======================
 const TEST_COLORS = {
   primary: "#007AFF",
   success: "#28A745",
   warning: "#FD7E14",
+  spotify: "#1DB954",
 } as const;
 
 const HEADER_CONFIG = {
@@ -129,6 +141,95 @@ const GettingStartedSection = () => (
     </ThemedView>
   </>
 );
+
+const SpotifyTestSection = () => {
+  const [spotifyUser, setSpotifyUser] = useState<SpotifyUser | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSpotifyTest = async () => {
+    if (isLoading) return;
+
+    setIsLoading(true);
+    try {
+      const isAuth = await spotifyAuthService.isAuthenticated();
+
+      if (!isAuth) {
+        // User not logged in, start auth flow
+        await spotifyAuthService.login();
+      }
+
+      // Get user info
+      const user = await spotifyAuthService.getCurrentUser();
+      setSpotifyUser(user);
+
+      Alert.alert(
+        "Spotify API Test Success",
+        `Hello ${user.display_name || user.id}!\nEmail: ${user.email}`,
+        [{ text: "OK" }]
+      );
+    } catch (error) {
+      console.error("Spotify test failed:", error);
+      Alert.alert(
+        "Spotify API Test Failed",
+        error instanceof Error ? error.message : "Unknown error occurred",
+        [{ text: "OK" }]
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSpotifyLogout = async () => {
+    try {
+      await spotifyAuthService.logout();
+      setSpotifyUser(null);
+      Alert.alert("Logged Out", "Successfully logged out from Spotify", [
+        { text: "OK" },
+      ]);
+    } catch (error) {
+      console.error("Logout failed:", error);
+      Alert.alert("Logout Failed", "Failed to logout from Spotify", [
+        { text: "OK" },
+      ]);
+    }
+  };
+
+  return (
+    <ThemedView style={styles.stepContainer}>
+      <ThemedText type="subtitle">🎵 Test Spotify API</ThemedText>
+      <ThemedText>Test Spotify OAuth authentication and API access.</ThemedText>
+      {spotifyUser && (
+        <ThemedView style={styles.userInfo}>
+          <ThemedText style={styles.userInfoText}>
+            Logged in as: {spotifyUser.display_name || spotifyUser.id}
+          </ThemedText>
+          <ThemedText style={styles.userInfoText}>
+            Email: {spotifyUser.email}
+          </ThemedText>
+        </ThemedView>
+      )}
+      <TestButton
+        onPress={handleSpotifyTest}
+        title={
+          isLoading
+            ? "Loading..."
+            : spotifyUser
+            ? "Test Spotify API"
+            : "Login to Spotify"
+        }
+        color={TEST_COLORS.spotify}
+      />
+      {spotifyUser && (
+        <TestButton
+          onPress={handleSpotifyLogout}
+          title="Logout from Spotify"
+          color={TEST_COLORS.warning}
+        />
+      )}
+    </ThemedView>
+  );
+};
+
 // ======================= Main Component =======================
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -146,6 +247,7 @@ export default function HomeScreen() {
       }
     >
       <WelcomeSection user={user} />
+      <SpotifyTestSection />
       <SearchTestsSection
         testGetTopSearchResult={testGetTopSearchResult}
         testComprehensiveSearch={testComprehensiveSearch}
@@ -187,5 +289,16 @@ const styles = StyleSheet.create({
     color: "white",
     fontWeight: "600" as const,
     textAlign: "center" as const,
+  },
+  userInfo: {
+    backgroundColor: "#F0F0F0",
+    padding: 12,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  userInfoText: {
+    fontSize: 14,
+    color: "#333",
+    marginBottom: 4,
   },
 });
