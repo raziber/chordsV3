@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   ScrollView,
@@ -41,9 +41,18 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   onClose,
   song,
 }) => {
-  // State for nested song detail modal from suggestions
-  const [nestedSong, setNestedSong] = useState<Song | null>(null);
-  const [isNestedModalVisible, setIsNestedModalVisible] = useState(false);
+  // Keep track of the song being displayed. When a suggestion is selected we
+  // simply replace this with the new song so only a single modal is ever
+  // visible.
+  const [currentSong, setCurrentSong] = useState<Song | null>(song);
+
+  // Whenever the modal is (re)opened with a different song, sync the internal
+  // state.
+  useEffect(() => {
+    if (isVisible) {
+      setCurrentSong(song);
+    }
+  }, [isVisible, song]);
 
   const {
     isPreIntroExpanded,
@@ -57,20 +66,14 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     closeChordModal,
   } = useSongDetailModal(isVisible);
 
-  // Handler for opening nested song detail modal from suggestions
+  // When a suggestion is tapped, simply replace the current song with the
+  // selected one. This keeps a single modal instance on screen.
   const handleSuggestionSongDetail = useCallback((suggestionSong: Song) => {
-    setNestedSong(suggestionSong);
-    setIsNestedModalVisible(true);
-  }, []);
-
-  // Handler for closing nested modal
-  const handleNestedModalClose = useCallback(() => {
-    setIsNestedModalVisible(false);
-    setNestedSong(null);
+    setCurrentSong(suggestionSong);
   }, []);
 
   // Don't render anything if modal isn't visible or if no song data
-  if (!isVisible || !song) {
+  if (!isVisible || !currentSong) {
     return null;
   }
 
@@ -118,7 +121,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             ]}
           >
             <ThemedView style={styles.container}>
-              <SongDetailHeader title={song.metadata.title} onClose={onClose} />
+              <SongDetailHeader title={currentSong.metadata.title} onClose={onClose} />
 
               <ScrollView
                 style={styles.content}
@@ -126,17 +129,17 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 showsVerticalScrollIndicator={true}
                 persistentScrollbar={true}
               >
-                <SongMetadata song={song} />
+                <SongMetadata song={currentSong} />
 
-                {song.preIntro && (
+                {currentSong.preIntro && (
                   <PreIntroSection
-                    preIntro={song.preIntro}
+                    preIntro={currentSong.preIntro}
                     isExpanded={isPreIntroExpanded}
                     onToggle={() => setIsPreIntroExpanded(!isPreIntroExpanded)}
                   />
                 )}
 
-                {song.sections.map((section, index) => (
+                {currentSong.sections.map((section, index) => (
                   <View key={`section-${index}`} style={styles.section}>
                     <ThemedText style={styles.sectionName}>
                       {section.name}
@@ -148,7 +151,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 ))}
 
                 <SuggestionsSection
-                  song={song}
+                  song={currentSong}
                   onSongDetailOpen={handleSuggestionSongDetail}
                 />
               </ScrollView>
@@ -161,19 +164,12 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         onClose={closeChordModal}
         chordName={selectedChord || ""}
         chordShapes={
-          selectedChord && song?.chordShapes?.[selectedChord]
-            ? song.chordShapes[selectedChord]
+          selectedChord && currentSong?.chordShapes?.[selectedChord]
+            ? currentSong.chordShapes[selectedChord]
             : []
         }
       />
-      {/* Nested Song Detail Modal for suggestions */}
-      {nestedSong && (
-        <SongDetailModal
-          isVisible={isNestedModalVisible}
-          song={nestedSong}
-          onClose={handleNestedModalClose}
-        />
-      )}
+      {/* No nested modal - the current song is replaced in place */}
     </>
   );
 };
