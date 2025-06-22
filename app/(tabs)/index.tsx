@@ -21,6 +21,7 @@ import {
   spotifyAuthService,
   type SpotifyUser,
 } from "@/services/spotifyAuthService";
+import { lastfmService } from "@/services/lastfmService";
 
 // ======================= Constants =======================
 const TEST_COLORS = {
@@ -230,6 +231,68 @@ const SpotifyTestSection = () => {
   );
 };
 
+const LastfmTestSection = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [similarSongs, setSimilarSongs] = useState<any[]>([]);
+
+  const handleLastfmTest = async () => {
+    if (isLoading) return;
+
+    setIsLoading(true);
+    try {
+      // Test with a popular song
+      const songs = await lastfmService.findSimilarSongs("Believe", "Cher", 5);
+      setSimilarSongs(songs);
+
+      if (songs.length > 0) {
+        const songList = songs
+          .map(
+            (song, index) =>
+              `${index + 1}. ${song.name} by ${song.artist} (${
+                song.match
+              }% match)`
+          )
+          .join("\n");
+
+        Alert.alert(
+          "Similar Songs Found!",
+          `Found ${songs.length} similar songs to "Believe" by Cher:\n\n${songList}`,
+          [{ text: "OK" }]
+        );
+      } else {
+        Alert.alert("No Results", "No similar songs found.");
+      }
+    } catch (error) {
+      console.error("Last.fm test error:", error);
+      Alert.alert(
+        "Error",
+        error instanceof Error ? error.message : "Failed to get similar songs"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <ThemedView style={styles.stepContainer}>
+      <ThemedText type="subtitle">Last.fm Music Discovery</ThemedText>
+      <ThemedText>Test Last.fm API for finding similar songs.</ThemedText>
+      {similarSongs.length > 0 && (
+        <ThemedView style={styles.userInfo}>
+          <ThemedText style={styles.userInfoText}>
+            Last search found {similarSongs.length} similar songs
+          </ThemedText>
+        </ThemedView>
+      )}
+      <TestButton
+        onPress={handleLastfmTest}
+        title={isLoading ? "Searching..." : "Find Similar Songs"}
+        color={TEST_COLORS.primary}
+      />
+    </ThemedView>
+  );
+};
+
 // ======================= Main Component =======================
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -248,11 +311,7 @@ export default function HomeScreen() {
     >
       <WelcomeSection user={user} />
       <SpotifyTestSection />
-      <SearchTestsSection
-        testGetTopSearchResult={testGetTopSearchResult}
-        testComprehensiveSearch={testComprehensiveSearch}
-        testBatchSearchTopResults={testBatchSearchTopResults}
-      />
+      <LastfmTestSection />
       <GettingStartedSection />
     </ParallaxScrollView>
   );

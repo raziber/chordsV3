@@ -8,6 +8,7 @@ This guide covers all services in the Chords app that handle data operations, se
 - [Playlist Service](#playlist-service)
 - [Suggestions Service](#suggestions-service)
 - [Spotify Auth Service](#spotify-auth-service)
+- [Last.fm Service](#lastfm-service)
 - [Architecture Overview](#architecture-overview)
 
 ---
@@ -491,7 +492,215 @@ const handleSpotifyLogin = async () => {
 - Tokens are stored securely using Expo SecureStore
 - Redirect URI must match Spotify app configuration
 
+</details>
+
+---
+
+<details>
+<summary><h2 id="lastfm-service">Last.fm Service</h2></summary>
+
+### Overview
+
+The `lastfmService` provides integration with the Last.fm API for music discovery and metadata. It offers methods to find similar tracks, search for songs, and get detailed track information with proper error handling and rate limiting.
+
+### Quick Start
+
+```typescript
+import { lastfmService } from "@/services/lastfmService";
+import type { SimilarTrack, TrackSearchResult } from "@/types/lastfm.types";
+
+// Find similar songs (simplified method)
+const similar = await lastfmService.findSimilarSongs("Believe", "Cher", 10);
+
+// Search for tracks
+const results = await lastfmService.findSong("Believe", "Cher", 5);
+
+// Get similar tracks with full options
+const similar = await lastfmService.getSimilarTracks({
+  artist: "Cher",
+  track: "Believe",
+  limit: 10,
+  autocorrect: true,
+});
 ```
+
+### Key Features
+
+- **Music Discovery**: Find similar tracks based on Last.fm's listening data
+- **Track Search**: Search for songs by name and artist
+- **Track Information**: Get detailed metadata about tracks
+- **Rate Limiting**: Built-in rate limiting to respect API limits
+- **Error Handling**: Comprehensive error handling with meaningful messages
+- **Type Safety**: Full TypeScript support with exported interfaces
+- **Flexible API**: Both simple convenience methods and full-featured methods
+
+### Configuration
+
+Uses constants from `constants/lastfm.ts` and environment variables:
+
+```typescript
+export const LASTFM_API_KEY = process.env.EXPO_PUBLIC_LASTFM_API_KEY!;
+export const LASTFM_API_BASE_URL = "http://ws.audioscrobbler.com/2.0/";
+export const LASTFM_DEFAULT_LIMIT = 10;
+export const LASTFM_MAX_LIMIT = 200;
+```
+
+**Environment Setup**: Add your Last.fm API key to `.env.local`:
+
+```bash
+EXPO_PUBLIC_LASTFM_API_KEY=your_lastfm_api_key_here
+```
+
+### Core Methods
+
+#### Similar Tracks
+
+```typescript
+// Get similar tracks with full options
+const similarTracks = await lastfmService.getSimilarTracks({
+  artist: "The Beatles",
+  track: "Hey Jude",
+  limit: 20,
+  autocorrect: true, // Corrects misspelled names
+});
+
+// Simplified method for similar songs
+const similar = await lastfmService.findSimilarSongs(
+  "Hey Jude",
+  "The Beatles",
+  10
+);
+
+// Result format
+interface SimilarTrack {
+  name: string;
+  artist: string;
+  match: number; // Similarity score 0-100
+  url?: string;
+  mbid?: string;
+  images?: LastfmImage[];
+}
+```
+
+#### Track Search
+
+```typescript
+// Search with artist and track name
+const results = await lastfmService.searchTracks({
+  track: "Bohemian Rhapsody",
+  artist: "Queen",
+  limit: 10,
+  page: 1,
+});
+
+// Search by track name only
+const results = await lastfmService.findSong("Bohemian Rhapsody");
+
+// Result format
+interface TrackSearchResult {
+  name: string;
+  artist: string;
+  url?: string;
+  mbid?: string;
+  listeners?: string;
+  images?: LastfmImage[];
+}
+```
+
+#### Track Information
+
+```typescript
+// Get detailed track information
+const trackInfo = await lastfmService.getTrackInfo({
+  artist: "Queen",
+  track: "Bohemian Rhapsody",
+  autocorrect: true,
+  username: "optional-username", // For personalized data
+});
+
+// Returns detailed track data including:
+// - Basic info (name, artist, url)
+// - Play statistics (playcount, listeners)
+// - Album information
+// - Tags and genres
+// - Wiki content (if available)
+```
+
+### Error Handling
+
+The service provides comprehensive error handling:
+
+```typescript
+try {
+  const similar = await lastfmService.findSimilarSongs(
+    "InvalidSong",
+    "InvalidArtist"
+  );
+} catch (error) {
+  // Errors include context and API error codes
+  console.error(error.message); // "Failed to get similar tracks: Track not found"
+}
+```
+
+Common error scenarios:
+
+- **Track Not Found**: Returns empty array or throws if track doesn't exist
+- **API Rate Limits**: Built-in rate limiting prevents API limit errors
+- **Network Issues**: Clear error messages for connection problems
+- **Invalid Parameters**: Validates input parameters and provides feedback
+
+### Rate Limiting
+
+The service includes automatic rate limiting:
+
+- **200ms delay** between requests (configurable)
+- **Automatic throttling** to respect Last.fm API limits
+- **Transparent handling** - no impact on your code
+
+### Example Usage
+
+```typescript
+// Complete similar songs discovery workflow
+const discoverSimilarSongs = async (songName: string, artistName: string) => {
+  try {
+    // Get similar tracks
+    const similarTracks = await lastfmService.findSimilarSongs(
+      songName,
+      artistName,
+      15
+    );
+
+    // Filter by match score (above 70%)
+    const highMatches = similarTracks.filter((track) => track.match > 70);
+
+    // Get additional info for top matches
+    const enrichedTracks = await Promise.all(
+      highMatches.slice(0, 5).map(async (track) => {
+        const info = await lastfmService.getTrackInfo({
+          artist: track.artist,
+          track: track.name,
+        });
+        return { ...track, info };
+      })
+    );
+
+    return enrichedTracks;
+  } catch (error) {
+    console.error("Failed to discover similar songs:", error);
+    return [];
+  }
+};
+```
+
+### Future Extensions
+
+The service is designed to be easily extended with additional Last.fm API methods:
+
+- Artist similarity and information
+- Top charts and trending tracks
+- User-specific data (requires authentication)
+- Album information and similar albums
+- Tag-based recommendations
 
 </details>
 
@@ -512,7 +721,7 @@ Services Layer
 ↓
 Database/External APIs
 
-````
+```
 
 ### Service Dependencies
 
@@ -520,6 +729,7 @@ Database/External APIs
 - **PlaylistService**: Built on DatabaseService + business logic
 - **SearchSuggestionsService**: Built on DatabaseService + analytics and recommendation logic
 - **spotifyAuthService**: OAuth authentication with Spotify API using PKCE flow
+- **LastFmService**: Last.fm API integration for music metadata
 
 ### Design Principles
 
@@ -545,7 +755,7 @@ export const serviceConfig = {
     allowDuplicates: false,
   },
 };
-````
+```
 
 ### Testing Services
 

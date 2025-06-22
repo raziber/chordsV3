@@ -1,7 +1,29 @@
 import requests
 import json
+import os
+from pathlib import Path
 
-API_KEY = '5205bd2c5eb99aad864d249300d9810c'
+# Load API key from environment or .env.local file
+def load_api_key():
+    # First try environment variable
+    api_key = os.getenv('EXPO_PUBLIC_LASTFM_API_KEY')
+    
+    if not api_key:
+        # Try to load from .env.local file (two levels up from this script)
+        env_file = Path(__file__).parent.parent.parent / '.env.local'
+        if env_file.exists():
+            with open(env_file, 'r') as f:
+                for line in f:
+                    if line.startswith('EXPO_PUBLIC_LASTFM_API_KEY='):
+                        api_key = line.split('=', 1)[1].strip()
+                        break
+    
+    if not api_key:
+        raise ValueError("EXPO_PUBLIC_LASTFM_API_KEY not found in environment or .env.local file")
+    
+    return api_key
+
+API_KEY = load_api_key()
 API_URL = 'http://ws.audioscrobbler.com/2.0/'
 
 def build_api_params(limit=10):
