@@ -1,0 +1,1682 @@
+{
+  "tracks": {
+    "href": "https://api.spotify.com/v1/search?offset=0&limit=20&query=0JQ5DAt0tbjZptfcdMSKl3&type=track&market=en&locale=he-IL,he;q%3D0.9,en-US;q%3D0.8,en;q%3D0.7",
+    "limit": 20,
+    "next": "https://api.spotify.com/v1/search?offset=20&limit=20&query=0JQ5DAt0tbjZptfcdMSKl3&type=track&market=en&locale=he-IL,he;q%3D0.9,en-US;q%3D0.8,en;q%3D0.7",
+    "offset": 0,
+    "previous": null,
+    "total": 804,
+    "items": [
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/0WfHRTAUTncteWfXm917EG"
+              },
+              "href": "https://api.spotify.com/v1/artists/0WfHRTAUTncteWfXm917EG",
+              "id": "0WfHRTAUTncteWfXm917EG",
+              "name": "ילד.",
+              "type": "artist",
+              "uri": "spotify:artist:0WfHRTAUTncteWfXm917EG"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/3GJYXlCriAqt8xqGG3tUk9"
+          },
+          "href": "https://api.spotify.com/v1/albums/3GJYXlCriAqt8xqGG3tUk9",
+          "id": "3GJYXlCriAqt8xqGG3tUk9",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b2738e28fc9895b4bc8801ecf951"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e028e28fc9895b4bc8801ecf951"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d000048518e28fc9895b4bc8801ecf951"
+            }
+          ],
+          "is_playable": true,
+          "name": "אהבה אחרת",
+          "release_date": "2025-05-21",
+          "release_date_precision": "day",
+          "total_tracks": 14,
+          "type": "album",
+          "uri": "spotify:album:3GJYXlCriAqt8xqGG3tUk9"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/0WfHRTAUTncteWfXm917EG"
+            },
+            "href": "https://api.spotify.com/v1/artists/0WfHRTAUTncteWfXm917EG",
+            "id": "0WfHRTAUTncteWfXm917EG",
+            "name": "ילד.",
+            "type": "artist",
+            "uri": "spotify:artist:0WfHRTAUTncteWfXm917EG"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 45367,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL2DY2500381"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/2UODDFkGsdCrNsLDBHWizv"
+        },
+        "href": "https://api.spotify.com/v1/tracks/2UODDFkGsdCrNsLDBHWizv",
+        "id": "2UODDFkGsdCrNsLDBHWizv",
+        "is_local": false,
+        "is_playable": true,
+        "name": "!!!!",
+        "popularity": 29,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:2UODDFkGsdCrNsLDBHWizv"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/7oZZ1TFcnvDfvTBT4ByGpe"
+              },
+              "href": "https://api.spotify.com/v1/artists/7oZZ1TFcnvDfvTBT4ByGpe",
+              "id": "7oZZ1TFcnvDfvTBT4ByGpe",
+              "name": "Cogomelo",
+              "type": "artist",
+              "uri": "spotify:artist:7oZZ1TFcnvDfvTBT4ByGpe"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/1lzLrVo5fBsWxRWGnqOu43"
+          },
+          "href": "https://api.spotify.com/v1/albums/1lzLrVo5fBsWxRWGnqOu43",
+          "id": "1lzLrVo5fBsWxRWGnqOu43",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273a04defc2cb5520dff7f92f73"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02a04defc2cb5520dff7f92f73"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851a04defc2cb5520dff7f92f73"
+            }
+          ],
+          "is_playable": true,
+          "name": "קוגומלו - המיטב",
+          "release_date": "2018-01-01",
+          "release_date_precision": "day",
+          "total_tracks": 21,
+          "type": "album",
+          "uri": "spotify:album:1lzLrVo5fBsWxRWGnqOu43"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/7oZZ1TFcnvDfvTBT4ByGpe"
+            },
+            "href": "https://api.spotify.com/v1/artists/7oZZ1TFcnvDfvTBT4ByGpe",
+            "id": "7oZZ1TFcnvDfvTBT4ByGpe",
+            "name": "Cogomelo",
+            "type": "artist",
+            "uri": "spotify:artist:7oZZ1TFcnvDfvTBT4ByGpe"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 130253,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012000564"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/44BFnXn0fHRMTn3I3ihbU6"
+        },
+        "href": "https://api.spotify.com/v1/tracks/44BFnXn0fHRMTn3I3ihbU6",
+        "id": "44BFnXn0fHRMTn3I3ihbU6",
+        "is_local": false,
+        "is_playable": true,
+        "name": "הרם סם סם",
+        "popularity": 40,
+        "preview_url": null,
+        "track_number": 8,
+        "type": "track",
+        "uri": "spotify:track:44BFnXn0fHRMTn3I3ihbU6"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/7oZZ1TFcnvDfvTBT4ByGpe"
+              },
+              "href": "https://api.spotify.com/v1/artists/7oZZ1TFcnvDfvTBT4ByGpe",
+              "id": "7oZZ1TFcnvDfvTBT4ByGpe",
+              "name": "Cogomelo",
+              "type": "artist",
+              "uri": "spotify:artist:7oZZ1TFcnvDfvTBT4ByGpe"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/7MPtEbSlZKi4gZxpSDRDQV"
+          },
+          "href": "https://api.spotify.com/v1/albums/7MPtEbSlZKi4gZxpSDRDQV",
+          "id": "7MPtEbSlZKi4gZxpSDRDQV",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273aff5a5fe5833fd772be2f5a8"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02aff5a5fe5833fd772be2f5a8"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851aff5a5fe5833fd772be2f5a8"
+            }
+          ],
+          "is_playable": true,
+          "name": "הברווז המשוגע געגע",
+          "release_date": "2023-07-06",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:7MPtEbSlZKi4gZxpSDRDQV"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/7oZZ1TFcnvDfvTBT4ByGpe"
+            },
+            "href": "https://api.spotify.com/v1/artists/7oZZ1TFcnvDfvTBT4ByGpe",
+            "id": "7oZZ1TFcnvDfvTBT4ByGpe",
+            "name": "Cogomelo",
+            "type": "artist",
+            "uri": "spotify:artist:7oZZ1TFcnvDfvTBT4ByGpe"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 137615,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012301126"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/72VvX76Ag1tP5LHhZkrw5m"
+        },
+        "href": "https://api.spotify.com/v1/tracks/72VvX76Ag1tP5LHhZkrw5m",
+        "id": "72VvX76Ag1tP5LHhZkrw5m",
+        "is_local": false,
+        "is_playable": true,
+        "name": "הברווז המשוגע געגע",
+        "popularity": 31,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:72VvX76Ag1tP5LHhZkrw5m"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/4ejLVLFQUlsBRYVMcfpzNp"
+              },
+              "href": "https://api.spotify.com/v1/artists/4ejLVLFQUlsBRYVMcfpzNp",
+              "id": "4ejLVLFQUlsBRYVMcfpzNp",
+              "name": "מארינה מקסימיליאן",
+              "type": "artist",
+              "uri": "spotify:artist:4ejLVLFQUlsBRYVMcfpzNp"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/5192yySD6VHWjD7RfO6saY"
+          },
+          "href": "https://api.spotify.com/v1/albums/5192yySD6VHWjD7RfO6saY",
+          "id": "5192yySD6VHWjD7RfO6saY",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b2732d89b452d8c383dc9cc48962"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e022d89b452d8c383dc9cc48962"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d000048512d89b452d8c383dc9cc48962"
+            }
+          ],
+          "is_playable": true,
+          "name": "נגה",
+          "release_date": "2024-10-07",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:5192yySD6VHWjD7RfO6saY"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/4ejLVLFQUlsBRYVMcfpzNp"
+            },
+            "href": "https://api.spotify.com/v1/artists/4ejLVLFQUlsBRYVMcfpzNp",
+            "id": "4ejLVLFQUlsBRYVMcfpzNp",
+            "name": "מארינה מקסימיליאן",
+            "type": "artist",
+            "uri": "spotify:artist:4ejLVLFQUlsBRYVMcfpzNp"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 222000,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL7532421373"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/4olpHwNTKgAncIajBtNJxT"
+        },
+        "href": "https://api.spotify.com/v1/tracks/4olpHwNTKgAncIajBtNJxT",
+        "id": "4olpHwNTKgAncIajBtNJxT",
+        "is_local": false,
+        "is_playable": true,
+        "name": "נגה",
+        "popularity": 34,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:4olpHwNTKgAncIajBtNJxT"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/2TOdbUTQC2kT6f8cHPhvM8"
+              },
+              "href": "https://api.spotify.com/v1/artists/2TOdbUTQC2kT6f8cHPhvM8",
+              "id": "2TOdbUTQC2kT6f8cHPhvM8",
+              "name": "מיקי מה נישמיקי",
+              "type": "artist",
+              "uri": "spotify:artist:2TOdbUTQC2kT6f8cHPhvM8"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/1wCMwQON2D393cMgjJxs0s"
+          },
+          "href": "https://api.spotify.com/v1/albums/1wCMwQON2D393cMgjJxs0s",
+          "id": "1wCMwQON2D393cMgjJxs0s",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273dcdb27dac76483e45f1b20da"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02dcdb27dac76483e45f1b20da"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851dcdb27dac76483e45f1b20da"
+            }
+          ],
+          "is_playable": true,
+          "name": "מיטב השירים",
+          "release_date": "2022-02-24",
+          "release_date_precision": "day",
+          "total_tracks": 7,
+          "type": "album",
+          "uri": "spotify:album:1wCMwQON2D393cMgjJxs0s"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/2TOdbUTQC2kT6f8cHPhvM8"
+            },
+            "href": "https://api.spotify.com/v1/artists/2TOdbUTQC2kT6f8cHPhvM8",
+            "id": "2TOdbUTQC2kT6f8cHPhvM8",
+            "name": "מיקי מה נישמיקי",
+            "type": "artist",
+            "uri": "spotify:artist:2TOdbUTQC2kT6f8cHPhvM8"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 146518,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL7112103407"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/4Qkexy9BmVvRO5YawuzY6b"
+        },
+        "href": "https://api.spotify.com/v1/tracks/4Qkexy9BmVvRO5YawuzY6b",
+        "id": "4Qkexy9BmVvRO5YawuzY6b",
+        "is_local": false,
+        "is_playable": true,
+        "name": "פונץ' הכלב",
+        "popularity": 31,
+        "preview_url": null,
+        "track_number": 4,
+        "type": "track",
+        "uri": "spotify:track:4Qkexy9BmVvRO5YawuzY6b"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/0wJDdyoTfE5SuqPNFvi2lG"
+              },
+              "href": "https://api.spotify.com/v1/artists/0wJDdyoTfE5SuqPNFvi2lG",
+              "id": "0wJDdyoTfE5SuqPNFvi2lG",
+              "name": "נונו",
+              "type": "artist",
+              "uri": "spotify:artist:0wJDdyoTfE5SuqPNFvi2lG"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/4u3mXanonihj72DbXD6IX4"
+          },
+          "href": "https://api.spotify.com/v1/albums/4u3mXanonihj72DbXD6IX4",
+          "id": "4u3mXanonihj72DbXD6IX4",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273cfc7ab2678d52762f3046cec"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02cfc7ab2678d52762f3046cec"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851cfc7ab2678d52762f3046cec"
+            }
+          ],
+          "is_playable": true,
+          "name": "אומיגאד",
+          "release_date": "2023-06-25",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:4u3mXanonihj72DbXD6IX4"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/0wJDdyoTfE5SuqPNFvi2lG"
+            },
+            "href": "https://api.spotify.com/v1/artists/0wJDdyoTfE5SuqPNFvi2lG",
+            "id": "0wJDdyoTfE5SuqPNFvi2lG",
+            "name": "נונו",
+            "type": "artist",
+            "uri": "spotify:artist:0wJDdyoTfE5SuqPNFvi2lG"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 195487,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012301146"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/6hZ193Uo3duDjO6UYtLWNd"
+        },
+        "href": "https://api.spotify.com/v1/tracks/6hZ193Uo3duDjO6UYtLWNd",
+        "id": "6hZ193Uo3duDjO6UYtLWNd",
+        "is_local": false,
+        "is_playable": true,
+        "name": "אומיגאד",
+        "popularity": 31,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:6hZ193Uo3duDjO6UYtLWNd"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/1fLzamJ7rVob2s7eAImDPu"
+              },
+              "href": "https://api.spotify.com/v1/artists/1fLzamJ7rVob2s7eAImDPu",
+              "id": "1fLzamJ7rVob2s7eAImDPu",
+              "name": "LifeSwisa",
+              "type": "artist",
+              "uri": "spotify:artist:1fLzamJ7rVob2s7eAImDPu"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/0d0SO6dDwEkIgMpucyP7o4"
+              },
+              "href": "https://api.spotify.com/v1/artists/0d0SO6dDwEkIgMpucyP7o4",
+              "id": "0d0SO6dDwEkIgMpucyP7o4",
+              "name": "RONNY",
+              "type": "artist",
+              "uri": "spotify:artist:0d0SO6dDwEkIgMpucyP7o4"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/5XGGVgbzCrOmQR0aRUeOhM"
+          },
+          "href": "https://api.spotify.com/v1/albums/5XGGVgbzCrOmQR0aRUeOhM",
+          "id": "5XGGVgbzCrOmQR0aRUeOhM",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b2736fccd8b432ca8a7c50c5d270"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e026fccd8b432ca8a7c50c5d270"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d000048516fccd8b432ca8a7c50c5d270"
+            }
+          ],
+          "is_playable": true,
+          "name": "זזה עם הגוף",
+          "release_date": "2024-09-18",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:5XGGVgbzCrOmQR0aRUeOhM"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/1fLzamJ7rVob2s7eAImDPu"
+            },
+            "href": "https://api.spotify.com/v1/artists/1fLzamJ7rVob2s7eAImDPu",
+            "id": "1fLzamJ7rVob2s7eAImDPu",
+            "name": "LifeSwisa",
+            "type": "artist",
+            "uri": "spotify:artist:1fLzamJ7rVob2s7eAImDPu"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/0d0SO6dDwEkIgMpucyP7o4"
+            },
+            "href": "https://api.spotify.com/v1/artists/0d0SO6dDwEkIgMpucyP7o4",
+            "id": "0d0SO6dDwEkIgMpucyP7o4",
+            "name": "RONNY",
+            "type": "artist",
+            "uri": "spotify:artist:0d0SO6dDwEkIgMpucyP7o4"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 195000,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "QZWFE2412702"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/12ddpfSEpTUe2iixjUvLl6"
+        },
+        "href": "https://api.spotify.com/v1/tracks/12ddpfSEpTUe2iixjUvLl6",
+        "id": "12ddpfSEpTUe2iixjUvLl6",
+        "is_local": false,
+        "is_playable": true,
+        "name": "זזה עם הגוף",
+        "popularity": 56,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:12ddpfSEpTUe2iixjUvLl6"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/6ltKIf1bortd0DQbpgKdQu"
+              },
+              "href": "https://api.spotify.com/v1/artists/6ltKIf1bortd0DQbpgKdQu",
+              "id": "6ltKIf1bortd0DQbpgKdQu",
+              "name": "ג'ימבו ג'יי",
+              "type": "artist",
+              "uri": "spotify:artist:6ltKIf1bortd0DQbpgKdQu"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/4CTHpPBeE6Fvx8uSYh98gs"
+          },
+          "href": "https://api.spotify.com/v1/albums/4CTHpPBeE6Fvx8uSYh98gs",
+          "id": "4CTHpPBeE6Fvx8uSYh98gs",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b2731e55d5aa82556c3f5bc950d9"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e021e55d5aa82556c3f5bc950d9"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d000048511e55d5aa82556c3f5bc950d9"
+            }
+          ],
+          "is_playable": true,
+          "name": "אה וואו",
+          "release_date": "2023-12-14",
+          "release_date_precision": "day",
+          "total_tracks": 10,
+          "type": "album",
+          "uri": "spotify:album:4CTHpPBeE6Fvx8uSYh98gs"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/6ltKIf1bortd0DQbpgKdQu"
+            },
+            "href": "https://api.spotify.com/v1/artists/6ltKIf1bortd0DQbpgKdQu",
+            "id": "6ltKIf1bortd0DQbpgKdQu",
+            "name": "ג'ימבו ג'יי",
+            "type": "artist",
+            "uri": "spotify:artist:6ltKIf1bortd0DQbpgKdQu"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 181000,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL2DY2300161"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/3dClCKgsvGbah6h8ziuHNV"
+        },
+        "href": "https://api.spotify.com/v1/tracks/3dClCKgsvGbah6h8ziuHNV",
+        "id": "3dClCKgsvGbah6h8ziuHNV",
+        "is_local": false,
+        "is_playable": true,
+        "name": "בומים",
+        "popularity": 33,
+        "preview_url": null,
+        "track_number": 2,
+        "type": "track",
+        "uri": "spotify:track:3dClCKgsvGbah6h8ziuHNV"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/1wak0ZG1LUrZPYx8RDTQoD"
+              },
+              "href": "https://api.spotify.com/v1/artists/1wak0ZG1LUrZPYx8RDTQoD",
+              "id": "1wak0ZG1LUrZPYx8RDTQoD",
+              "name": "נועה קירל",
+              "type": "artist",
+              "uri": "spotify:artist:1wak0ZG1LUrZPYx8RDTQoD"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/2N9Cvh536WBOePrevGKIlj"
+              },
+              "href": "https://api.spotify.com/v1/artists/2N9Cvh536WBOePrevGKIlj",
+              "id": "2N9Cvh536WBOePrevGKIlj",
+              "name": "כאן - תאגיד השידור הישראלי",
+              "type": "artist",
+              "uri": "spotify:artist:2N9Cvh536WBOePrevGKIlj"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/14wVxL1PbK2bJuoGjxHrCR"
+          },
+          "href": "https://api.spotify.com/v1/albums/14wVxL1PbK2bJuoGjxHrCR",
+          "id": "14wVxL1PbK2bJuoGjxHrCR",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b2732f5e69e468226d3a6e877e34"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e022f5e69e468226d3a6e877e34"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d000048512f5e69e468226d3a6e877e34"
+            }
+          ],
+          "is_playable": true,
+          "name": "Unicorn",
+          "release_date": "2023-03-08",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:14wVxL1PbK2bJuoGjxHrCR"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/1wak0ZG1LUrZPYx8RDTQoD"
+            },
+            "href": "https://api.spotify.com/v1/artists/1wak0ZG1LUrZPYx8RDTQoD",
+            "id": "1wak0ZG1LUrZPYx8RDTQoD",
+            "name": "נועה קירל",
+            "type": "artist",
+            "uri": "spotify:artist:1wak0ZG1LUrZPYx8RDTQoD"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/2N9Cvh536WBOePrevGKIlj"
+            },
+            "href": "https://api.spotify.com/v1/artists/2N9Cvh536WBOePrevGKIlj",
+            "id": "2N9Cvh536WBOePrevGKIlj",
+            "name": "כאן - תאגיד השידור הישראלי",
+            "type": "artist",
+            "uri": "spotify:artist:2N9Cvh536WBOePrevGKIlj"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 170900,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL7532313113"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/6dUregFbvUNqHP5nphqesK"
+        },
+        "href": "https://api.spotify.com/v1/tracks/6dUregFbvUNqHP5nphqesK",
+        "id": "6dUregFbvUNqHP5nphqesK",
+        "is_local": false,
+        "is_playable": true,
+        "name": "Unicorn",
+        "popularity": 57,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:6dUregFbvUNqHP5nphqesK"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/5nFs4FcGSYufpaoEVpNbEW"
+              },
+              "href": "https://api.spotify.com/v1/artists/5nFs4FcGSYufpaoEVpNbEW",
+              "id": "5nFs4FcGSYufpaoEVpNbEW",
+              "name": "ישי סוויסה",
+              "type": "artist",
+              "uri": "spotify:artist:5nFs4FcGSYufpaoEVpNbEW"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/2oTKVerbNO0kejs87fV4jA"
+              },
+              "href": "https://api.spotify.com/v1/artists/2oTKVerbNO0kejs87fV4jA",
+              "id": "2oTKVerbNO0kejs87fV4jA",
+              "name": "מיכאל סוויסה",
+              "type": "artist",
+              "uri": "spotify:artist:2oTKVerbNO0kejs87fV4jA"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/6esGfkDnqQ5wRkzkwGf9tG"
+          },
+          "href": "https://api.spotify.com/v1/albums/6esGfkDnqQ5wRkzkwGf9tG",
+          "id": "6esGfkDnqQ5wRkzkwGf9tG",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b27378b6064fa06255d9abdb0c95"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e0278b6064fa06255d9abdb0c95"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d0000485178b6064fa06255d9abdb0c95"
+            }
+          ],
+          "is_playable": true,
+          "name": "מיטת קומותיים",
+          "release_date": "2023-08-20",
+          "release_date_precision": "day",
+          "total_tracks": 10,
+          "type": "album",
+          "uri": "spotify:album:6esGfkDnqQ5wRkzkwGf9tG"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/5nFs4FcGSYufpaoEVpNbEW"
+            },
+            "href": "https://api.spotify.com/v1/artists/5nFs4FcGSYufpaoEVpNbEW",
+            "id": "5nFs4FcGSYufpaoEVpNbEW",
+            "name": "ישי סוויסה",
+            "type": "artist",
+            "uri": "spotify:artist:5nFs4FcGSYufpaoEVpNbEW"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/2oTKVerbNO0kejs87fV4jA"
+            },
+            "href": "https://api.spotify.com/v1/artists/2oTKVerbNO0kejs87fV4jA",
+            "id": "2oTKVerbNO0kejs87fV4jA",
+            "name": "מיכאל סוויסה",
+            "type": "artist",
+            "uri": "spotify:artist:2oTKVerbNO0kejs87fV4jA"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/6wkSzWDqFFqkGlQbnEJ4R1"
+            },
+            "href": "https://api.spotify.com/v1/artists/6wkSzWDqFFqkGlQbnEJ4R1",
+            "id": "6wkSzWDqFFqkGlQbnEJ4R1",
+            "name": "Shahar Hason",
+            "type": "artist",
+            "uri": "spotify:artist:6wkSzWDqFFqkGlQbnEJ4R1"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 182837,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012301447"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/6s7LQ3bgiQRORpqbxK2N5X"
+        },
+        "href": "https://api.spotify.com/v1/tracks/6s7LQ3bgiQRORpqbxK2N5X",
+        "id": "6s7LQ3bgiQRORpqbxK2N5X",
+        "is_local": false,
+        "is_playable": true,
+        "name": "אחשילי",
+        "popularity": 41,
+        "preview_url": null,
+        "track_number": 2,
+        "type": "track",
+        "uri": "spotify:track:6s7LQ3bgiQRORpqbxK2N5X"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/26lUUiDmS9zj1LOOCkZUiS"
+              },
+              "href": "https://api.spotify.com/v1/artists/26lUUiDmS9zj1LOOCkZUiS",
+              "id": "26lUUiDmS9zj1LOOCkZUiS",
+              "name": "פלד",
+              "type": "artist",
+              "uri": "spotify:artist:26lUUiDmS9zj1LOOCkZUiS"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/5Uh5qpQu8KDp4Pws4laNQY"
+          },
+          "href": "https://api.spotify.com/v1/albums/5Uh5qpQu8KDp4Pws4laNQY",
+          "id": "5Uh5qpQu8KDp4Pws4laNQY",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b27361468681d2a3aeee7b125cc2"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e0261468681d2a3aeee7b125cc2"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d0000485161468681d2a3aeee7b125cc2"
+            }
+          ],
+          "is_playable": true,
+          "name": "סבבה 5",
+          "release_date": "2018-03-15",
+          "release_date_precision": "day",
+          "total_tracks": 11,
+          "type": "album",
+          "uri": "spotify:album:5Uh5qpQu8KDp4Pws4laNQY"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/26lUUiDmS9zj1LOOCkZUiS"
+            },
+            "href": "https://api.spotify.com/v1/artists/26lUUiDmS9zj1LOOCkZUiS",
+            "id": "26lUUiDmS9zj1LOOCkZUiS",
+            "name": "פלד",
+            "type": "artist",
+            "uri": "spotify:artist:26lUUiDmS9zj1LOOCkZUiS"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 199578,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "FR10S1879490"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/3hv6T6xuDW6c9uuTNHayx7"
+        },
+        "href": "https://api.spotify.com/v1/tracks/3hv6T6xuDW6c9uuTNHayx7",
+        "id": "3hv6T6xuDW6c9uuTNHayx7",
+        "is_local": false,
+        "is_playable": true,
+        "name": "סבבה 5",
+        "popularity": 41,
+        "preview_url": null,
+        "track_number": 2,
+        "type": "track",
+        "uri": "spotify:track:3hv6T6xuDW6c9uuTNHayx7"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/5nFs4FcGSYufpaoEVpNbEW"
+              },
+              "href": "https://api.spotify.com/v1/artists/5nFs4FcGSYufpaoEVpNbEW",
+              "id": "5nFs4FcGSYufpaoEVpNbEW",
+              "name": "ישי סוויסה",
+              "type": "artist",
+              "uri": "spotify:artist:5nFs4FcGSYufpaoEVpNbEW"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/2oTKVerbNO0kejs87fV4jA"
+              },
+              "href": "https://api.spotify.com/v1/artists/2oTKVerbNO0kejs87fV4jA",
+              "id": "2oTKVerbNO0kejs87fV4jA",
+              "name": "מיכאל סוויסה",
+              "type": "artist",
+              "uri": "spotify:artist:2oTKVerbNO0kejs87fV4jA"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/6esGfkDnqQ5wRkzkwGf9tG"
+          },
+          "href": "https://api.spotify.com/v1/albums/6esGfkDnqQ5wRkzkwGf9tG",
+          "id": "6esGfkDnqQ5wRkzkwGf9tG",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b27378b6064fa06255d9abdb0c95"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e0278b6064fa06255d9abdb0c95"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d0000485178b6064fa06255d9abdb0c95"
+            }
+          ],
+          "is_playable": true,
+          "name": "מיטת קומותיים",
+          "release_date": "2023-08-20",
+          "release_date_precision": "day",
+          "total_tracks": 10,
+          "type": "album",
+          "uri": "spotify:album:6esGfkDnqQ5wRkzkwGf9tG"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/5nFs4FcGSYufpaoEVpNbEW"
+            },
+            "href": "https://api.spotify.com/v1/artists/5nFs4FcGSYufpaoEVpNbEW",
+            "id": "5nFs4FcGSYufpaoEVpNbEW",
+            "name": "ישי סוויסה",
+            "type": "artist",
+            "uri": "spotify:artist:5nFs4FcGSYufpaoEVpNbEW"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/2oTKVerbNO0kejs87fV4jA"
+            },
+            "href": "https://api.spotify.com/v1/artists/2oTKVerbNO0kejs87fV4jA",
+            "id": "2oTKVerbNO0kejs87fV4jA",
+            "name": "מיכאל סוויסה",
+            "type": "artist",
+            "uri": "spotify:artist:2oTKVerbNO0kejs87fV4jA"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/2JQK9mzxqKz16lSgICHDTx"
+            },
+            "href": "https://api.spotify.com/v1/artists/2JQK9mzxqKz16lSgICHDTx",
+            "id": "2JQK9mzxqKz16lSgICHDTx",
+            "name": "רביד פלוטניק",
+            "type": "artist",
+            "uri": "spotify:artist:2JQK9mzxqKz16lSgICHDTx"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 151495,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012301452"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/0qlQ69CUrUF5C4mr1x9EFH"
+        },
+        "href": "https://api.spotify.com/v1/tracks/0qlQ69CUrUF5C4mr1x9EFH",
+        "id": "0qlQ69CUrUF5C4mr1x9EFH",
+        "is_local": false,
+        "is_playable": true,
+        "name": "הסוויסות",
+        "popularity": 36,
+        "preview_url": null,
+        "track_number": 7,
+        "type": "track",
+        "uri": "spotify:track:0qlQ69CUrUF5C4mr1x9EFH"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/7iBeS6C6Y5RF1O3OfAt9DZ"
+              },
+              "href": "https://api.spotify.com/v1/artists/7iBeS6C6Y5RF1O3OfAt9DZ",
+              "id": "7iBeS6C6Y5RF1O3OfAt9DZ",
+              "name": "הייפ קרו",
+              "type": "artist",
+              "uri": "spotify:artist:7iBeS6C6Y5RF1O3OfAt9DZ"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/6ZRSLz6DqcMmw4xSB8Zlpv"
+          },
+          "href": "https://api.spotify.com/v1/albums/6ZRSLz6DqcMmw4xSB8Zlpv",
+          "id": "6ZRSLz6DqcMmw4xSB8Zlpv",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273be48fca2067b5e43b2d33b40"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02be48fca2067b5e43b2d33b40"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851be48fca2067b5e43b2d33b40"
+            }
+          ],
+          "is_playable": true,
+          "name": "ספיידי",
+          "release_date": "2024-11-11",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:6ZRSLz6DqcMmw4xSB8Zlpv"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/7iBeS6C6Y5RF1O3OfAt9DZ"
+            },
+            "href": "https://api.spotify.com/v1/artists/7iBeS6C6Y5RF1O3OfAt9DZ",
+            "id": "7iBeS6C6Y5RF1O3OfAt9DZ",
+            "name": "הייפ קרו",
+            "type": "artist",
+            "uri": "spotify:artist:7iBeS6C6Y5RF1O3OfAt9DZ"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 137806,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012402151"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/6OXVE5Fd8FSEJHNQPmlyBT"
+        },
+        "href": "https://api.spotify.com/v1/tracks/6OXVE5Fd8FSEJHNQPmlyBT",
+        "id": "6OXVE5Fd8FSEJHNQPmlyBT",
+        "is_local": false,
+        "is_playable": true,
+        "name": "ספיידי",
+        "popularity": 32,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:6OXVE5Fd8FSEJHNQPmlyBT"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/54jZWpivOTllo1afYNSx5U"
+              },
+              "href": "https://api.spotify.com/v1/artists/54jZWpivOTllo1afYNSx5U",
+              "id": "54jZWpivOTllo1afYNSx5U",
+              "name": "אייל גולן",
+              "type": "artist",
+              "uri": "spotify:artist:54jZWpivOTllo1afYNSx5U"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/5EgagSXNeHrGpFnlFPxJph"
+          },
+          "href": "https://api.spotify.com/v1/albums/5EgagSXNeHrGpFnlFPxJph",
+          "id": "5EgagSXNeHrGpFnlFPxJph",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273d34390b876622431aefc6437"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02d34390b876622431aefc6437"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851d34390b876622431aefc6437"
+            }
+          ],
+          "is_playable": true,
+          "name": "טק טק",
+          "release_date": "2025-03-20",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:5EgagSXNeHrGpFnlFPxJph"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/54jZWpivOTllo1afYNSx5U"
+            },
+            "href": "https://api.spotify.com/v1/artists/54jZWpivOTllo1afYNSx5U",
+            "id": "54jZWpivOTllo1afYNSx5U",
+            "name": "אייל גולן",
+            "type": "artist",
+            "uri": "spotify:artist:54jZWpivOTllo1afYNSx5U"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 169852,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012500575"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/1bdDnkRsG4qhyt6Jl7YLMO"
+        },
+        "href": "https://api.spotify.com/v1/tracks/1bdDnkRsG4qhyt6Jl7YLMO",
+        "id": "1bdDnkRsG4qhyt6Jl7YLMO",
+        "is_local": false,
+        "is_playable": true,
+        "name": "טק טק",
+        "popularity": 43,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:1bdDnkRsG4qhyt6Jl7YLMO"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/0wJDdyoTfE5SuqPNFvi2lG"
+              },
+              "href": "https://api.spotify.com/v1/artists/0wJDdyoTfE5SuqPNFvi2lG",
+              "id": "0wJDdyoTfE5SuqPNFvi2lG",
+              "name": "נונו",
+              "type": "artist",
+              "uri": "spotify:artist:0wJDdyoTfE5SuqPNFvi2lG"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/5DqnYkBfRd4eld9l24i2c3"
+          },
+          "href": "https://api.spotify.com/v1/albums/5DqnYkBfRd4eld9l24i2c3",
+          "id": "5DqnYkBfRd4eld9l24i2c3",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273d45e6ae92b65c2d8f6eb6c55"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02d45e6ae92b65c2d8f6eb6c55"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851d45e6ae92b65c2d8f6eb6c55"
+            }
+          ],
+          "is_playable": true,
+          "name": "מה חוץ מזה",
+          "release_date": "2025-03-03",
+          "release_date_precision": "day",
+          "total_tracks": 14,
+          "type": "album",
+          "uri": "spotify:album:5DqnYkBfRd4eld9l24i2c3"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/0wJDdyoTfE5SuqPNFvi2lG"
+            },
+            "href": "https://api.spotify.com/v1/artists/0wJDdyoTfE5SuqPNFvi2lG",
+            "id": "0wJDdyoTfE5SuqPNFvi2lG",
+            "name": "נונו",
+            "type": "artist",
+            "uri": "spotify:artist:0wJDdyoTfE5SuqPNFvi2lG"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 191025,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012500263"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/0r32zXKzX4lW4v6U2czjyN"
+        },
+        "href": "https://api.spotify.com/v1/tracks/0r32zXKzX4lW4v6U2czjyN",
+        "id": "0r32zXKzX4lW4v6U2czjyN",
+        "is_local": false,
+        "is_playable": true,
+        "name": "פאק להיט",
+        "popularity": 34,
+        "preview_url": null,
+        "track_number": 3,
+        "type": "track",
+        "uri": "spotify:track:0r32zXKzX4lW4v6U2czjyN"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/0QiHQKrAfCCB0lVWnOxgLP"
+              },
+              "href": "https://api.spotify.com/v1/artists/0QiHQKrAfCCB0lVWnOxgLP",
+              "id": "0QiHQKrAfCCB0lVWnOxgLP",
+              "name": "ניר כנען",
+              "type": "artist",
+              "uri": "spotify:artist:0QiHQKrAfCCB0lVWnOxgLP"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/1JDBGj6C7oLHQfpMAgMhOy"
+          },
+          "href": "https://api.spotify.com/v1/albums/1JDBGj6C7oLHQfpMAgMhOy",
+          "id": "1JDBGj6C7oLHQfpMAgMhOy",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b27360d5249268105f4ee7ba8e25"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e0260d5249268105f4ee7ba8e25"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d0000485160d5249268105f4ee7ba8e25"
+            }
+          ],
+          "is_playable": true,
+          "name": "כחול",
+          "release_date": "2024-12-04",
+          "release_date_precision": "day",
+          "total_tracks": 14,
+          "type": "album",
+          "uri": "spotify:album:1JDBGj6C7oLHQfpMAgMhOy"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/0QiHQKrAfCCB0lVWnOxgLP"
+            },
+            "href": "https://api.spotify.com/v1/artists/0QiHQKrAfCCB0lVWnOxgLP",
+            "id": "0QiHQKrAfCCB0lVWnOxgLP",
+            "name": "ניר כנען",
+            "type": "artist",
+            "uri": "spotify:artist:0QiHQKrAfCCB0lVWnOxgLP"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 123853,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL7532421578"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/0v34GkbdBh1qxVaYsdUVd9"
+        },
+        "href": "https://api.spotify.com/v1/tracks/0v34GkbdBh1qxVaYsdUVd9",
+        "id": "0v34GkbdBh1qxVaYsdUVd9",
+        "is_local": false,
+        "is_playable": true,
+        "name": "פסטה בשמנת",
+        "popularity": 33,
+        "preview_url": null,
+        "track_number": 12,
+        "type": "track",
+        "uri": "spotify:track:0v34GkbdBh1qxVaYsdUVd9"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/2eUKkTNZsIuZzV95DM0cbt"
+              },
+              "href": "https://api.spotify.com/v1/artists/2eUKkTNZsIuZzV95DM0cbt",
+              "id": "2eUKkTNZsIuZzV95DM0cbt",
+              "name": "עדן בן זקן",
+              "type": "artist",
+              "uri": "spotify:artist:2eUKkTNZsIuZzV95DM0cbt"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/3wsPEqxnCIgV19BYMtYKYm"
+          },
+          "href": "https://api.spotify.com/v1/albums/3wsPEqxnCIgV19BYMtYKYm",
+          "id": "3wsPEqxnCIgV19BYMtYKYm",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273f5a3e288983ed2f0c21e6288"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02f5a3e288983ed2f0c21e6288"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851f5a3e288983ed2f0c21e6288"
+            }
+          ],
+          "is_playable": true,
+          "name": "7",
+          "release_date": "2023-06-13",
+          "release_date_precision": "day",
+          "total_tracks": 13,
+          "type": "album",
+          "uri": "spotify:album:3wsPEqxnCIgV19BYMtYKYm"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/2eUKkTNZsIuZzV95DM0cbt"
+            },
+            "href": "https://api.spotify.com/v1/artists/2eUKkTNZsIuZzV95DM0cbt",
+            "id": "2eUKkTNZsIuZzV95DM0cbt",
+            "name": "עדן בן זקן",
+            "type": "artist",
+            "uri": "spotify:artist:2eUKkTNZsIuZzV95DM0cbt"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 136516,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL7532313431"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/6kIxhXb3FSuOQS0gMd8s0D"
+        },
+        "href": "https://api.spotify.com/v1/tracks/6kIxhXb3FSuOQS0gMd8s0D",
+        "id": "6kIxhXb3FSuOQS0gMd8s0D",
+        "is_local": false,
+        "is_playable": true,
+        "name": "חמסה",
+        "popularity": 39,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:6kIxhXb3FSuOQS0gMd8s0D"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/5nFs4FcGSYufpaoEVpNbEW"
+              },
+              "href": "https://api.spotify.com/v1/artists/5nFs4FcGSYufpaoEVpNbEW",
+              "id": "5nFs4FcGSYufpaoEVpNbEW",
+              "name": "ישי סוויסה",
+              "type": "artist",
+              "uri": "spotify:artist:5nFs4FcGSYufpaoEVpNbEW"
+            },
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/2oTKVerbNO0kejs87fV4jA"
+              },
+              "href": "https://api.spotify.com/v1/artists/2oTKVerbNO0kejs87fV4jA",
+              "id": "2oTKVerbNO0kejs87fV4jA",
+              "name": "מיכאל סוויסה",
+              "type": "artist",
+              "uri": "spotify:artist:2oTKVerbNO0kejs87fV4jA"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/6esGfkDnqQ5wRkzkwGf9tG"
+          },
+          "href": "https://api.spotify.com/v1/albums/6esGfkDnqQ5wRkzkwGf9tG",
+          "id": "6esGfkDnqQ5wRkzkwGf9tG",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b27378b6064fa06255d9abdb0c95"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e0278b6064fa06255d9abdb0c95"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d0000485178b6064fa06255d9abdb0c95"
+            }
+          ],
+          "is_playable": true,
+          "name": "מיטת קומותיים",
+          "release_date": "2023-08-20",
+          "release_date_precision": "day",
+          "total_tracks": 10,
+          "type": "album",
+          "uri": "spotify:album:6esGfkDnqQ5wRkzkwGf9tG"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/5nFs4FcGSYufpaoEVpNbEW"
+            },
+            "href": "https://api.spotify.com/v1/artists/5nFs4FcGSYufpaoEVpNbEW",
+            "id": "5nFs4FcGSYufpaoEVpNbEW",
+            "name": "ישי סוויסה",
+            "type": "artist",
+            "uri": "spotify:artist:5nFs4FcGSYufpaoEVpNbEW"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/2oTKVerbNO0kejs87fV4jA"
+            },
+            "href": "https://api.spotify.com/v1/artists/2oTKVerbNO0kejs87fV4jA",
+            "id": "2oTKVerbNO0kejs87fV4jA",
+            "name": "מיכאל סוויסה",
+            "type": "artist",
+            "uri": "spotify:artist:2oTKVerbNO0kejs87fV4jA"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 151376,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "IL1012301448"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/7l5hKZPurxC5VlQi8ekQgu"
+        },
+        "href": "https://api.spotify.com/v1/tracks/7l5hKZPurxC5VlQi8ekQgu",
+        "id": "7l5hKZPurxC5VlQi8ekQgu",
+        "is_local": false,
+        "is_playable": true,
+        "name": "שיש",
+        "popularity": 33,
+        "preview_url": null,
+        "track_number": 3,
+        "type": "track",
+        "uri": "spotify:track:7l5hKZPurxC5VlQi8ekQgu"
+      },
+      {
+        "album": {
+          "album_type": "single",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/1zZ8q7ULCRLJDqRN2kMxC2"
+              },
+              "href": "https://api.spotify.com/v1/artists/1zZ8q7ULCRLJDqRN2kMxC2",
+              "id": "1zZ8q7ULCRLJDqRN2kMxC2",
+              "name": "באלישג",
+              "type": "artist",
+              "uri": "spotify:artist:1zZ8q7ULCRLJDqRN2kMxC2"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/5T7C4ZOBq1lRz6uJN4NM6N"
+          },
+          "href": "https://api.spotify.com/v1/albums/5T7C4ZOBq1lRz6uJN4NM6N",
+          "id": "5T7C4ZOBq1lRz6uJN4NM6N",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b2737aae61fac471a19f32bdf213"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e027aae61fac471a19f32bdf213"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d000048517aae61fac471a19f32bdf213"
+            }
+          ],
+          "is_playable": true,
+          "name": "באנדו",
+          "release_date": "2023-02-25",
+          "release_date_precision": "day",
+          "total_tracks": 1,
+          "type": "album",
+          "uri": "spotify:album:5T7C4ZOBq1lRz6uJN4NM6N"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/1zZ8q7ULCRLJDqRN2kMxC2"
+            },
+            "href": "https://api.spotify.com/v1/artists/1zZ8q7ULCRLJDqRN2kMxC2",
+            "id": "1zZ8q7ULCRLJDqRN2kMxC2",
+            "name": "באלישג",
+            "type": "artist",
+            "uri": "spotify:artist:1zZ8q7ULCRLJDqRN2kMxC2"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 165500,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "QZES52305119"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/2xzswBbqpYZ8UI3LAZcLvv"
+        },
+        "href": "https://api.spotify.com/v1/tracks/2xzswBbqpYZ8UI3LAZcLvv",
+        "id": "2xzswBbqpYZ8UI3LAZcLvv",
+        "is_local": false,
+        "is_playable": true,
+        "name": "באנדו",
+        "popularity": 42,
+        "preview_url": null,
+        "track_number": 1,
+        "type": "track",
+        "uri": "spotify:track:2xzswBbqpYZ8UI3LAZcLvv"
+      },
+      {
+        "album": {
+          "album_type": "album",
+          "artists": [
+            {
+              "external_urls": {
+                "spotify": "https://open.spotify.com/artist/01r7peBt7lJhz42nE04rpM"
+              },
+              "href": "https://api.spotify.com/v1/artists/01r7peBt7lJhz42nE04rpM",
+              "id": "01r7peBt7lJhz42nE04rpM",
+              "name": "שרק",
+              "type": "artist",
+              "uri": "spotify:artist:01r7peBt7lJhz42nE04rpM"
+            }
+          ],
+          "external_urls": {
+            "spotify": "https://open.spotify.com/album/6DZO85qTlTHtOVnvgykOlZ"
+          },
+          "href": "https://api.spotify.com/v1/albums/6DZO85qTlTHtOVnvgykOlZ",
+          "id": "6DZO85qTlTHtOVnvgykOlZ",
+          "images": [
+            {
+              "height": 640,
+              "width": 640,
+              "url": "https://i.scdn.co/image/ab67616d0000b273b0cd1e79c79d07f0c553b95a"
+            },
+            {
+              "height": 300,
+              "width": 300,
+              "url": "https://i.scdn.co/image/ab67616d00001e02b0cd1e79c79d07f0c553b95a"
+            },
+            {
+              "height": 64,
+              "width": 64,
+              "url": "https://i.scdn.co/image/ab67616d00004851b0cd1e79c79d07f0c553b95a"
+            }
+          ],
+          "is_playable": true,
+          "name": "רילקסי",
+          "release_date": "2022-11-10",
+          "release_date_precision": "day",
+          "total_tracks": 8,
+          "type": "album",
+          "uri": "spotify:album:6DZO85qTlTHtOVnvgykOlZ"
+        },
+        "artists": [
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/01r7peBt7lJhz42nE04rpM"
+            },
+            "href": "https://api.spotify.com/v1/artists/01r7peBt7lJhz42nE04rpM",
+            "id": "01r7peBt7lJhz42nE04rpM",
+            "name": "שרק",
+            "type": "artist",
+            "uri": "spotify:artist:01r7peBt7lJhz42nE04rpM"
+          },
+          {
+            "external_urls": {
+              "spotify": "https://open.spotify.com/artist/517NByhwSiSisC8rQZlcIv"
+            },
+            "href": "https://api.spotify.com/v1/artists/517NByhwSiSisC8rQZlcIv",
+            "id": "517NByhwSiSisC8rQZlcIv",
+            "name": "אופק אדנק",
+            "type": "artist",
+            "uri": "spotify:artist:517NByhwSiSisC8rQZlcIv"
+          }
+        ],
+        "disc_number": 1,
+        "duration_ms": 156363,
+        "explicit": false,
+        "external_ids": {
+          "isrc": "il5842238695"
+        },
+        "external_urls": {
+          "spotify": "https://open.spotify.com/track/6pnD1swPyfjXDhcqsUBVHd"
+        },
+        "href": "https://api.spotify.com/v1/tracks/6pnD1swPyfjXDhcqsUBVHd",
+        "id": "6pnD1swPyfjXDhcqsUBVHd",
+        "is_local": false,
+        "is_playable": true,
+        "name": "פצוץ",
+        "popularity": 34,
+        "preview_url": null,
+        "track_number": 2,
+        "type": "track",
+        "uri": "spotify:track:6pnD1swPyfjXDhcqsUBVHd"
+      }
+    ]
+  }
+}
