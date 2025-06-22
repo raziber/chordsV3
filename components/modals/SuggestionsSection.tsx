@@ -372,6 +372,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
       />
     );
   };
+
   return (
     <>
       <View style={styles.suggestionsSection}>
