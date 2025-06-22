@@ -5,6 +5,10 @@
 
 import "react-native-gesture-handler/jestSetup";
 
+// Ensure required environment variables exist for tests without
+// overriding any provided value
+process.env.EXPO_PUBLIC_LASTFM_API_KEY ??= "test-lastfm-key";
+
 // Mock AsyncStorage
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock")

@@ -6,8 +6,17 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
+import { Song } from "@/types/song";
 
-export const SuggestionsSection: React.FC = () => {
+interface SuggestionsSectionProps {
+  /** Current song displayed in the modal */
+  song: Song;
+}
+
+export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({ song }) => {
+  // Currently the song prop isn't used, but will be utilized
+  // when suggestions functionality is implemented
+  void song;
   return (
     <View style={styles.suggestionsSection}>
       <ThemedText style={styles.suggestionsSectionTitle}>
