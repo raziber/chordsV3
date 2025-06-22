@@ -103,7 +103,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   return (
     <>
       <Modal
-        visible={true}
+        visible={isVisible}
         transparent={true}
         animationType="none"
         onRequestClose={onClose}
