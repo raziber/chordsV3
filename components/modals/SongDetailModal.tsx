@@ -131,7 +131,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   </View>
                 ))}
 
-                <SuggestionsSection />
+                <SuggestionsSection song={song} />
               </ScrollView>
             </ThemedView>
           </Animated.View>

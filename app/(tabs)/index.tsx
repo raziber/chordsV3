@@ -237,13 +237,12 @@ const LastfmTestSection = () => {
 
   const handleLastfmTest = async () => {
     if (isLoading) return;
-
     setIsLoading(true);
     try {
-      // Test with a popular song
+      // Test with a very popular song that should definitely have similar tracks
       const songs = await lastfmService.findSimilarSongs(
-        "Perfect",
-        "Ed Sheeran",
+        "Bohemian Rhapsody",
+        "Queen",
         5
       );
       setSimilarSongs(songs);
@@ -257,10 +256,9 @@ const LastfmTestSection = () => {
               }% match)`
           )
           .join("\n");
-
         Alert.alert(
           "Similar Songs Found!",
-          `Found ${songs.length} similar songs to "Perfect" by Ed Sheeran:\n\n${songList}`,
+          `Found ${songs.length} similar songs to "Bohemian Rhapsody" by Queen:\n\n${songList}`,
           [{ text: "OK" }]
         );
       } else {

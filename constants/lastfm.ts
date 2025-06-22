@@ -7,7 +7,17 @@
  */
 
 // Last.fm API credentials
-export const LASTFM_API_KEY = process.env.EXPO_PUBLIC_LASTFM_API_KEY!;
+export const LASTFM_API_KEY = process.env.EXPO_PUBLIC_LASTFM_API_KEY;
+
+// Validate API key is present
+if (!LASTFM_API_KEY) {
+  console.warn(
+    "⚠️ EXPO_PUBLIC_LASTFM_API_KEY not found in environment variables"
+  );
+  console.warn(
+    "📝 Make sure to add it to your .env.local file and restart the development server"
+  );
+}
 
 // Last.fm API base URL
 export const LASTFM_API_BASE_URL = "http://ws.audioscrobbler.com/2.0/";

@@ -58,6 +58,12 @@ function buildApiParams(
   method: string,
   params: Record<string, any>
 ): URLSearchParams {
+  if (!LASTFM_API_KEY) {
+    throw new Error(
+      "Last.fm API key not configured. Please add EXPO_PUBLIC_LASTFM_API_KEY to your .env.local file and restart the development server."
+    );
+  }
+
   const urlParams = new URLSearchParams({
     method,
     api_key: LASTFM_API_KEY,
@@ -76,9 +82,10 @@ async function makeApiRequest<T>(
   params: Record<string, any>
 ): Promise<T> {
   await respectRateLimit();
-
   const urlParams = buildApiParams(method, params);
   const url = `${LASTFM_API_BASE_URL}?${urlParams.toString()}`;
+
+  console.log("🌐 Last.fm API request URL:", url);
 
   try {
     const response = await fetch(url);
@@ -86,8 +93,9 @@ async function makeApiRequest<T>(
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     }
-
     const data: LastfmApiResponse<T> = await response.json();
+
+    console.log("🔍 Last.fm API raw response:", JSON.stringify(data, null, 2));
 
     // Check for API errors
     if (data.error) {
@@ -96,6 +104,10 @@ async function makeApiRequest<T>(
         message: data.message || "Unknown API error",
         details: data,
       };
+
+      // Log the specific error for debugging
+      console.log(`❌ Last.fm API error ${data.error}: ${data.message}`);
+
       throw error;
     }
 
@@ -167,14 +179,16 @@ export async function getSimilarTracks(
   if (mbid) {
     apiParams.mbid = mbid;
   }
-
   try {
     const response = await makeApiRequest<GetSimilarTracksResponse>(
       LASTFM_METHODS.TRACK_GET_SIMILAR,
       apiParams
     );
 
+    console.log("🔍 Last.fm API response:", JSON.stringify(response, null, 2));
+
     if (!response.similartracks?.track) {
+      console.log("❌ No similartracks.track found in response");
       return [];
     }
 
@@ -183,8 +197,27 @@ export async function getSimilarTracks(
       ? response.similartracks.track
       : [response.similartracks.track];
 
+    console.log(`📊 Raw tracks from API: ${tracks.length}`);
+    tracks.forEach((track, index) => {
+      console.log(`  ${index + 1}. Raw track:`, track);
+    });
+
     return tracks.map(transformToSimilarTrack);
   } catch (error) {
+    // Handle specific Last.fm error cases
+    if (error && typeof error === "object" && "code" in error) {
+      const lastfmError = error as LastfmServiceError;
+
+      // Error code 6 = Track not found
+      // Error code 2 = Invalid service
+      if (lastfmError.code === 6) {
+        console.log(
+          `🔍 Track not found in Last.fm database: "${track}" by "${artist}"`
+        );
+        return []; // Return empty array instead of throwing error
+      }
+    }
+
     if (error instanceof Error) {
       throw new Error(`Failed to get similar tracks: ${error.message}`);
     }
