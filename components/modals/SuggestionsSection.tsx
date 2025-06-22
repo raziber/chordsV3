@@ -3,9 +3,9 @@
  * Author: Razi Berg
  */
 
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import React from "react";
+import { View, StyleSheet } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 
 export const SuggestionsSection: React.FC = () => {
   return (
@@ -31,20 +31,20 @@ const styles = StyleSheet.create({
   },
   suggestionsSectionTitle: {
     fontSize: 18,
-    fontFamily: 'Inter_18pt-Bold',
+    fontFamily: "Inter_18pt-Bold",
     marginBottom: 16,
-    color: '#00eeFF',
+    color: "#00eeFF",
   },
   suggestionsContainer: {
-    backgroundColor: '#f8f8f8',
+    backgroundColor: "#f8f8f8",
     borderRadius: 8,
     padding: 16,
     minHeight: 100,
   },
   suggestionsPlaceholder: {
     fontSize: 14,
-    fontFamily: 'Inter_18pt-Italic',
-    color: '#666',
-    textAlign: 'center',
+    fontFamily: "Inter_18pt-Italic",
+    color: "#666",
+    textAlign: "center",
   },
 });

@@ -3,10 +3,10 @@
  * Author: Razi Berg
  */
 
-import { Animated, Dimensions } from 'react-native';
-import { MODAL_ANIMATION_DURATION } from '@/constants/songDetailConstants';
+import { Animated, Dimensions } from "react-native";
+import { MODAL_ANIMATION_DURATION } from "@/constants/songDetailConstants";
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
 /**
  * Creates and handles slide animation for the modal
@@ -63,7 +63,7 @@ export const processTextLayout = (
   let currentCharIndex = 0;
 
   lines.forEach((line: any) => {
-    const lineText = line.text || '';
+    const lineText = line.text || "";
     const lineWidth = line.width || 0;
     const lineHeight = line.height || 0;
 
@@ -73,7 +73,8 @@ export const processTextLayout = (
     // Calculate character positions within this specific line
     const positions: Array<{ x: number }> = [];
     for (let i = 0; i < lineText.length; i++) {
-      const x = lineText.length > 1 ? (i / (lineText.length - 1)) * lineWidth : 0;
+      const x =
+        lineText.length > 1 ? (i / (lineText.length - 1)) * lineWidth : 0;
       positions.push({ x });
     }
 

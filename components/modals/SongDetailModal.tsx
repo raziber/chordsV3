@@ -80,7 +80,8 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         handleTextLayout={handleTextLayout}
       />
     );
-  };  return (
+  };
+  return (
     <>
       <Modal
         visible={true}

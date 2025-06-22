@@ -3,9 +3,9 @@
  * Author: Razi Berg
  */
 
-import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
+import React from "react";
+import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { ThemedText } from "@/components/ThemedText";
 
 interface SongDetailHeaderProps {
   title: string;
@@ -33,25 +33,25 @@ export const SongDetailHeader: React.FC<SongDetailHeaderProps> = ({
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingVertical: 16,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: "#e0e0e0",
   },
   closeButton: {
     padding: 8,
   },
   closeButtonText: {
     fontSize: 16,
-    fontFamily: 'Inter_18pt-Medium',
+    fontFamily: "Inter_18pt-Medium",
   },
   title: {
     fontSize: 20,
-    fontFamily: 'Inter_18pt-SemiBold',
-    color: '#00eeFF',
+    fontFamily: "Inter_18pt-SemiBold",
+    color: "#00eeFF",
   },
   placeholder: {
     width: 50,

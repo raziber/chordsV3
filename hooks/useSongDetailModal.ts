@@ -3,11 +3,14 @@
  * Author: Razi Berg
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions } from 'react-native';
-import { createSlideAnimation, processTextLayout } from '@/utils/songDetailUtils';
+import { useEffect, useRef, useState } from "react";
+import { Animated, Dimensions } from "react-native";
+import {
+  createSlideAnimation,
+  processTextLayout,
+} from "@/utils/songDetailUtils";
 
-const { height } = Dimensions.get('window');
+const { height } = Dimensions.get("window");
 
 interface CharPositions {
   [key: string]: {
@@ -29,7 +32,9 @@ export const useSongDetailModal = (isVisible: boolean) => {
   const [charPositions, setCharPositions] = useState<CharPositions>({});
 
   // Animation setup
-  const { slideAnim, slideUp, slideDown } = createSlideAnimation(isVisible ? 0 : height);
+  const { slideAnim, slideUp, slideDown } = createSlideAnimation(
+    isVisible ? 0 : height
+  );
   const previousVisibility = useRef(isVisible);
 
   // Handle visibility changes and animations
@@ -47,9 +52,13 @@ export const useSongDetailModal = (isVisible: boolean) => {
   }, [isVisible]);
 
   // Text layout handler
-  const handleTextLayout = (event: any, lineKey: string, lyricsText: string) => {
+  const handleTextLayout = (
+    event: any,
+    lineKey: string,
+    lyricsText: string
+  ) => {
     const lineData = processTextLayout(event, lyricsText);
-    
+
     setCharPositions((prev) => ({
       ...prev,
       [lineKey]: { lines: lineData },
@@ -75,7 +84,7 @@ export const useSongDetailModal = (isVisible: boolean) => {
     selectedChord,
     charPositions,
     slideAnim,
-    
+
     // Handlers
     handleTextLayout,
     handleChordClick,
