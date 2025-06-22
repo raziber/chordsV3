@@ -155,7 +155,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             </ThemedView>
           </Animated.View>
         </View>
-      </Modal>{" "}
+      </Modal>
       <ChordDiagramModal
         isVisible={isChordModalVisible}
         onClose={closeChordModal}
