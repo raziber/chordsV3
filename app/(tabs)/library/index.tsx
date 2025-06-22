@@ -23,6 +23,7 @@ import { PlaylistService } from "@/services/playlistService";
 import DatabaseService from "@/services/databaseService";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
+import PlaylistOptionsModal from "@/components/modals/PlaylistOptionsModal";
 
 export default function LibraryScreen() {
   // Get the current user from auth context
@@ -36,6 +37,8 @@ export default function LibraryScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedPlaylist, setSelectedPlaylist] = useState<PlaylistItemData | null>(null);
+  const [isOptionsVisible, setIsOptionsVisible] = useState(false);
 
   // Theme colors
   const backgroundColor = useThemeColor({}, "background");
@@ -100,7 +103,17 @@ export default function LibraryScreen() {
   // Handle playlist menu press
   const handlePlaylistMenuPress = useCallback((playlist: PlaylistItemData) => {
     console.log("⚙️ Menu pressed for playlist:", playlist.name);
-    // TODO: Show playlist options menu when implemented
+    setSelectedPlaylist(playlist);
+    setIsOptionsVisible(true);
+  }, []);
+
+  const handleCloseOptions = useCallback(() => {
+    setIsOptionsVisible(false);
+    setSelectedPlaylist(null);
+  }, []);
+
+  const handlePlaylistDeleted = useCallback((playlistId: string) => {
+    setPlaylists((prev) => prev.filter((p) => p.id !== playlistId));
   }, []);
 
   const renderPlaylistItem = ({ item }: { item: PlaylistItemData }) => (
@@ -177,6 +190,12 @@ export default function LibraryScreen() {
           }
         />
       </ThemedView>
+      <PlaylistOptionsModal
+        visible={isOptionsVisible}
+        playlist={selectedPlaylist}
+        onClose={handleCloseOptions}
+        onDeleted={handlePlaylistDeleted}
+      />
     </SafeAreaView>
   );
 }
