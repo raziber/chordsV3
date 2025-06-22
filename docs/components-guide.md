@@ -105,24 +105,41 @@ interface LyricsLineProps {
 ### SongDetailModal
 
 Comprehensive modal showing detailed song information including chords, lyrics, and metadata.
+This component has been refactored into smaller subcomponents for better maintainability.
 
 **Props:**
 
 ```typescript
 interface SongDetailModalProps {
-  visible: boolean;
-  song: Song;
+  isVisible: boolean;
+  song: Song | null;
   onClose: () => void;
-  onOptionsPress?: () => void;
 }
 ```
 
 **Features:**
 
-- Full song lyrics
-- Chord progressions
-- Song metadata
-- Action buttons (favorite, share, etc.)
+- Full song lyrics with interactive chords
+- Chord progressions with clickable chord pills
+- Song metadata (artist, capo, tuning, key)
+- Pre-intro content (expandable)
+- Animated slide-up presentation
+- Integration with ChordDiagramModal
+
+**Subcomponents:**
+
+- `SongDetailHeader` - Modal header with title and close button
+- `SongMetadata` - Song metadata display section
+- `PreIntroSection` - Expandable pre-intro content
+- `ChordBar` - Horizontal chord progression display
+- `SuggestionsSection` - Placeholder for song suggestions
+- `LyricsLine` - Individual lyrics line with positioned chords
+
+**Related Files:**
+
+- Constants: `constants/songDetailConstants.ts`
+- Utilities: `utils/songDetailUtils.ts`
+- Hook: `hooks/useSongDetailModal.ts`
 
 ### SongOptionsModal
 

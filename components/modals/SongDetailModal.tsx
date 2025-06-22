@@ -1,32 +1,34 @@
-import React, { useEffect, useRef, useState } from "react";
+/**
+ * Modal component for displaying detailed song information including lyrics, chords, and metadata
+ * Author: Razi Berg
+ */
+
+import React from "react";
 import {
   View,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   Animated,
-  Dimensions,
   Modal,
   TouchableWithoutFeedback,
 } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
-import { Song, Section, Line, ChordShape } from "@/types/song";
+import { Song, Line } from "@/types/song";
 import { ChordDiagramModal } from "./ChordDiagramModal";
+import { SongDetailHeader } from "./SongDetailHeader";
+import { SongMetadata } from "./SongMetadata";
+import { PreIntroSection } from "./PreIntroSection";
+import { ChordBar } from "./ChordBar";
+import { SuggestionsSection } from "./SuggestionsSection";
 import LyricsLine from "./LyricsLine";
-
-// Constants for styling
-const CHORD_FONT_SIZE = 15; // Font size for chord text in pills
-const CHORD_PILL_PADDING = 5; // Vertical padding inside chord pills, there is a minimal horizontal padding
-const CHORD_PILL_MIN_WIDTH = 22; // Minimum width for chord pills, to ensure they are clickable
-const CHORD_PILL_HEIGHT = CHORD_FONT_SIZE + CHORD_PILL_PADDING * 2; // Total height of chord pills
-const LYRICS_FONT_SIZE = 18; // Font size for lyrics text
-const LYRICS_TO_CHORD_SPACING = 10; // Space between lyrics and chords
-const LYRICS_LINE_HEIGHT =
-  LYRICS_FONT_SIZE + 2 * LYRICS_TO_CHORD_SPACING + CHORD_PILL_HEIGHT; // Total height of a lyrics line with chords
-
-// Debug counter to track component render instances
-let renderCounter = 0;
+import { useSongDetailModal } from "@/hooks/useSongDetailModal";
+import {
+  LYRICS_FONT_SIZE,
+  LYRICS_TO_CHORD_SPACING,
+  CHORD_PILL_HEIGHT,
+  LYRICS_LINE_HEIGHT,
+} from "@/constants/songDetailConstants";
 
 interface SongDetailModalProps {
   isVisible: boolean;
@@ -34,166 +36,51 @@ interface SongDetailModalProps {
   song: Song | null;
 }
 
-const { height } = Dimensions.get("window");
-
 export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   isVisible,
   onClose,
   song,
 }) => {
-  const componentId = useRef(`song-modal-${++renderCounter}`).current;
-  const renderCount = useRef(0);
-  // State for pre-intro expansion
-  const [isPreIntroExpanded, setIsPreIntroExpanded] = useState(false);
-
-  // State for chord diagram modal
-  const [isChordModalVisible, setIsChordModalVisible] = useState(false);
-  const [selectedChord, setSelectedChord] = useState<string | null>(null);
-  // State for character positions for each line, organized by visual line
-  const [charPositions, setCharPositions] = useState<{
-    [key: string]: {
-      lines: Array<{
-        startIndex: number;
-        endIndex: number;
-        width: number;
-        height: number;
-        positions: Array<{ x: number }>;
-      }>;
-    };
-  }>({});
-
-  // Initialize with height when not visible, 0 when visible
-  const slideAnim = useRef(new Animated.Value(isVisible ? 0 : height)).current;
-  const previousVisibility = useRef(isVisible);
-
-  // Run animation when visibility changes
-  useEffect(() => {
-    if (isVisible !== previousVisibility.current) {
-      previousVisibility.current = isVisible;
-
-      if (isVisible) {
-        // Reset expansion state when modal becomes visible
-        setIsPreIntroExpanded(false);
-        // Reset value to height before animating
-        slideAnim.setValue(height);
-
-        // Slide up from bottom
-        Animated.timing(slideAnim, {
-          toValue: 0,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-      } else {
-        // Slide back down
-        Animated.timing(slideAnim, {
-          toValue: height,
-          duration: 200,
-          useNativeDriver: true,
-        }).start();
-      }
-    }
-  }, [isVisible, slideAnim]);
-  // Helper function to handle text layout and calculate character positions for multi-line text
-  const handleTextLayout = (
-    event: any,
-    lineKey: string,
-    lyricsText: string
-  ) => {
-    const lines = event.nativeEvent.lines;
-    if (lines && lines.length > 0 && lyricsText) {
-      const lineData: Array<{
-        startIndex: number;
-        endIndex: number;
-        width: number;
-        height: number;
-        positions: Array<{ x: number }>;
-      }> = [];
-
-      let currentCharIndex = 0;
-
-      lines.forEach((line: any, lineIndex: number) => {
-        const lineText = line.text || "";
-        const lineWidth = line.width || 0;
-        const lineHeight = line.height || 0;
-
-        const startIndex = currentCharIndex;
-        const endIndex = currentCharIndex + lineText.length - 1;
-
-        // Calculate character positions within this specific line
-        const positions: Array<{ x: number }> = [];
-        for (let i = 0; i < lineText.length; i++) {
-          const x =
-            lineText.length > 1 ? (i / (lineText.length - 1)) * lineWidth : 0;
-          positions.push({ x });
-        }
-
-        lineData.push({
-          startIndex,
-          endIndex,
-          width: lineWidth,
-          height: lineHeight,
-          positions,
-        });
-
-        currentCharIndex += lineText.length;
-      });
-
-      setCharPositions((prev) => ({
-        ...prev,
-        [lineKey]: { lines: lineData },
-      }));
-    }
-  };
-
-  // Function to handle chord clicks
-  const handleChordClick = (chordName: string) => {
-    setSelectedChord(chordName);
-    setIsChordModalVisible(true);
-  };
+  const {
+    isPreIntroExpanded,
+    setIsPreIntroExpanded,
+    isChordModalVisible,
+    selectedChord,
+    charPositions,
+    slideAnim,
+    handleTextLayout,
+    handleChordClick,
+    closeChordModal,
+  } = useSongDetailModal(isVisible);
 
   // Don't render anything if modal isn't visible or if no song data
   if (!isVisible || !song) {
     return null;
   }
+
   const renderLine = (line: Line, lineIndex: number, sectionIndex: number) => {
     const lineKey = `section-${sectionIndex}-line-${lineIndex}`;
 
     if (line.is_bar_line) {
-      // Render chord-only line as horizontal bar
       return (
         <View key={lineKey} style={styles.line}>
-          <View style={styles.chordBar}>
-            {line.chords.map((chord, chordIndex) => (
-              <TouchableOpacity
-                key={`chord-${chordIndex}`}
-                style={styles.chordPill}
-                activeOpacity={0.7}
-                onPress={() => {
-                  handleChordClick(chord.chord);
-                }}
-              >
-                <ThemedText style={styles.chordText}>{chord.chord}</ThemedText>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <ChordBar line={line} onChordPress={handleChordClick} />
         </View>
       );
-    } else {
-      // Use the new LyricsLine component for lyrics lines
-      return (
-        <LyricsLine
-          key={lineKey}
-          line={line}
-          lineIndex={lineIndex}
-          sectionIndex={sectionIndex}
-          handleChordClick={handleChordClick}
-          charPositions={charPositions}
-          handleTextLayout={handleTextLayout}
-        />
-      );
     }
-  };
-  return (
+
+    return (
+      <LyricsLine
+        key={lineKey}
+        line={line}
+        lineIndex={lineIndex}
+        sectionIndex={sectionIndex}
+        handleChordClick={handleChordClick}
+        charPositions={charPositions}
+        handleTextLayout={handleTextLayout}
+      />
+    );
+  };  return (
     <>
       <Modal
         visible={true}
@@ -203,12 +90,10 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
         statusBarTranslucent={true}
       >
         <View style={styles.modalOverlay}>
-          {/* Background press handler - separate from content */}
           <TouchableWithoutFeedback onPress={onClose}>
             <View style={styles.backdropTouchable} />
           </TouchableWithoutFeedback>
 
-          {/* Content container */}
           <Animated.View
             style={[
               styles.modalContainer,
@@ -216,19 +101,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             ]}
           >
             <ThemedView style={styles.container}>
-              <View style={styles.header}>
-                <TouchableOpacity
-                  style={styles.closeButton}
-                  onPress={onClose}
-                  activeOpacity={0.7}
-                >
-                  <ThemedText style={styles.closeButtonText}>Close</ThemedText>
-                </TouchableOpacity>
-                <ThemedText style={styles.title}>
-                  {song.metadata.title}
-                </ThemedText>
-                <View style={styles.placeholder} />
-              </View>
+              <SongDetailHeader title={song.metadata.title} onClose={onClose} />
 
               <ScrollView
                 style={styles.content}
@@ -236,81 +109,16 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 showsVerticalScrollIndicator={true}
                 persistentScrollbar={true}
               >
-                {/* Song Metadata */}
-                <View style={styles.metadataContainer}>
-                  <ThemedText style={styles.artist}>
-                    {song.metadata.artist}
-                  </ThemedText>
+                <SongMetadata song={song} />
 
-                  <View style={styles.metadataDetails}>
-                    {song.metadata.type && (
-                      <View style={styles.metadataItem}>
-                        <ThemedText style={styles.metadataLabel}>
-                          Type:
-                        </ThemedText>
-                        <ThemedText style={styles.metadataValue}>
-                          {song.metadata.type}
-                        </ThemedText>
-                      </View>
-                    )}
-
-                    {song.metadata.capo !== undefined && (
-                      <View style={styles.metadataItem}>
-                        <ThemedText style={styles.metadataLabel}>
-                          Capo:
-                        </ThemedText>
-                        <ThemedText style={styles.metadataValue}>
-                          {song.metadata.capo}
-                        </ThemedText>
-                      </View>
-                    )}
-
-                    {song.metadata.tuning && (
-                      <View style={styles.metadataItem}>
-                        <ThemedText style={styles.metadataLabel}>
-                          Tuning:
-                        </ThemedText>
-                        <ThemedText style={styles.metadataValue}>
-                          {song.metadata.tuning.name ||
-                            song.metadata.tuning.value}
-                        </ThemedText>
-                      </View>
-                    )}
-
-                    {song.metadata.key && (
-                      <View style={styles.metadataItem}>
-                        <ThemedText style={styles.metadataLabel}>
-                          Key:
-                        </ThemedText>
-                        <ThemedText style={styles.metadataValue}>
-                          {song.metadata.key}
-                        </ThemedText>
-                      </View>
-                    )}
-                  </View>
-                </View>
-                {/* Pre-intro content if available */}
                 {song.preIntro && (
-                  <View style={styles.section}>
-                    <TouchableOpacity
-                      onPress={() => setIsPreIntroExpanded(!isPreIntroExpanded)}
-                      style={styles.expandButton}
-                      activeOpacity={0.7}
-                    >
-                      <ThemedText style={styles.sectionName}>
-                        {isPreIntroExpanded
-                          ? "Hide Pre-Intro"
-                          : "Show Pre-Intro"}
-                      </ThemedText>
-                    </TouchableOpacity>
-                    {isPreIntroExpanded && (
-                      <ThemedText style={styles.preIntroText}>
-                        {song.preIntro}
-                      </ThemedText>
-                    )}
-                  </View>
+                  <PreIntroSection
+                    preIntro={song.preIntro}
+                    isExpanded={isPreIntroExpanded}
+                    onToggle={() => setIsPreIntroExpanded(!isPreIntroExpanded)}
+                  />
                 )}
-                {/* Song Sections */}
+
                 {song.sections.map((section, index) => (
                   <View key={`section-${index}`} style={styles.section}>
                     <ThemedText style={styles.sectionName}>
@@ -322,28 +130,16 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   </View>
                 ))}
 
-                {/* Suggestions Section */}
-                <View style={styles.suggestionsSection}>
-                  <ThemedText style={styles.suggestionsSectionTitle}>
-                    What to play next
-                  </ThemedText>
-                  <View style={styles.suggestionsContainer}>
-                    {/* TODO: Add suggestions content here */}
-                    <ThemedText style={styles.suggestionsPlaceholder}>
-                      Suggestions will be implemented here
-                    </ThemedText>
-                  </View>
-                </View>
+                <SuggestionsSection />
               </ScrollView>
             </ThemedView>
           </Animated.View>
         </View>
       </Modal>
 
-      {/* Chord Diagram Modal */}
       <ChordDiagramModal
         isVisible={isChordModalVisible}
-        onClose={() => setIsChordModalVisible(false)}
+        onClose={closeChordModal}
         chordName={selectedChord || ""}
         chordShapes={
           selectedChord && song?.chordShapes?.[selectedChord]
@@ -379,34 +175,6 @@ const styles = StyleSheet.create({
   },
 
   // =============================================================================
-  // HEADER SECTION STYLES
-  // =============================================================================
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e0e0e0",
-  },
-  closeButton: {
-    padding: 8,
-  },
-  closeButtonText: {
-    fontSize: 16,
-    fontFamily: "Inter_18pt-Medium",
-  },
-  title: {
-    fontSize: 20,
-    fontFamily: "Inter_18pt-SemiBold",
-    color: "#00eeFF",
-  },
-  placeholder: {
-    width: 50,
-  },
-
-  // =============================================================================
   // CONTENT AREA STYLES
   // =============================================================================
   content: {
@@ -415,37 +183,6 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingBottom: 20,
-  },
-
-  // =============================================================================
-  // METADATA SECTION STYLES
-  // =============================================================================
-  metadataContainer: {
-    marginBottom: 20,
-    paddingHorizontal: 8,
-  },
-  artist: {
-    fontSize: 18,
-    fontFamily: "Inter_18pt-Medium",
-    marginBottom: 8,
-  },
-  metadataDetails: {
-    backgroundColor: "#3e3e3e",
-    borderRadius: 8,
-    padding: 12,
-  },
-  metadataItem: {
-    flexDirection: "row",
-    marginVertical: 4,
-  },
-  metadataLabel: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-SemiBold",
-    marginRight: 8,
-  },
-  metadataValue: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-Regular",
   },
 
   // =============================================================================
@@ -462,133 +199,23 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_18pt-Bold",
     backgroundColor: "#3e3e3e",
     padding: 8,
-    marginHorizontal: 8, // Full width
+    marginHorizontal: 8,
     borderRadius: 4,
     marginBottom: 20,
-    color: "#fff", // Ensure text is visible on dark background
-  },
-  expandButton: {
-    // Style for the expand button itself if needed, or rely on sectionName's touchable area
-    // marginBottom: 8, // If you want space between button and content when expanded
-  },
-  preIntroText: {
-    fontSize: 16,
-    fontFamily: "Inter_18pt-Regular",
+    color: "#fff",
   },
 
   // =============================================================================
   // LINE & TEXT CONTENT STYLES
   // =============================================================================
   line: {
-    // this is text & chords together
     marginBottom: -(
       LYRICS_LINE_HEIGHT -
       LYRICS_FONT_SIZE -
       LYRICS_TO_CHORD_SPACING -
       CHORD_PILL_HEIGHT
-    ), // adds space under line
-    marginTop: 0, // adds space over line (and chords)
-    paddingHorizontal: 6, // horizontal padding for the line
-  },
-  lyricsText: {
-    // this is just text w\ chords
-    fontSize: LYRICS_FONT_SIZE,
-    fontFamily: "Inter_18pt-Regular",
-    lineHeight: LYRICS_LINE_HEIGHT, // centered at text (under chords)
-    paddingTop: 0, // adds space over line (under chords)
-  },
-  modifierText: {
-    fontSize: 12,
-    fontFamily: "Inter_18pt-Italic",
-    color: "#666",
-    marginTop: 2,
-  },
-
-  // =============================================================================
-  // CHORD DISPLAY STYLES
-  // =============================================================================
-  chordBar: {
-    // this is for bars lines only
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  chordPill: {
-    // this is for bars lines only
-    backgroundColor: "#0066cc",
-    paddingHorizontal: 6,
-    marginBottom: 6,
+    ),
     marginTop: 0,
-    borderRadius: 8,
-    height: CHORD_PILL_HEIGHT,
-    justifyContent: "center", // Center vertically
-    minWidth: CHORD_PILL_MIN_WIDTH,
-    alignItems: "center",
-  },
-  chordText: {
-    // this is for all chords
-    color: "#fff",
-    fontSize: CHORD_FONT_SIZE,
-    fontFamily: "Inter_18pt-Bold",
-  },
-  positionedChord: {
-    // this is for lyrics chords only
-    position: "absolute",
-    zIndex: 10, // Ensure chords are not obscured by lyrics
-    backgroundColor: "#0066cc",
     paddingHorizontal: 6,
-    borderRadius: 8,
-    height: CHORD_PILL_HEIGHT,
-    justifyContent: "center", // Center vertically
-    minWidth: CHORD_PILL_MIN_WIDTH,
-    alignItems: "center",
-  },
-
-  // =============================================================================
-  // TABLATURE STYLES
-  // =============================================================================
-  tabLine: {
-    fontFamily: "monospace",
-    fontSize: 14,
-  },
-  tabsLayer: {
-    marginBottom: 2,
-  },
-
-  // =============================================================================
-  // LAYOUT CONTAINERS
-  // =============================================================================
-  inlineLyricsContainer: {
-    position: "relative",
-  },
-  lyricsWrapper: {
-    position: "relative",
-  },
-
-  // =============================================================================
-  // SUGGESTIONS SECTION STYLES
-  // =============================================================================
-  suggestionsSection: {
-    marginTop: 24,
-    marginBottom: 20,
-    paddingHorizontal: 8,
-  },
-  suggestionsSectionTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_18pt-Bold",
-    marginBottom: 16,
-    color: "#00eeFF",
-  },
-  suggestionsContainer: {
-    backgroundColor: "#f8f8f8",
-    borderRadius: 8,
-    padding: 16,
-    minHeight: 100,
-  },
-  suggestionsPlaceholder: {
-    fontSize: 14,
-    fontFamily: "Inter_18pt-Italic",
-    color: "#666",
-    textAlign: "center",
   },
 });
