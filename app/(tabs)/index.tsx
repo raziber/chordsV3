@@ -22,6 +22,7 @@ import {
   type SpotifyUser,
 } from "@/services/spotifyAuthService";
 import { lastfmService } from "@/services/lastfmService";
+import { itunesService } from "@/services/itunesService";
 
 // ======================= Constants =======================
 const TEST_COLORS = {
@@ -295,6 +296,66 @@ const LastfmTestSection = () => {
   );
 };
 
+const ItunesTestSection = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [results, setResults] = useState<any[]>([]);
+
+  const handleItunesTest = async () => {
+    if (isLoading) return;
+    setIsLoading(true);
+    try {
+      const songs = await itunesService.findSimilarSongs(
+        "Bohemian Rhapsody",
+        "Queen",
+        5
+      );
+      setResults(songs);
+      if (songs.length > 0) {
+        const songList = songs
+          .map(
+            (song: any, index: number) =>
+              `${index + 1}. ${song.trackName} by ${song.artistName}`
+          )
+          .join("\n");
+        Alert.alert(
+          "iTunes Results",
+          `Top results for Bohemian Rhapsody by Queen:\n\n${songList}`,
+          [{ text: "OK" }]
+        );
+      } else {
+        Alert.alert("No Results", "No songs found.");
+      }
+    } catch (error) {
+      console.error("iTunes test error:", error);
+      Alert.alert(
+        "Error",
+        error instanceof Error ? error.message : "Failed to search iTunes"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <ThemedView style={styles.stepContainer}>
+      <ThemedText type="subtitle">iTunes Music Search</ThemedText>
+      <ThemedText>Test iTunes API for finding songs.</ThemedText>
+      {results.length > 0 && (
+        <ThemedView style={styles.userInfo}>
+          <ThemedText style={styles.userInfoText}>
+            Last search found {results.length} songs
+          </ThemedText>
+        </ThemedView>
+      )}
+      <TestButton
+        onPress={handleItunesTest}
+        title={isLoading ? "Searching..." : "Search iTunes"}
+        color={TEST_COLORS.success}
+      />
+    </ThemedView>
+  );
+};
+
 // ======================= Main Component =======================
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -314,6 +375,7 @@ export default function HomeScreen() {
       <WelcomeSection user={user} />
       <SpotifyTestSection />
       <LastfmTestSection />
+      <ItunesTestSection />
       <GettingStartedSection />
     </ParallaxScrollView>
   );
