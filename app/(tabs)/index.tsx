@@ -167,93 +167,6 @@ const GettingStartedSection = () => (
   </>
 );
 
-const SpotifyTestSection = () => {
-  const [spotifyUser, setSpotifyUser] = useState<SpotifyUser | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleSpotifyTest = async () => {
-    if (isLoading) return;
-
-    setIsLoading(true);
-    try {
-      const isAuth = await spotifyAuthService.isAuthenticated();
-
-      if (!isAuth) {
-        // User not logged in, start auth flow
-        await spotifyAuthService.login();
-      }
-
-      // Get user info
-      const user = await spotifyAuthService.getCurrentUser();
-      setSpotifyUser(user);
-
-      Alert.alert(
-        "Spotify API Test Success",
-        `Hello ${user.display_name || user.id}!\nEmail: ${user.email}`,
-        [{ text: "OK" }]
-      );
-    } catch (error) {
-      console.error("Spotify test failed:", error);
-      Alert.alert(
-        "Spotify API Test Failed",
-        error instanceof Error ? error.message : "Unknown error occurred",
-        [{ text: "OK" }]
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSpotifyLogout = async () => {
-    try {
-      await spotifyAuthService.logout();
-      setSpotifyUser(null);
-      Alert.alert("Logged Out", "Successfully logged out from Spotify", [
-        { text: "OK" },
-      ]);
-    } catch (error) {
-      console.error("Logout failed:", error);
-      Alert.alert("Logout Failed", "Failed to logout from Spotify", [
-        { text: "OK" },
-      ]);
-    }
-  };
-
-  return (
-    <ThemedView style={styles.stepContainer}>
-      <ThemedText type="subtitle">🎵 Test Spotify API</ThemedText>
-      <ThemedText>Test Spotify OAuth authentication and API access.</ThemedText>
-      {spotifyUser && (
-        <ThemedView style={styles.userInfo}>
-          <ThemedText style={styles.userInfoText}>
-            Logged in as: {spotifyUser.display_name || spotifyUser.id}
-          </ThemedText>
-          <ThemedText style={styles.userInfoText}>
-            Email: {spotifyUser.email}
-          </ThemedText>
-        </ThemedView>
-      )}
-      <TestButton
-        onPress={handleSpotifyTest}
-        title={
-          isLoading
-            ? "Loading..."
-            : spotifyUser
-            ? "Test Spotify API"
-            : "Login to Spotify"
-        }
-        color={TEST_COLORS.spotify}
-      />
-      {spotifyUser && (
-        <TestButton
-          onPress={handleSpotifyLogout}
-          title="Logout from Spotify"
-          color={TEST_COLORS.warning}
-        />
-      )}
-    </ThemedView>
-  );
-};
 
 const LastfmTestSection = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -446,7 +359,6 @@ export default function HomeScreen() {
       }
     >
       <WelcomeSection user={user} />
-      <SpotifyTestSection />
       <LastfmTestSection />
       <ItunesTestSection />
       <DeezerTestSection />
