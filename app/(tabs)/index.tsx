@@ -448,7 +448,12 @@ export default function HomeScreen() {
       <WelcomeSection user={user} />
       <SpotifyTestSection />
       <LastfmTestSection />
-      <ItunesTestSection />
+      {/*
+        The iTunes test section is temporarily disabled. Keeping this
+        component commented out allows us to easily re-enable it later when
+        we want to resume work on iTunes API integration.
+      */}
+      {/* <ItunesTestSection /> */}
       <DeezerTestSection />
       <ChartsSection />
       <GettingStartedSection />
