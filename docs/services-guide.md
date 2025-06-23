@@ -95,6 +95,7 @@ const added = await DatabaseService.addSongToPlaylist(playlistId, {
   title: "Wonderwall",
   artist: "Oasis",
   tabUrl: "https://example.com/tab",
+  preview: "https://example.com/preview.mp3",
   addedAt: new Date(),
 });
 
@@ -192,6 +193,7 @@ interface PlaylistSong {
   title: string;
   artist: string;
   tabUrl: string;
+  preview?: string;
   addedAt: Date;
   position: number;
 }

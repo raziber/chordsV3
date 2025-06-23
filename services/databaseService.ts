@@ -51,6 +51,7 @@ export interface PlaylistSong {
   song_name: string;
   artist_name: string;
   tab_url: string;
+  preview?: string;
   votes?: number;
   addedAt: Date;
 }
@@ -394,6 +395,7 @@ export class DatabaseService {
         song_name: song.song_name || "Unknown Song",
         artist_name: song.artist_name || "Unknown Artist",
         tab_url: song.tab_url || "",
+        preview: song.preview,
         votes: song.votes,
         addedAt: new Date(),
       };

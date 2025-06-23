@@ -69,6 +69,7 @@ export interface TabResult {
   votes?: number;
   song_name?: string;
   artist_name?: string;
+  preview?: string;
   type?: string;
   difficulty?: string;
   rating?: number;

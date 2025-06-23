@@ -3,12 +3,16 @@ import { searchTrack, getRelatedArtists, getTopTrack } from "./deezerService";
 import { transformSongDataToUGResults } from "./songTransformationService";
 import { TabResult, SearchResult } from "@/types/search";
 
-// Helper to convert SearchResult to TabResult
-const convertSearchResultToTabResult = (result: SearchResult): TabResult => ({
+// Helper to convert SearchResult to TabResult with optional preview URL
+const convertSearchResultToTabResult = (
+  result: SearchResult,
+  preview?: string
+): TabResult => ({
   id: result.id,
   song_id: result.song_id,
   song_name: result.song_name,
   artist_name: result.artist_name,
+  preview,
   type: result.type,
   tab_url: result.tab_url,
   votes: result.votes,
@@ -85,7 +89,10 @@ export async function getPlaylistSongSuggestions(
         maxPagesPerSuggestion
       );
       if (ugResults.length > 0) {
-        const tab = convertSearchResultToTabResult(ugResults[0]);
+        const tab = convertSearchResultToTabResult(
+          ugResults[0],
+          topTrack.preview
+        );
         const id = tab.song_id || tab.id;
         const key =
           `${tab.song_name}`.trim().toLowerCase() +

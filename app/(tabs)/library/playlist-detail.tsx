@@ -110,6 +110,7 @@ export default function PlaylistDetailScreen() {
       artist_name: song.artist_name || "",
       tab_url: song.tab_url || "",
       votes: song.votes || 0,
+      preview: song.preview,
     };
   }, []);
 
