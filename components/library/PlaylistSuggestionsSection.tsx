@@ -14,11 +14,13 @@ import { getPlaylistSongSuggestions } from "@/services/playlistSuggestionsServic
 
 interface PlaylistSuggestionsSectionProps {
   songs: PlaylistSong[];
+  playlistId?: string;
   onSongDetailOpen?: (song: Song) => void;
 }
 
 export const PlaylistSuggestionsSection: React.FC<PlaylistSuggestionsSectionProps> = ({
   songs,
+  playlistId,
   onSongDetailOpen,
 }) => {
   const [suggestions, setSuggestions] = useState<TabResult[]>([]);
@@ -143,7 +145,7 @@ export const PlaylistSuggestionsSection: React.FC<PlaylistSuggestionsSectionProp
       setIsLoading(true);
       setError(null);
       try {
-        const results = await getPlaylistSongSuggestions(songs, 10);
+        const results = await getPlaylistSongSuggestions(songs, 10, 1, playlistId);
         setSuggestions(results);
       } catch (err) {
         console.error("Error fetching playlist suggestions", err);
@@ -153,7 +155,7 @@ export const PlaylistSuggestionsSection: React.FC<PlaylistSuggestionsSectionProp
       }
     };
     fetchSuggestions();
-  }, [songs]);
+  }, [songs, playlistId]);
 
   const renderSuggestionItem = ({ item }: { item: TabResult }) => {
     const songId = DatabaseService.generateSongId(item);

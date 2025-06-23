@@ -453,6 +453,7 @@ export default function PlaylistDetailScreen() {
           ListFooterComponent={
             <PlaylistSuggestionsSection
               songs={songs}
+              playlistId={playlistId}
               onSongDetailOpen={(song) => {
                 setSelectedSong(song);
                 setIsDetailModalVisible(true);

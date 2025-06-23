@@ -1,7 +1,11 @@
 import { PlaylistSong } from "./databaseService";
 import { searchTrack, getRelatedArtists, getTopTrack } from "./deezerService";
 import { transformSongDataToUGResults } from "./songTransformationService";
+import CacheService from "./cacheService";
 import { TabResult, SearchResult } from "@/types/search";
+
+const CACHE_PREFIX = "playlist-suggestions:";
+const CACHE_TTL = 24 * 60 * 60 * 1000; // one day
 
 // Helper to convert SearchResult to TabResult
 const convertSearchResultToTabResult = (result: SearchResult): TabResult => ({
@@ -28,7 +32,8 @@ const convertSearchResultToTabResult = (result: SearchResult): TabResult => ({
 export async function getPlaylistSongSuggestions(
   playlistSongs: PlaylistSong[],
   limit: number = 10,
-  maxPagesPerSuggestion: number = 1
+  maxPagesPerSuggestion: number = 1,
+  playlistId?: string
 ): Promise<TabResult[]> {
   if (!playlistSongs.length) return [];
 
@@ -42,7 +47,22 @@ export async function getPlaylistSongSuggestions(
     )
   );
 
-  const suggestions: TabResult[] = [];
+  const cacheKey = playlistId ? `${CACHE_PREFIX}${playlistId}` : null;
+  let cachedSuggestions: TabResult[] = [];
+  if (cacheKey) {
+    const cached = await CacheService.getItem<TabResult[]>(cacheKey);
+    if (cached) {
+      cachedSuggestions = cached.filter((tab) => {
+        const key =
+          `${tab.song_name}`.trim().toLowerCase() +
+          "__" +
+          `${tab.artist_name}`.trim().toLowerCase();
+        return !playlistSongSet.has(key);
+      });
+    }
+  }
+
+  const suggestions: TabResult[] = [...cachedSuggestions];
 
   // Pick up to 5 random songs from the playlist as seed data
   const shuffled = [...playlistSongs].sort(() => Math.random() - 0.5);
@@ -101,7 +121,12 @@ export async function getPlaylistSongSuggestions(
     }
   }
 
-  return suggestions.slice(0, limit);
+  const finalSuggestions = suggestions.slice(0, limit);
+  if (cacheKey) {
+    await CacheService.setItem(cacheKey, finalSuggestions, CACHE_TTL);
+  }
+
+  return finalSuggestions;
 }
 
 export default { getPlaylistSongSuggestions };
