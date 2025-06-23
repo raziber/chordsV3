@@ -42,4 +42,5 @@ export const LASTFM_METHODS = {
   ARTIST_SEARCH: "artist.search",
   CHART_GET_TOP_TRACKS: "chart.gettoptracks",
   CHART_GET_TOP_ARTISTS: "chart.gettopartists",
+  TAG_GET_TOP_TRACKS: "tag.gettoptracks",
 } as const;

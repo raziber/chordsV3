@@ -32,7 +32,30 @@ export async function getLastfmTopTracks(limit = 50): Promise<ChartTrack[]> {
   return tracks;
 }
 
+export async function getLastfmTagTopTracks(
+  tag: string,
+  limit = 50
+): Promise<ChartTrack[]> {
+  const cacheKey = `${CACHE_PREFIX}${tag}:${limit}`;
+  const cached = await CacheService.getItem<ChartTrack[]>(cacheKey);
+  if (cached) return cached;
+
+  const url = `${LASTFM_API_BASE_URL}?method=tag.gettoptracks&tag=${encodeURIComponent(
+    tag
+  )}&limit=${limit}&api_key=${LASTFM_API_KEY}&format=json`;
+  const data = await fetchJson<any>(url);
+  const tracks = (data.tracks?.track ?? [])
+    .slice(0, limit)
+    .map((t: any) => ({
+      title: t.name,
+      artist: t.artist?.name ?? "",
+    }));
+  await CacheService.setItem(cacheKey, tracks, CACHE_TTL);
+  return tracks;
+}
+
 export default {
   getLastfmTopTracks,
+  getLastfmTagTopTracks,
 };
 
