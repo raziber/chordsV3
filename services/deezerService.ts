@@ -70,7 +70,7 @@ export async function getRelatedArtists(artistId: number): Promise<number[]> {
 }
 
 /**
- * Gets the top track for a specific artist
+ * Gets a random top track for a specific artist
  */
 export async function getTopTrack(
   artistId: number
@@ -79,11 +79,17 @@ export async function getTopTrack(
     limit: TOP_TRACKS_LIMIT,
   });
   const data = await fetchJsonData<DeezerTopTracksResponse>(url);
-  return data.data && data.data.length > 0 ? data.data[0] : null;
+  if (!data.data || data.data.length === 0) {
+    return null;
+  }
+
+  const tracks = data.data.slice(0, TOP_TRACKS_LIMIT);
+  const randomIndex = Math.floor(Math.random() * tracks.length);
+  return tracks[randomIndex];
 }
 
 /**
- * Gets a top track for an artist that is different from a given track
+ * Gets a random top track for an artist that is different from a given track
  */
 export async function getDifferentTrackByArtist(
   artistId: number,
@@ -98,8 +104,16 @@ export async function getDifferentTrackByArtist(
     return null;
   }
 
-  const track = data.data.find((t) => t.id !== excludeTrackId);
-  return track || null;
+  const filtered = data.data
+    .slice(0, TOP_TRACKS_LIMIT)
+    .filter((t) => t.id !== excludeTrackId);
+
+  if (filtered.length === 0) {
+    return null;
+  }
+
+  const randomIndex = Math.floor(Math.random() * filtered.length);
+  return filtered[randomIndex];
 }
 
 /**

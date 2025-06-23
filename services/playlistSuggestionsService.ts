@@ -1,9 +1,5 @@
 import { PlaylistSong } from "./databaseService";
-import {
-  searchTrack,
-  getRelatedArtists,
-  getTopTrack,
-} from "./deezerService";
+import { searchTrack, getRelatedArtists, getTopTrack } from "./deezerService";
 import { transformSongDataToUGResults } from "./songTransformationService";
 import { TabResult, SearchResult } from "@/types/search";
 
@@ -32,22 +28,25 @@ const convertSearchResultToTabResult = (result: SearchResult): TabResult => ({
 export async function getPlaylistSongSuggestions(
   playlistSongs: PlaylistSong[],
   limit: number = 10,
-  maxPagesPerSuggestion: number = 1,
+  maxPagesPerSuggestion: number = 1
 ): Promise<TabResult[]> {
   if (!playlistSongs.length) return [];
 
   // Normalize playlist songs for quick lookup to avoid suggesting them again
   const playlistSongSet = new Set(
-    playlistSongs.map((s) =>
-      `${s.song_name}`.trim().toLowerCase() + "__" + `${s.artist_name}`.trim().toLowerCase(),
-    ),
+    playlistSongs.map(
+      (s) =>
+        `${s.song_name}`.trim().toLowerCase() +
+        "__" +
+        `${s.artist_name}`.trim().toLowerCase()
+    )
   );
 
   const suggestions: TabResult[] = [];
 
-  // Pick up to 3 random songs from the playlist as seed data
+  // Pick up to 5 random songs from the playlist as seed data
   const shuffled = [...playlistSongs].sort(() => Math.random() - 0.5);
-  const seeds = shuffled.slice(0, 3);
+  const seeds = shuffled.slice(0, 5);
 
   // Map of related artist id to occurrence count
   const relatedCount = new Map<number, number>();
@@ -65,7 +64,7 @@ export async function getPlaylistSongSuggestions(
     } catch (err) {
       console.warn(
         `Failed to fetch related artists for ${seed.song_name} by ${seed.artist_name}:`,
-        err,
+        err
       );
     }
   }
@@ -83,12 +82,15 @@ export async function getPlaylistSongSuggestions(
       const ugResults = await transformSongDataToUGResults(
         topTrack.title,
         topTrack.artist.name,
-        maxPagesPerSuggestion,
+        maxPagesPerSuggestion
       );
       if (ugResults.length > 0) {
         const tab = convertSearchResultToTabResult(ugResults[0]);
         const id = tab.song_id || tab.id;
-        const key = `${tab.song_name}`.trim().toLowerCase() + "__" + `${tab.artist_name}`.trim().toLowerCase();
+        const key =
+          `${tab.song_name}`.trim().toLowerCase() +
+          "__" +
+          `${tab.artist_name}`.trim().toLowerCase();
         if (id == null) continue;
         if (playlistSongSet.has(key)) continue;
         if (suggestions.some((s) => (s.song_id || s.id) === id)) continue;
