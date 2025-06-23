@@ -51,34 +51,50 @@ export async function getPlaylistSongSuggestions(
   // Map of related artist id to occurrence count
   const relatedCount = new Map<number, number>();
 
-  for (const seed of seeds) {
+  const seedPromises = seeds.map(async (seed) => {
     try {
       const query = `${seed.song_name} ${seed.artist_name}`;
       const track = await searchTrack(encodeURIComponent(query));
-      if (!track) continue;
-      const artistId = track.artist.id;
-      const related = await getRelatedArtists(artistId);
-      related.forEach((id) => {
-        relatedCount.set(id, (relatedCount.get(id) || 0) + 1);
-      });
+      if (!track) return [] as number[];
+      const related = await getRelatedArtists(track.artist.id);
+      return related;
     } catch (err) {
       console.warn(
         `Failed to fetch related artists for ${seed.song_name} by ${seed.artist_name}:`,
         err
       );
+      return [] as number[];
     }
-  }
+  });
+
+  const seedResults = await Promise.all(seedPromises);
+  seedResults.forEach((related) => {
+    related.forEach((id) => {
+      relatedCount.set(id, (relatedCount.get(id) || 0) + 1);
+    });
+  });
 
   // Order related artists by how many seeds they appear in (desc)
   const candidateIds = Array.from(relatedCount.entries())
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
 
-  for (const artistId of candidateIds) {
-    if (suggestions.length >= limit) break;
+  const topTrackPromises = candidateIds.map(async (artistId) => {
     try {
       const topTrack = await getTopTrack(artistId);
-      if (!topTrack) continue;
+      return { artistId, topTrack } as const;
+    } catch (err) {
+      console.warn(`Failed to fetch top track for artist ${artistId}:`, err);
+      return { artistId, topTrack: null } as const;
+    }
+  });
+
+  const topTracks = await Promise.all(topTrackPromises);
+
+  for (const { artistId, topTrack } of topTracks) {
+    if (suggestions.length >= limit) break;
+    if (!topTrack) continue;
+    try {
       const ugResults = await transformSongDataToUGResults(
         topTrack.title,
         topTrack.artist.name,
