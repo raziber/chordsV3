@@ -392,6 +392,7 @@ const allResults = await Promise.all(
 - **404 Handling**: Treats 404s on pagination as normal end-of-results
 - **Error Recovery**: Continues processing even if some pages fail
 - **Flexible Input**: Handles both structured song/artist data and general search terms
+- **Result Caching**: Stores UG results for each song/artist pair for 24 hours
 
 ### Integration with External APIs
 
