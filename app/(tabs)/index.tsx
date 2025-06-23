@@ -78,9 +78,11 @@ const TestButton = ({
 
 const ChartButton = ({
   title,
+  tag,
   color = TEST_COLORS.primary,
 }: {
   title: string;
+  tag?: string;
   color?: string;
 }) => (
   <TestButton
@@ -89,7 +91,7 @@ const ChartButton = ({
     onPress={() =>
       router.push({
         pathname: "/chart-playlist",
-        params: { chartName: title },
+        params: { chartName: title, tag },
       })
     }
   />
@@ -426,6 +428,7 @@ const ChartsSection = () => (
   <ThemedView style={styles.stepContainer}>
     <ThemedText type="subtitle">Top Charts</ThemedText>
     <ChartButton title="Top 50 Global - Last.fm" />
+    <ChartButton title="Top 50 Rock - Last.fm" tag="rock" />
   </ThemedView>
 );
 
