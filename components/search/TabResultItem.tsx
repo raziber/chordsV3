@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState, useEffect } from "react";
 import {
   TouchableOpacity,
   View,
@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { Audio } from "expo-av";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -67,6 +68,9 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   const [addButtonPressed, setAddButtonPressed] = useState(false);
   const [localIsLiked, setLocalIsLiked] = useState(isLiked);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
   // Update local state when the prop changes
   React.useEffect(() => {
@@ -126,6 +130,39 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
       onMenuPress(item);
     }
   }, [item, onMenuPress]);
+
+  const handlePlayPreview = useCallback(async () => {
+    if (!item.preview) return;
+    try {
+      if (isPlaying) {
+        await sound?.pauseAsync();
+        setIsPlaying(false);
+      } else {
+        setIsPreviewLoading(true);
+        if (sound) {
+          await sound.unloadAsync();
+        }
+        const { sound: newSound } = await Audio.Sound.createAsync(
+          { uri: item.preview },
+          { shouldPlay: true }
+        );
+        setSound(newSound);
+        setIsPlaying(true);
+      }
+    } catch (err) {
+      console.error("Error playing preview", err);
+    } finally {
+      setIsPreviewLoading(false);
+    }
+  }, [item.preview, isPlaying, sound]);
+
+  useEffect(() => {
+    return () => {
+      if (sound) {
+        sound.unloadAsync();
+      }
+    };
+  }, [sound]);
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -157,6 +194,18 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
         </View>
       </View>
       <View style={styles.buttonsContainer}>
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={handlePlayPreview}
+          accessibilityLabel="Play preview"
+          accessibilityRole="button"
+        >
+          {isPreviewLoading ? (
+            <ActivityIndicator size="small" color="#999" />
+          ) : (
+            <Ionicons name={isPlaying ? "pause" : "play"} size={24} color="#999" />
+          )}
+        </TouchableOpacity>
         <TouchableOpacity
           style={styles.actionButton}
           onPress={handleMenuPress}
