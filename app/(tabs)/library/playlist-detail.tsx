@@ -22,6 +22,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
+import { PlaylistSuggestionsSection } from "@/components/library/PlaylistSuggestionsSection";
 
 // ======================= Hooks & Services =======================
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -449,6 +450,15 @@ export default function PlaylistDetailScreen() {
           keyExtractor={(item) => item.id}
           ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmptyState}
+          ListFooterComponent={
+            <PlaylistSuggestionsSection
+              songs={songs}
+              onSongDetailOpen={(song) => {
+                setSelectedSong(song);
+                setIsDetailModalVisible(true);
+              }}
+            />
+          }
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
