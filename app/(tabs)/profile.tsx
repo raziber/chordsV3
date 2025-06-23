@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   View,
@@ -14,14 +14,30 @@ import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import CacheService from "@/services/cacheService";
-import { spotifyAuthService } from "@/services/spotifyAuthService";
+import { spotifyAuthService, type SpotifyUser } from "@/services/spotifyAuthService";
 
 export default function ProfileScreen() {
   const { user, signOut, isLoading } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isClearingCache, setIsClearingCache] = useState(false);
   const [isSpotifyLoggingOut, setIsSpotifyLoggingOut] = useState(false);
+  const [isSpotifyLoggingIn, setIsSpotifyLoggingIn] = useState(false);
+  const [spotifyUser, setSpotifyUser] = useState<SpotifyUser | null>(null);
   const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const isAuth = await spotifyAuthService.isAuthenticated();
+        if (isAuth) {
+          const user = await spotifyAuthService.getCurrentUser();
+          setSpotifyUser(user);
+        }
+      } catch (error) {
+        console.error("Failed to load Spotify user:", error);
+      }
+    })();
+  }, []);
 
   const handleSignOut = async () => {
     Alert.alert("Sign Out", "Are you sure you want to sign out?", [
@@ -52,6 +68,7 @@ export default function ProfileScreen() {
     try {
       setIsSpotifyLoggingOut(true);
       await spotifyAuthService.logout();
+      setSpotifyUser(null);
       Alert.alert(
         "Logged Out",
         "Successfully logged out from Spotify",
@@ -64,6 +81,32 @@ export default function ProfileScreen() {
       ]);
     } finally {
       setIsSpotifyLoggingOut(false);
+    }
+  };
+
+  const handleSpotifyLogin = async () => {
+    try {
+      setIsSpotifyLoggingIn(true);
+      const isAuth = await spotifyAuthService.isAuthenticated();
+      if (!isAuth) {
+        await spotifyAuthService.login();
+      }
+      const user = await spotifyAuthService.getCurrentUser();
+      setSpotifyUser(user);
+      Alert.alert(
+        "Spotify Login Successful",
+        `Hello ${user.display_name || user.id}!`,
+        [{ text: "OK" }]
+      );
+    } catch (error) {
+      console.error("Spotify login failed:", error);
+      Alert.alert(
+        "Login Failed",
+        "Failed to authenticate with Spotify",
+        [{ text: "OK" }]
+      );
+    } finally {
+      setIsSpotifyLoggingIn(false);
     }
   };
 
@@ -232,23 +275,57 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </ThemedView>
 
-        <ThemedView style={styles.signOutSection}>
+        <ThemedView style={styles.section}>
+          <ThemedText type="subtitle" style={styles.sectionTitle}>
+            Spotify
+          </ThemedText>
+          {spotifyUser && (
+            <ThemedView style={styles.spotifyUserInfo}>
+              <ThemedText style={styles.spotifyUserInfoText}>
+                Logged in as: {spotifyUser.display_name || spotifyUser.id}
+              </ThemedText>
+              <ThemedText style={styles.spotifyUserInfoText}>
+                Email: {spotifyUser.email}
+              </ThemedText>
+            </ThemedView>
+          )}
           <TouchableOpacity
             style={[
               styles.spotifyLogoutButton,
-              { opacity: isSpotifyLoggingOut ? 0.6 : 1 },
+              { opacity: isSpotifyLoggingIn ? 0.6 : 1 },
             ]}
-            onPress={handleSpotifyLogout}
-            disabled={isSpotifyLoggingOut}
+            onPress={handleSpotifyLogin}
+            disabled={isSpotifyLoggingIn}
           >
-            {isSpotifyLoggingOut ? (
+            {isSpotifyLoggingIn ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
               <ThemedText style={styles.signOutText}>
-                Logout from Spotify
+                {spotifyUser ? "Reconnect Spotify" : "Login to Spotify"}
               </ThemedText>
             )}
           </TouchableOpacity>
+          {spotifyUser && (
+            <TouchableOpacity
+              style={[
+                styles.spotifyLogoutButton,
+                { opacity: isSpotifyLoggingOut ? 0.6 : 1 },
+              ]}
+              onPress={handleSpotifyLogout}
+              disabled={isSpotifyLoggingOut}
+            >
+              {isSpotifyLoggingOut ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <ThemedText style={styles.signOutText}>
+                  Logout from Spotify
+                </ThemedText>
+              )}
+            </TouchableOpacity>
+          )}
+        </ThemedView>
+
+        <ThemedView style={styles.signOutSection}>
           <TouchableOpacity
             style={[
               styles.signOutButton,
@@ -356,6 +433,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 48,
     marginBottom: 12,
+  },
+  spotifyUserInfo: {
+    backgroundColor: "#F0F0F0",
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  spotifyUserInfoText: {
+    fontSize: 14,
+    color: "#333",
+    marginBottom: 4,
   },
   signOutButton: {
     backgroundColor: "#ff4444",
