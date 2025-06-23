@@ -40,6 +40,7 @@ const HEADER_CONFIG = {
   image: require("@/assets/images/partial-react-logo.png"),
 } as const;
 
+
 // ======================= Components =======================
 const WelcomeSection = ({ user }: { user: any }) => (
   <>

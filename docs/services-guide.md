@@ -10,6 +10,7 @@ This guide covers all services in the Chords app that handle data operations, se
 - [Suggestions Service](#suggestions-service)
 - [Spotify Auth Service](#spotify-auth-service)
 - [Last.fm Service](#lastfm-service)
+- [Cache Service](#cache-service)
 - [Architecture Overview](#architecture-overview)
 
 ---
@@ -438,9 +439,9 @@ const fetchSuggestionsHandler = useCallback(
 );
 ```
 
-### Features
+-### Features
 
-- **Smart Caching**: Prevents duplicate API requests for the same term
+- **Smart Caching**: Prevents duplicate API requests for the same term and caches results for one week
 - **Fallback Logic**: Uses cached suggestions when API is unavailable
 - **Rate Limit Handling**: Gracefully handles 403 errors from Ultimate Guitar
 - **Multi-word Support**: Enhanced filtering for complex search terms
@@ -816,6 +817,33 @@ The service is designed to be easily extended with additional Last.fm API method
 </details>
 
 ---
+<details>
+<summary><h2 id="cache-service">Cache Service</h2></summary>
+
+### Overview
+
+`cacheService` provides helper functions for storing JSON data in `AsyncStorage` with optional expiration.
+
+### Quick Start
+
+```typescript
+import CacheService from "@/services/cacheService";
+
+await CacheService.setItem("top-songs", results, 3600_000);
+const cached = await CacheService.getItem("top-songs");
+```
+
+### API Highlights
+
+- `setItem(key, value, ttl?)` – save data with an optional time to live (ms)
+- `getItem(key)` – retrieve data or `null` if expired
+- `removeItem(key)` – delete one entry
+- `clear()` – clear all entries
+
+</details>
+
+---
+
 
 <details>
 <summary><h2 id="architecture-overview">Architecture Overview</h2></summary>

@@ -3,6 +3,11 @@
 // Author: Razi Berg
 
 import { Suggestion } from "@/types/search";
+import CacheService from "@/services/cacheService";
+
+// ======================= Constants =======================
+const CACHE_PREFIX = "search-suggestions:";
+const CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // one week
 
 // ======================= Suggestion Filtering Utilities =======================
 
@@ -87,6 +92,16 @@ export const getSearchSuggestions = async (
     return;
   }
 
+  const cacheKey = `${CACHE_PREFIX}${term.toLowerCase().trim()}`;
+
+  // Try to use cached suggestions first
+  const cached = await CacheService.getItem<Suggestion[]>(cacheKey);
+  if (cached) {
+    setDisplayedSuggestions(filterSuggestions(cached, term));
+    setCachedSuggestions?.(cached);
+    return;
+  }
+
   if (setLastRequestedTerm) {
     setLastRequestedTerm(term);
   }
@@ -119,8 +134,9 @@ export const getSearchSuggestions = async (
       setDisplayedSuggestions(displayedSuggestions);
 
       // Cache valid results
-      if (filteredApiSuggestions.length > 0 && setCachedSuggestions) {
-        setCachedSuggestions(filteredApiSuggestions);
+      if (filteredApiSuggestions.length > 0) {
+        await CacheService.setItem(cacheKey, filteredApiSuggestions, CACHE_TTL);
+        setCachedSuggestions?.(filteredApiSuggestions);
       }
     } else {
       // Fall back to cached results
