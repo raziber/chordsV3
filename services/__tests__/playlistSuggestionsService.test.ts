@@ -1,12 +1,18 @@
 import { getPlaylistSongSuggestions } from "../playlistSuggestionsService";
 import { PlaylistSong } from "../databaseService";
-import { findSimilarSongs } from "../lastfmService";
+import {
+  searchTrack,
+  getRelatedArtists,
+  getTopTrack,
+} from "../deezerService";
 import { transformSongDataToUGResults } from "../songTransformationService";
 
-jest.mock("../lastfmService");
+jest.mock("../deezerService");
 jest.mock("../songTransformationService");
 
-const mockedFindSimilarSongs = findSimilarSongs as jest.MockedFunction<typeof findSimilarSongs>;
+const mockedSearchTrack = searchTrack as jest.MockedFunction<typeof searchTrack>;
+const mockedGetRelatedArtists = getRelatedArtists as jest.MockedFunction<typeof getRelatedArtists>;
+const mockedGetTopTrack = getTopTrack as jest.MockedFunction<typeof getTopTrack>;
 const mockedTransform = transformSongDataToUGResults as jest.MockedFunction<typeof transformSongDataToUGResults>;
 
 describe("getPlaylistSongSuggestions", () => {
@@ -18,11 +24,34 @@ describe("getPlaylistSongSuggestions", () => {
     const playlistSongs: PlaylistSong[] = [
       { id: "1", song_name: "MySong", artist_name: "MyArtist", tab_url: "url1", addedAt: new Date() },
     ];
+    mockedSearchTrack.mockResolvedValue({
+      id: 100,
+      title: "MySong",
+      link: "",
+      preview: "",
+      artist: { id: 10, name: "MyArtist", link: "", tracklist: "" },
+    } as any);
 
-    mockedFindSimilarSongs.mockResolvedValue([
-      { name: "OtherSong", artist: "OtherArtist" },
-      { name: "MySong", artist: "MyArtist" },
-    ] as any);
+    mockedGetRelatedArtists.mockResolvedValue([20, 30]);
+
+    mockedGetTopTrack.mockImplementation((artistId: number) => {
+      if (artistId === 20) {
+        return Promise.resolve({
+          id: 200,
+          title: "OtherSong",
+          link: "",
+          preview: "",
+          artist: { id: 20, name: "OtherArtist", link: "", tracklist: "" },
+        } as any);
+      }
+      return Promise.resolve({
+        id: 201,
+        title: "MySong",
+        link: "",
+        preview: "",
+        artist: { id: 30, name: "MyArtist", link: "", tracklist: "" },
+      } as any);
+    });
 
     mockedTransform.mockImplementation((name: string, artist: string) => {
       return Promise.resolve([
