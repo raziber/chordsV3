@@ -3,6 +3,8 @@
 
 import DatabaseService from "./databaseService";
 
+const delayMs = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export class SearchHistoryService {
   /**
    * Saves a search term to history with the result count after a delay
@@ -19,22 +21,20 @@ export class SearchHistoryService {
     }
 
     try {
-      setTimeout(async () => {
-        const resultCount = await new Promise<number>((resolve) => {
-          setTimeout(() => {
-            setResultsCallback((currentResults) => {
-              resolve(currentResults.length);
-              return currentResults;
-            });
-          }, 100);
-        });
+      await delayMs(delay);
 
-        await DatabaseService.addSearchHistory(
-          userId,
-          searchTerm.trim(),
-          resultCount
-        );
-      }, delay);
+      const resultCount = await new Promise<number>((resolve) => {
+        setResultsCallback((currentResults) => {
+          resolve(currentResults.length);
+          return currentResults;
+        });
+      });
+
+      await DatabaseService.addSearchHistory(
+        userId,
+        searchTerm.trim(),
+        resultCount
+      );
     } catch (error) {
       console.error("❌ Error saving search history:", error);
     }
