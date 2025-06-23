@@ -295,7 +295,6 @@ export default function HomeScreen() {
       }
     >
       <WelcomeSection user={user} />
-      <ItunesTestSection />
       <DeezerTestSection />
       <ChartsSection />
       <GettingStartedSection />
