@@ -9,10 +9,8 @@ import { ThemedText } from "@/components/ThemedText";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { Song } from "@/types/song";
-import { SearchResult, TabResult } from "@/types/search";
-import { getSongSuggestions } from "@/services/deezerService";
-import { transformSongDataToUGResults } from "@/services/songTransformationService";
-import { DeezerTrack } from "@/types/deezer.types";
+import { TabResult } from "@/types/search";
+import { getCachedSongSuggestions } from "@/services/songSuggestionsService";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import DatabaseService from "@/services/databaseService";
@@ -28,60 +26,6 @@ interface SuggestionsSectionProps {
 // ======================= Constants =======================
 
 const SUGGESTIONS_LIMIT = 5;
-const MAX_PAGES_PER_SUGGESTION = 1; // Keep it fast, just first page
-
-// ======================= Helper Functions =======================
-
-/**
- * Converts SearchResult to TabResult for compatibility with TabResultItem
- */
-const convertSearchResultToTabResult = (
-  searchResult: SearchResult
-): TabResult => ({
-  id: searchResult.id,
-  song_id: searchResult.song_id,
-  song_name: searchResult.song_name,
-  artist_name: searchResult.artist_name,
-  type: searchResult.type,
-  tab_url: searchResult.tab_url,
-  votes: searchResult.votes,
-  rating: undefined, // SearchResult doesn't have rating
-  difficulty: undefined, // SearchResult doesn't have difficulty
-  album_cover: undefined, // SearchResult doesn't have album_cover
-  artist_cover: undefined, // SearchResult doesn't have artist_cover
-});
-
-/**
- * Transforms Deezer track suggestions into Ultimate Guitar search results
- */
-const transformDeezerTracksToUGResults = async (
-  tracks: DeezerTrack[]
-): Promise<TabResult[]> => {
-  const suggestions: TabResult[] = [];
-
-  // Process tracks sequentially to avoid overwhelming the API
-  for (const track of tracks.slice(0, SUGGESTIONS_LIMIT)) {
-    try {
-      const ugResults = await transformSongDataToUGResults(
-        track.title,
-        track.artist.name,
-        MAX_PAGES_PER_SUGGESTION
-      );
-
-      if (ugResults.length > 0) {
-        const tabResult = convertSearchResultToTabResult(ugResults[0]);
-        suggestions.push(tabResult);
-      }
-    } catch (error) {
-      console.warn(
-        `Failed to get UG results for ${track.title} by ${track.artist.name}:`,
-        error
-      );
-    }
-  }
-
-  return suggestions;
-};
 
 // ======================= Component =======================
 
@@ -282,25 +226,14 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
       setSuggestions([]);
 
       try {
-        // Fetch suggested tracks from Deezer
-        const deezerTracks = await getSongSuggestions(
+        const ugSuggestions = await getCachedSongSuggestions(
           song.metadata.title,
           song.metadata.artist,
           SUGGESTIONS_LIMIT
         );
 
-        if (deezerTracks.length === 0) {
-          setError("No similar songs found");
-          return;
-        }
-
-        // Transform to Ultimate Guitar results
-        const ugSuggestions = await transformDeezerTracksToUGResults(
-          deezerTracks
-        );
-
         if (ugSuggestions.length === 0) {
-          setError("No guitar tabs found for similar songs");
+          setError("No similar songs found");
           return;
         }
 
