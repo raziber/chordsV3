@@ -162,7 +162,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
       } catch (err) {
         setError("An error occurred while loading the tab.");
       } finally {
-        setIsLoading(false);
+        // Keep loading state until new suggestions are fetched
       }
     },
     [user?.id, onSongDetailOpen]
