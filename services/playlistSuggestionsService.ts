@@ -79,41 +79,42 @@ export async function getPlaylistSongSuggestions(
     .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
 
-  const topTrackPromises = candidateIds.map(async (artistId) => {
+  const suggestionPromises = candidateIds.map(async (artistId) => {
     try {
       const topTrack = await getTopTrack(artistId);
-      return { artistId, topTrack } as const;
-    } catch (err) {
-      console.warn(`Failed to fetch top track for artist ${artistId}:`, err);
-      return { artistId, topTrack: null } as const;
-    }
-  });
+      if (!topTrack) return null;
 
-  const topTracks = await Promise.all(topTrackPromises);
-
-  for (const { artistId, topTrack } of topTracks) {
-    if (suggestions.length >= limit) break;
-    if (!topTrack) continue;
-    try {
       const ugResults = await transformSongDataToUGResults(
         topTrack.title,
         topTrack.artist.name,
         maxPagesPerSuggestion
       );
-      if (ugResults.length > 0) {
-        const tab = convertSearchResultToTabResult(ugResults[0]);
-        const id = tab.song_id || tab.id;
-        const key =
-          `${tab.song_name}`.trim().toLowerCase() +
-          "__" +
-          `${tab.artist_name}`.trim().toLowerCase();
-        if (id == null) continue;
-        if (playlistSongSet.has(key)) continue;
-        if (suggestions.some((s) => (s.song_id || s.id) === id)) continue;
-        suggestions.push(tab);
-      }
+      if (ugResults.length === 0) return null;
+
+      const tab = convertSearchResultToTabResult(ugResults[0]);
+      const id = tab.song_id || tab.id;
+      const key =
+        `${tab.song_name}`.trim().toLowerCase() +
+        "__" +
+        `${tab.artist_name}`.trim().toLowerCase();
+
+      if (id == null) return null;
+      if (playlistSongSet.has(key)) return null;
+      if (suggestions.some((s) => (s.song_id || s.id) === id)) return null;
+
+      return tab;
     } catch (err) {
       console.warn(`Failed to build suggestion from artist ${artistId}:`, err);
+      return null;
+    }
+  });
+
+  const suggestionResults = await Promise.all(suggestionPromises);
+
+  for (const tab of suggestionResults) {
+    if (tab) {
+      suggestions.push(tab);
+      if (suggestions.length >= limit) break;
     }
   }
 
