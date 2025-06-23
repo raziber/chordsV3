@@ -10,6 +10,7 @@ This guide covers all services in the Chords app that handle data operations, se
 - [Suggestions Service](#suggestions-service)
 - [Spotify Auth Service](#spotify-auth-service)
 - [Last.fm Service](#lastfm-service)
+- [Chart Service](#chart-service)
 - [Cache Service](#cache-service)
 - [Architecture Overview](#architecture-overview)
 
@@ -813,6 +814,25 @@ The service is designed to be easily extended with additional Last.fm API method
 - User-specific data (requires authentication)
 - Album information and similar albums
 - Tag-based recommendations
+
+</details>
+
+---
+<details>
+<summary><h2 id="chart-service">Chart Service</h2></summary>
+
+### Overview
+
+`chartService` fetches popular tracks from Last.fm and caches the results for 24 hours using `cacheService`.
+
+### Quick Start
+
+```typescript
+import chartService from "@/services/chartService";
+
+// Returns top 50 tracks, cached for a day
+const tracks = await chartService.getLastfmTopTracks(50);
+```
 
 </details>
 
