@@ -439,9 +439,9 @@ const fetchSuggestionsHandler = useCallback(
 );
 ```
 
-### Features
+-### Features
 
-- **Smart Caching**: Prevents duplicate API requests for the same term
+- **Smart Caching**: Prevents duplicate API requests for the same term and caches results for one week
 - **Fallback Logic**: Uses cached suggestions when API is unavailable
 - **Rate Limit Handling**: Gracefully handles 403 errors from Ultimate Guitar
 - **Multi-word Support**: Enhanced filtering for complex search terms

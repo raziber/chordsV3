@@ -169,7 +169,7 @@ try {
 ### Performance Notes
 
 - **Rate Limiting**: Functions include built-in delays to respect Ultimate Guitar's rate limits
-- **Caching**: Consider implementing caching for frequently searched terms
+- **Caching**: Search suggestions and results are cached for one week
 - **Batch Operations**: Use `batchSearchTopResults` for multiple searches to improve performance
 
 </details>
@@ -268,7 +268,7 @@ const { searchState, performSearch, clearSearch, searchHistory } = useSearch();
 ### Performance Optimization
 
 - **Debouncing**: Input debouncing prevents excessive API calls
-- **Caching**: Recent searches are cached locally
+- **Caching**: Search suggestions and results are cached locally for one week
 - **Pagination**: Large result sets are paginated
 - **Lazy Loading**: Results load incrementally
 
