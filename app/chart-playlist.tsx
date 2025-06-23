@@ -35,19 +35,22 @@ export default function ChartPlaylistScreen() {
   const backgroundColor = useThemeColor({}, "background");
   const accentColor = useThemeColor({}, "tint");
 
-  const convertSearchResultToTabResult = useCallback((result: SearchResult): TabResult => ({
-    id: result.id,
-    song_id: result.song_id,
-    song_name: result.song_name,
-    artist_name: result.artist_name,
-    type: result.type,
-    tab_url: result.tab_url,
-    votes: result.votes,
-    rating: undefined,
-    difficulty: undefined,
-    album_cover: undefined,
-    artist_cover: undefined,
-  }), []);
+  const convertSearchResultToTabResult = useCallback(
+    (result: SearchResult): TabResult => ({
+      id: result.id,
+      song_id: result.song_id,
+      song_name: result.song_name,
+      artist_name: result.artist_name,
+      type: result.type,
+      tab_url: result.tab_url,
+      votes: result.votes,
+      rating: undefined,
+      difficulty: undefined,
+      album_cover: undefined,
+      artist_cover: undefined,
+    }),
+    []
+  );
 
   const fetchChart = useCallback(async () => {
     setIsLoading(true);
@@ -58,7 +61,11 @@ export default function ChartPlaylistScreen() {
       const results: TabResult[] = [];
       for (const track of tracks) {
         try {
-          const ug = await transformSongDataToUGResults(track.title, track.artist, 1);
+          const ug = await transformSongDataToUGResults(
+            track.title,
+            track.artist,
+            1
+          );
           if (ug.length > 0) {
             results.push(convertSearchResultToTabResult(ug[0]));
           }
@@ -191,7 +198,9 @@ export default function ChartPlaylistScreen() {
         <FlatList
           data={songs}
           renderItem={renderSongItem}
-          keyExtractor={(item) => item.song_id || item.id}
+          keyExtractor={(item, index) =>
+            String(item.song_id || item.id || `song-${index}`)
+          }
           ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmptyState}
           refreshControl={
@@ -203,7 +212,9 @@ export default function ChartPlaylistScreen() {
             />
           }
           showsVerticalScrollIndicator={true}
-          contentContainerStyle={songs.length === 0 ? styles.emptyContainer : undefined}
+          contentContainerStyle={
+            songs.length === 0 ? styles.emptyContainer : undefined
+          }
         />
       </ThemedView>
     </SafeAreaView>
@@ -215,14 +226,54 @@ const styles = StyleSheet.create({
   content: { flex: 1 },
   headerContainer: { padding: 16, paddingBottom: 8 },
   titleRow: { flexDirection: "row", alignItems: "flex-start" },
-  backButton: { width: 44, height: 44, justifyContent: "center", alignItems: "center", marginRight: 8 },
+  backButton: {
+    width: 44,
+    height: 44,
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 8,
+  },
   titleContainer: { flex: 1, paddingTop: 8 },
-  playlistTitle: { fontSize: 28, fontFamily: "Inter_18pt-Bold", color: "#FFFFFF", lineHeight: 34, marginBottom: 4 },
-  songCount: { fontSize: 16, fontFamily: "Inter_18pt-Regular", color: "#999", lineHeight: 20 },
-  centerContent: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 20, paddingTop: 60 },
+  playlistTitle: {
+    fontSize: 28,
+    fontFamily: "Inter_18pt-Bold",
+    color: "#FFFFFF",
+    lineHeight: 34,
+    marginBottom: 4,
+  },
+  songCount: {
+    fontSize: 16,
+    fontFamily: "Inter_18pt-Regular",
+    color: "#999",
+    lineHeight: 20,
+  },
+  centerContent: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    paddingTop: 60,
+  },
   emptyContainer: { flexGrow: 1 },
-  emptyText: { fontSize: 18, textAlign: "center", color: "#999", fontFamily: "Inter_18pt-SemiBold", marginTop: 16, marginBottom: 8 },
-  loadingText: { fontSize: 16, marginTop: 12, color: "#999", fontFamily: "Inter_18pt-Regular" },
-  errorText: { fontSize: 16, textAlign: "center", color: "#FF4444", fontFamily: "Inter_18pt-Regular", marginTop: 16 },
+  emptyText: {
+    fontSize: 18,
+    textAlign: "center",
+    color: "#999",
+    fontFamily: "Inter_18pt-SemiBold",
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  loadingText: {
+    fontSize: 16,
+    marginTop: 12,
+    color: "#999",
+    fontFamily: "Inter_18pt-Regular",
+  },
+  errorText: {
+    fontSize: 16,
+    textAlign: "center",
+    color: "#FF4444",
+    fontFamily: "Inter_18pt-Regular",
+    marginTop: 16,
+  },
 });
-
