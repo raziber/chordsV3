@@ -22,7 +22,6 @@ import {
   type SpotifyUser,
 } from "@/services/spotifyAuthService";
 import { itunesService } from "@/services/itunesService";
-import { deezerService } from "@/services/deezerService";
 import { router } from "expo-router";
 
 // ======================= Constants =======================
@@ -31,7 +30,6 @@ const TEST_COLORS = {
   success: "#28A745",
   warning: "#FD7E14",
   spotify: "#1DB954",
-  deezer: "#EF5466",
 } as const;
 
 const HEADER_CONFIG = {
@@ -228,48 +226,6 @@ const ItunesTestSection = () => {
   );
 };
 
-const DeezerTestSection = () => {
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleDeezerTest = async () => {
-    if (isLoading) return;
-    setIsLoading(true);
-    try {
-      const tracks = await deezerService.getSongSuggestions(
-        "Perfect",
-        "Ed Sheeran",
-      );
-      if (tracks.length > 0) {
-        const list = tracks
-          .map((t, i) => `${i + 1}. ${t.title} - ${t.artist.name}`)
-          .join("\n");
-        Alert.alert("Deezer Suggestions", list, [{ text: "OK" }]);
-      } else {
-        Alert.alert("No Results", "No suggestions found.");
-      }
-    } catch (error) {
-      console.error("Deezer test error:", error);
-      Alert.alert(
-        "Error",
-        error instanceof Error ? error.message : "Failed to fetch Deezer data",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <ThemedView style={styles.stepContainer}>
-      <ThemedText type="subtitle">Deezer Suggestions</ThemedText>
-      <ThemedText>Find similar songs using Deezer.</ThemedText>
-      <TestButton
-        onPress={handleDeezerTest}
-        title={isLoading ? "Loading..." : "Test Deezer"}
-        color={TEST_COLORS.deezer}
-      />
-    </ThemedView>
-  );
-};
 
 const ChartsSection = () => (
   <ThemedView style={styles.stepContainer}>
@@ -295,7 +251,6 @@ export default function HomeScreen() {
       }
     >
       <WelcomeSection user={user} />
-      <DeezerTestSection />
       <ChartsSection />
       <GettingStartedSection />
     </ParallaxScrollView>
