@@ -11,6 +11,7 @@ import {
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import SpotifyAuthModal from "@/components/modals/SpotifyAuthModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import CacheService from "@/services/cacheService";
@@ -23,6 +24,7 @@ export default function ProfileScreen() {
   const [isSpotifyLoggingOut, setIsSpotifyLoggingOut] = useState(false);
   const [isSpotifyLoggingIn, setIsSpotifyLoggingIn] = useState(false);
   const [spotifyUser, setSpotifyUser] = useState<SpotifyUser | null>(null);
+  const [isSpotifyModalVisible, setIsSpotifyModalVisible] = useState(false);
   const colorScheme = useColorScheme();
 
   useEffect(() => {
@@ -134,9 +136,10 @@ export default function ProfileScreen() {
   const isDark = colorScheme === "dark";
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-      headerImage={
+    <>
+      <ParallaxScrollView
+        headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
+        headerImage={
         <View style={styles.headerContainer}>
           <View style={styles.profileImageContainer}>
             {user?.photo ? (
@@ -218,48 +221,16 @@ export default function ProfileScreen() {
             <ThemedText style={styles.settingArrow}>→</ThemedText>
           </TouchableOpacity>
 
-          {spotifyUser && (
-            <ThemedView style={styles.spotifyUserInfo}>
-              <ThemedText style={styles.spotifyUserInfoText}>
-                Logged in as: {spotifyUser.display_name || spotifyUser.id}
-              </ThemedText>
-              <ThemedText style={styles.spotifyUserInfoText}>
-                Email: {spotifyUser.email}
-              </ThemedText>
-            </ThemedView>
-          )}
           <TouchableOpacity
             style={[
-              styles.spotifyLogoutButton,
-              { opacity: isSpotifyLoggingIn ? 0.6 : 1 },
+              styles.settingItem,
+              { borderBottomColor: isDark ? '#444' : '#e0e0e0' },
             ]}
-            onPress={handleSpotifyLogin}
-            disabled={isSpotifyLoggingIn}
+            onPress={() => setIsSpotifyModalVisible(true)}
           >
-            {isSpotifyLoggingIn ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <ThemedText style={styles.signOutText}>
-                {spotifyUser ? "Reconnect Spotify" : "Login to Spotify"}
-              </ThemedText>
-            )}
+            <ThemedText style={styles.settingText}>Spotify</ThemedText>
+            <ThemedText style={styles.settingArrow}>→</ThemedText>
           </TouchableOpacity>
-          {spotifyUser && (
-            <TouchableOpacity
-              style={[
-                styles.spotifyLogoutButton,
-                { opacity: isSpotifyLoggingOut ? 0.6 : 1 },
-              ]}
-              onPress={handleSpotifyLogout}
-              disabled={isSpotifyLoggingOut}
-            >
-              {isSpotifyLoggingOut ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <ThemedText style={styles.signOutText}>Logout from Spotify</ThemedText>
-              )}
-            </TouchableOpacity>
-          )}
         </ThemedView>
 
         <ThemedView style={styles.section}>
@@ -335,7 +306,17 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </ThemedView>
       </ThemedView>
+      <SpotifyAuthModal
+        visible={isSpotifyModalVisible}
+        onClose={() => setIsSpotifyModalVisible(false)}
+        onLogin={handleSpotifyLogin}
+        onLogout={handleSpotifyLogout}
+        isLoggingIn={isSpotifyLoggingIn}
+        isLoggingOut={isSpotifyLoggingOut}
+        user={spotifyUser}
+      />
     </ParallaxScrollView>
+    </>
   );
 }
 
@@ -416,27 +397,6 @@ const styles = StyleSheet.create({
     marginTop: 40,
     paddingHorizontal: 16,
     paddingBottom: 40,
-  },
-  spotifyLogoutButton: {
-    backgroundColor: "#1DB954",
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: 48,
-    marginBottom: 12,
-  },
-  spotifyUserInfo: {
-    backgroundColor: "#F0F0F0",
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 12,
-  },
-  spotifyUserInfoText: {
-    fontSize: 14,
-    color: "#333",
-    marginBottom: 4,
   },
   signOutButton: {
     backgroundColor: "#ff4444",
