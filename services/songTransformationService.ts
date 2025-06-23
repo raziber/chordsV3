@@ -6,12 +6,16 @@
 import { SearchResult } from "@/types/search";
 import { SEARCH_DEFAULTS } from "@/constants/searchConstants";
 import { buildSearchUrl, parseSearchResponse } from "@/utils/searchUtils";
+import CacheService from "@/services/cacheService";
 
 // ======================= Constants =======================
 
 const EXCLUDED_TAB_TYPES = ["Pro", "Power", "Drum Tabs", "Video"] as const;
 const PAGE_404_STATUS = 404;
 const FIRST_PAGE = 1;
+
+const CACHE_PREFIX = "ug-track-results:";
+const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
 
 // ======================= Types =======================
 
@@ -153,6 +157,13 @@ export const transformSongDataToUGResults = async (
     return [];
   }
 
+  const cacheKey =
+    `${CACHE_PREFIX}${songTitle.trim().toLowerCase()}__${artistName.trim().toLowerCase()}__${maxPages}`;
+  const cached = await CacheService.getItem<SearchResult[]>(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   const allSearchResults: SearchResult[] = [];
 
   // Process pages in batches to respect concurrency limits
@@ -181,7 +192,9 @@ export const transformSongDataToUGResults = async (
   }
 
   // Return deduplicated results
-  return deduplicateBySongId(allSearchResults);
+  const deduped = deduplicateBySongId(allSearchResults);
+  await CacheService.setItem(cacheKey, deduped, CACHE_TTL);
+  return deduped;
 };
 
 /**
