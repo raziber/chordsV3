@@ -13,10 +13,12 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import CacheService from "@/services/cacheService";
 
 export default function ProfileScreen() {
   const { user, signOut, isLoading } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isClearingCache, setIsClearingCache] = useState(false);
   const colorScheme = useColorScheme();
 
   const handleSignOut = async () => {
@@ -38,6 +40,27 @@ export default function ProfileScreen() {
             ]);
           } finally {
             setIsSigningOut(false);
+          }
+        },
+      },
+    ]);
+  };
+
+  const handleClearCache = async () => {
+    Alert.alert("Clear Cache", "Remove all cached data?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Clear",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            setIsClearingCache(true);
+            await CacheService.clear();
+            Alert.alert("Cache Cleared", "The app cache has been cleared.");
+          } catch (error) {
+            Alert.alert("Error", "Failed to clear cache. Please try again.");
+          } finally {
+            setIsClearingCache(false);
           }
         },
       },
@@ -167,6 +190,24 @@ export default function ProfileScreen() {
           >
             <ThemedText style={styles.settingText}>About</ThemedText>
             <ThemedText style={styles.settingArrow}>→</ThemedText>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.settingItem,
+              { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+            ]}
+            onPress={handleClearCache}
+            disabled={isClearingCache}
+          >
+            {isClearingCache ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <>
+                <ThemedText style={styles.settingText}>Clear Cache</ThemedText>
+                <ThemedText style={styles.settingArrow}>→</ThemedText>
+              </>
+            )}
           </TouchableOpacity>
         </ThemedView>
 
