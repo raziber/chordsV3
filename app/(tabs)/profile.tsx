@@ -217,6 +217,49 @@ export default function ProfileScreen() {
             <ThemedText style={styles.settingText}>Notifications</ThemedText>
             <ThemedText style={styles.settingArrow}>→</ThemedText>
           </TouchableOpacity>
+
+          {spotifyUser && (
+            <ThemedView style={styles.spotifyUserInfo}>
+              <ThemedText style={styles.spotifyUserInfoText}>
+                Logged in as: {spotifyUser.display_name || spotifyUser.id}
+              </ThemedText>
+              <ThemedText style={styles.spotifyUserInfoText}>
+                Email: {spotifyUser.email}
+              </ThemedText>
+            </ThemedView>
+          )}
+          <TouchableOpacity
+            style={[
+              styles.spotifyLogoutButton,
+              { opacity: isSpotifyLoggingIn ? 0.6 : 1 },
+            ]}
+            onPress={handleSpotifyLogin}
+            disabled={isSpotifyLoggingIn}
+          >
+            {isSpotifyLoggingIn ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <ThemedText style={styles.signOutText}>
+                {spotifyUser ? "Reconnect Spotify" : "Login to Spotify"}
+              </ThemedText>
+            )}
+          </TouchableOpacity>
+          {spotifyUser && (
+            <TouchableOpacity
+              style={[
+                styles.spotifyLogoutButton,
+                { opacity: isSpotifyLoggingOut ? 0.6 : 1 },
+              ]}
+              onPress={handleSpotifyLogout}
+              disabled={isSpotifyLoggingOut}
+            >
+              {isSpotifyLoggingOut ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <ThemedText style={styles.signOutText}>Logout from Spotify</ThemedText>
+              )}
+            </TouchableOpacity>
+          )}
         </ThemedView>
 
         <ThemedView style={styles.section}>
@@ -273,56 +316,6 @@ export default function ProfileScreen() {
               </>
             )}
           </TouchableOpacity>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Spotify
-          </ThemedText>
-          {spotifyUser && (
-            <ThemedView style={styles.spotifyUserInfo}>
-              <ThemedText style={styles.spotifyUserInfoText}>
-                Logged in as: {spotifyUser.display_name || spotifyUser.id}
-              </ThemedText>
-              <ThemedText style={styles.spotifyUserInfoText}>
-                Email: {spotifyUser.email}
-              </ThemedText>
-            </ThemedView>
-          )}
-          <TouchableOpacity
-            style={[
-              styles.spotifyLogoutButton,
-              { opacity: isSpotifyLoggingIn ? 0.6 : 1 },
-            ]}
-            onPress={handleSpotifyLogin}
-            disabled={isSpotifyLoggingIn}
-          >
-            {isSpotifyLoggingIn ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <ThemedText style={styles.signOutText}>
-                {spotifyUser ? "Reconnect Spotify" : "Login to Spotify"}
-              </ThemedText>
-            )}
-          </TouchableOpacity>
-          {spotifyUser && (
-            <TouchableOpacity
-              style={[
-                styles.spotifyLogoutButton,
-                { opacity: isSpotifyLoggingOut ? 0.6 : 1 },
-              ]}
-              onPress={handleSpotifyLogout}
-              disabled={isSpotifyLoggingOut}
-            >
-              {isSpotifyLoggingOut ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <ThemedText style={styles.signOutText}>
-                  Logout from Spotify
-                </ThemedText>
-              )}
-            </TouchableOpacity>
-          )}
         </ThemedView>
 
         <ThemedView style={styles.signOutSection}>
