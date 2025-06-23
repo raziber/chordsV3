@@ -13,10 +13,12 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { spotifyAuthService } from "@/services/spotifyAuthService";
 
 export default function ProfileScreen() {
   const { user, signOut, isLoading } = useAuth();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [isSpotifyLoggingOut, setIsSpotifyLoggingOut] = useState(false);
   const colorScheme = useColorScheme();
 
   const handleSignOut = async () => {
@@ -42,6 +44,25 @@ export default function ProfileScreen() {
         },
       },
     ]);
+  }; 
+
+  const handleSpotifyLogout = async () => {
+    try {
+      setIsSpotifyLoggingOut(true);
+      await spotifyAuthService.logout();
+      Alert.alert(
+        "Logged Out",
+        "Successfully logged out from Spotify",
+        [{ text: "OK" }]
+      );
+    } catch (error) {
+      console.error("Spotify logout failed:", error);
+      Alert.alert("Logout Failed", "Failed to logout from Spotify", [
+        { text: "OK" },
+      ]);
+    } finally {
+      setIsSpotifyLoggingOut(false);
+    }
   };
 
   const isDark = colorScheme === "dark";
@@ -173,6 +194,22 @@ export default function ProfileScreen() {
         <ThemedView style={styles.signOutSection}>
           <TouchableOpacity
             style={[
+              styles.spotifyLogoutButton,
+              { opacity: isSpotifyLoggingOut ? 0.6 : 1 },
+            ]}
+            onPress={handleSpotifyLogout}
+            disabled={isSpotifyLoggingOut}
+          >
+            {isSpotifyLoggingOut ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <ThemedText style={styles.signOutText}>
+                Logout from Spotify
+              </ThemedText>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
               styles.signOutButton,
               { opacity: isSigningOut || isLoading ? 0.6 : 1 },
             ]}
@@ -268,6 +305,16 @@ const styles = StyleSheet.create({
     marginTop: 40,
     paddingHorizontal: 16,
     paddingBottom: 40,
+  },
+  spotifyLogoutButton: {
+    backgroundColor: "#1DB954",
+    paddingVertical: 16,
+    paddingHorizontal: 32,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 48,
+    marginBottom: 12,
   },
   signOutButton: {
     backgroundColor: "#ff4444",
