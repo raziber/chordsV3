@@ -134,9 +134,12 @@ export const PlaylistSuggestionsSection: React.FC<PlaylistSuggestionsSectionProp
     loadLikedSongs();
   }, [loadLikedSongs]);
 
+  const hasFetchedRef = React.useRef(false);
+
   useEffect(() => {
     const fetchSuggestions = async () => {
-      if (!songs.length) return;
+      if (hasFetchedRef.current || !songs.length) return;
+      hasFetchedRef.current = true;
       setIsLoading(true);
       setError(null);
       try {

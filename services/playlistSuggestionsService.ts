@@ -31,6 +31,13 @@ export async function getPlaylistSongSuggestions(
 ): Promise<TabResult[]> {
   if (!playlistSongs.length) return [];
 
+  // Normalize playlist songs for quick lookup to avoid suggesting them again
+  const playlistSongSet = new Set(
+    playlistSongs.map((s) =>
+      `${s.song_name}`.trim().toLowerCase() + "__" + `${s.artist_name}`.trim().toLowerCase(),
+    ),
+  );
+
   const suggestions: TabResult[] = [];
   const seeds = playlistSongs.slice(0, 3); // limit network usage
 
@@ -70,6 +77,8 @@ export async function getPlaylistSongSuggestions(
   for (const suggestion of suggestions) {
     const id = suggestion.song_id || suggestion.id;
     if (id == null || uniqueMap.has(id)) continue;
+    const key = `${suggestion.song_name}`.trim().toLowerCase() + "__" + `${suggestion.artist_name}`.trim().toLowerCase();
+    if (playlistSongSet.has(key)) continue; // skip songs already in playlist
     uniqueMap.set(id, suggestion);
     deduped.push(suggestion);
     if (deduped.length >= limit) break;
