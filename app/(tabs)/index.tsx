@@ -77,11 +77,9 @@ const TestButton = ({
 
 const ChartButton = ({
   title,
-  service,
   color = TEST_COLORS.primary,
 }: {
   title: string;
-  service: string;
   color?: string;
 }) => (
   <TestButton
@@ -90,7 +88,7 @@ const ChartButton = ({
     onPress={() =>
       router.push({
         pathname: "/chart-playlist",
-        params: { service, chartName: title },
+        params: { chartName: title },
       })
     }
   />
@@ -426,22 +424,7 @@ const DeezerTestSection = () => {
 const ChartsSection = () => (
   <ThemedView style={styles.stepContainer}>
     <ThemedText type="subtitle">Top Charts</ThemedText>
-    <ChartButton title="Top 50 Global - Last.fm" service="lastfm" />
-    <ChartButton
-      title="Top 50 Global - Deezer"
-      service="deezer"
-      color={TEST_COLORS.deezer}
-    />
-    <ChartButton
-      title="Top 50 Global - iTunes"
-      service="itunes"
-      color={TEST_COLORS.success}
-    />
-    <ChartButton
-      title="Top 50 Global - Spotify"
-      service="spotify"
-      color={TEST_COLORS.spotify}
-    />
+    <ChartButton title="Top 50 Global - Last.fm" />
   </ThemedView>
 );
 

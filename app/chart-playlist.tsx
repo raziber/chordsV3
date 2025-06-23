@@ -22,10 +22,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TabResult, SearchResult } from "@/types/search";
 
 export default function ChartPlaylistScreen() {
-  const { service, chartName } = useLocalSearchParams<{
-    service: string;
-    chartName: string;
-  }>();
+  const { chartName } = useLocalSearchParams<{ chartName: string }>();
 
   const { user } = useAuth();
 
@@ -56,21 +53,7 @@ export default function ChartPlaylistScreen() {
     setIsLoading(true);
     try {
       setError(null);
-      let tracks: ChartTrack[] = [];
-      switch (service) {
-        case "deezer":
-          tracks = await chartService.getDeezerTopTracks(50);
-          break;
-        case "spotify":
-          tracks = await chartService.getSpotifyTopTracks(50);
-          break;
-        case "itunes":
-          tracks = await chartService.getItunesTopTracks("us", 50);
-          break;
-        default:
-          tracks = await chartService.getLastfmTopTracks(50);
-          break;
-      }
+      const tracks = await chartService.getLastfmTopTracks(50);
 
       const results: TabResult[] = [];
       for (const track of tracks) {
@@ -93,7 +76,7 @@ export default function ChartPlaylistScreen() {
     } finally {
       setIsLoading(false);
     }
-  }, [service, user?.id, convertSearchResultToTabResult]);
+  }, [user?.id, convertSearchResultToTabResult]);
 
   useEffect(() => {
     fetchChart();
