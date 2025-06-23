@@ -8,6 +8,7 @@ This guide covers the implementation details and usage instructions for major fe
 - [Search Features](#search-features)
 - [User Management](#user-management)
 - [Song Management](#song-management)
+- [Caching](#caching)
 - [Future Features](#future-features)
 
 ---
@@ -250,6 +251,22 @@ Special "Liked Songs" playlist with quick like/unlike functionality and haptic f
 ### Song Details
 
 Comprehensive song detail view with chords, lyrics, and tab information.
+
+</details>
+<details>
+<summary><h2 id="caching">Caching</h2></summary>
+
+### Overview
+
+Simple caching is provided through `cacheService` which stores values in `AsyncStorage` with optional TTL.
+
+### Quick Start
+
+```typescript
+import CacheService from "@/services/cacheService";
+const data = await fetchData();
+await CacheService.setItem("cache-key", data, 60000);
+```
 
 </details>
 
