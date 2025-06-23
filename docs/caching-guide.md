@@ -44,3 +44,4 @@ Clears all cached entries.
 - The cache is global and backed by `AsyncStorage`, so data persists between app sessions.
 - Expired values are automatically removed when accessed via `getItem`.
 - Use caching for expensive or rate‑limited network requests to improve performance and offline behaviour.
+- A **Clear Cache** option is available on the Profile screen under Support.

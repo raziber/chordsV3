@@ -260,6 +260,8 @@ Comprehensive song detail view with chords, lyrics, and tab information.
 
 Simple caching is provided through `cacheService` which stores values in `AsyncStorage` with optional TTL.
 
+The Profile screen includes a **Clear Cache** option so users can purge cached data at any time.
+
 ### Quick Start
 
 ```typescript
