@@ -234,6 +234,20 @@ const ChartsSection = () => (
     <ThemedText type="subtitle">Top Charts</ThemedText>
     <ChartButton title="Top 50 Global - Last.fm" />
     <ChartButton title="Top 50 Rock - Last.fm" tag="rock" />
+    <ChartButton title="Top 50 Acoustic - Last.fm" tag="acoustic" />
+    <ChartButton title="Top 50 Hip-Hop - Last.fm" tag="hip-hop" />
+    <ChartButton title="Top 50 Jazz - Last.fm" tag="jazz" />
+    <ChartButton title="Top 50 Reggae - Last.fm" tag="reggae" />
+    <ChartButton title="Top 50 RnB - Last.fm" tag="rnb" />
+    <ChartButton title="Top 50 Country - Last.fm" tag="country" />
+    <ChartButton title="Top 50 80s - Last.fm" tag="80s" />
+    <ChartButton title="Top 50 British - Last.fm" tag="british" />
+    <ChartButton title="Top 50 Dance - Last.fm" tag="dance" />
+    <ChartButton title="Top 50 Indie - Last.fm" tag="indie" />
+    <ChartButton title="Top 50 Punk - Last.fm" tag="punk" />
+    <ChartButton title="Top 50 Blues - Last.fm" tag="blues" />
+    <ChartButton title="Top 50 Alternative - Last.fm" tag="alternative" />
+    <ChartButton title="Top 50 Rap - Last.fm" tag="rap" />
   </ThemedView>
 );
 
