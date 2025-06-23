@@ -1,5 +1,5 @@
 /**
- * Suggestions section component for SongDetailModal - shows similar songs from Last.fm
+ * Suggestions section component for SongDetailModal - fetches related songs from Deezer
  * Author: Razi Berg
  */
 
@@ -10,9 +10,9 @@ import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { Song } from "@/types/song";
 import { SearchResult, TabResult } from "@/types/search";
-import { getSimilarTracks } from "@/services/lastfmService";
+import { getSongSuggestions } from "@/services/deezerService";
 import { transformSongDataToUGResults } from "@/services/songTransformationService";
-import { SimilarTrack } from "@/types/lastfm.types";
+import { DeezerTrack } from "@/types/deezer.types";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import DatabaseService from "@/services/databaseService";
@@ -52,33 +52,31 @@ const convertSearchResultToTabResult = (
 });
 
 /**
- * Transforms similar tracks from Last.fm into UG search results
+ * Transforms Deezer track suggestions into Ultimate Guitar search results
  */
-const transformSimilarTracksToUGResults = async (
-  similarTracks: SimilarTrack[]
+const transformDeezerTracksToUGResults = async (
+  tracks: DeezerTrack[]
 ): Promise<TabResult[]> => {
   const suggestions: TabResult[] = [];
 
   // Process tracks sequentially to avoid overwhelming the API
-  for (const track of similarTracks) {
+  for (const track of tracks.slice(0, SUGGESTIONS_LIMIT)) {
     try {
       const ugResults = await transformSongDataToUGResults(
-        track.name,
-        track.artist, // artist is a string in SimilarTrack
+        track.title,
+        track.artist.name,
         MAX_PAGES_PER_SUGGESTION
       );
 
-      // Take the first (best) result for each suggestion
       if (ugResults.length > 0) {
         const tabResult = convertSearchResultToTabResult(ugResults[0]);
         suggestions.push(tabResult);
       }
     } catch (error) {
       console.warn(
-        `Failed to get UG results for ${track.name} by ${track.artist}:`,
+        `Failed to get UG results for ${track.title} by ${track.artist.name}:`,
         error
       );
-      // Continue with other tracks even if one fails
     }
   }
 
@@ -133,6 +131,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
 
       setIsLoading(true);
       setError(null);
+      setSuggestions([]);
 
       try {
         // Call the function to fetch and parse tab data
@@ -163,7 +162,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
       } catch (err) {
         setError("An error occurred while loading the tab.");
       } finally {
-        setIsLoading(false);
+        // Keep loading state until new suggestions are fetched
       }
     },
     [user?.id, onSongDetailOpen]
@@ -280,23 +279,24 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
 
       setIsLoading(true);
       setError(null);
+      setSuggestions([]);
 
       try {
-        // Get similar tracks from Last.fm
-        const similarTracks = await getSimilarTracks({
-          artist: song.metadata.artist,
-          track: song.metadata.title,
-          limit: SUGGESTIONS_LIMIT,
-        });
+        // Fetch suggested tracks from Deezer
+        const deezerTracks = await getSongSuggestions(
+          song.metadata.title,
+          song.metadata.artist,
+          SUGGESTIONS_LIMIT
+        );
 
-        if (similarTracks.length === 0) {
+        if (deezerTracks.length === 0) {
           setError("No similar songs found");
           return;
         }
 
         // Transform to Ultimate Guitar results
-        const ugSuggestions = await transformSimilarTracksToUGResults(
-          similarTracks
+        const ugSuggestions = await transformDeezerTracksToUGResults(
+          deezerTracks
         );
 
         if (ugSuggestions.length === 0) {
@@ -304,7 +304,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
           return;
         }
 
-        setSuggestions(ugSuggestions);
+        setSuggestions(ugSuggestions.slice(0, SUGGESTIONS_LIMIT));
       } catch (err) {
         console.error("Error fetching suggestions:", err);
         setError("Failed to load suggestions");

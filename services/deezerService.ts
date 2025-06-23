@@ -83,11 +83,32 @@ export async function getTopTrack(
 }
 
 /**
+ * Gets a top track for an artist that is different from a given track
+ */
+export async function getDifferentTrackByArtist(
+  artistId: number,
+  excludeTrackId?: number
+): Promise<DeezerTrack | null> {
+  const url = buildApiUrl(`/artist/${artistId}/top`, {
+    limit: TOP_TRACKS_LIMIT,
+  });
+  const data = await fetchJsonData<DeezerTopTracksResponse>(url);
+
+  if (!data.data || data.data.length === 0) {
+    return null;
+  }
+
+  const track = data.data.find((t) => t.id !== excludeTrackId);
+  return track || null;
+}
+
+/**
  * Generates song suggestions based on related artists of the searched track
  */
 export async function getSongSuggestions(
   songTitle: string,
-  artistName?: string
+  artistName?: string,
+  limit: number = DEEZER_DEFAULT_LIMIT
 ): Promise<DeezerTrack[]> {
   const searchQuery = artistName ? `${songTitle} ${artistName}` : songTitle;
   const foundTrack = await searchTrack(encodeURIComponent(searchQuery));
@@ -96,13 +117,26 @@ export async function getSongSuggestions(
     return [];
   }
 
+  const sameArtistTrackPromise = getDifferentTrackByArtist(
+    foundTrack.artist.id,
+    foundTrack.id
+  );
+
   const relatedArtistIds = await getRelatedArtists(foundTrack.artist.id);
-  const suggestionPromises = relatedArtistIds.map((artistId) =>
+  const relatedPromises = relatedArtistIds.map((artistId) =>
     getTopTrack(artistId)
   );
-  const topTracks = await Promise.all(suggestionPromises);
 
-  return topTracks.filter((track): track is DeezerTrack => track !== null);
+  const results = await Promise.all([sameArtistTrackPromise, ...relatedPromises]);
+
+  const uniqueTracks = results
+    .filter((track): track is DeezerTrack => track !== null)
+    .filter(
+      (track, index, self) =>
+        self.findIndex((t) => t.id === track.id) === index
+    );
+
+  return uniqueTracks.slice(0, limit);
 }
 
 // ======================= Service Export =======================
@@ -111,5 +145,6 @@ export const deezerService = {
   searchTrack,
   getRelatedArtists,
   getTopTrack,
+  getDifferentTrackByArtist,
   getSongSuggestions,
 };
