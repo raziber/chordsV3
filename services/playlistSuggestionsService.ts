@@ -1,5 +1,9 @@
 import { PlaylistSong } from "./databaseService";
-import { findSimilarSongs } from "./lastfmService";
+import {
+  searchTrack,
+  getRelatedArtists,
+  getTopTrack,
+} from "./deezerService";
 import { transformSongDataToUGResults } from "./songTransformationService";
 import { TabResult, SearchResult } from "@/types/search";
 
@@ -19,10 +23,11 @@ const convertSearchResultToTabResult = (result: SearchResult): TabResult => ({
 });
 
 /**
- * Generates song suggestions for a playlist using Last.fm similar tracks.
+ * Generates song suggestions for a playlist using Deezer related artists.
  * Returns Ultimate Guitar tab results for suggested songs.
- * The algorithm uses up to the first 3 songs of the playlist as seed data
- * and fetches a small number of suggestions for each seed.
+ * The algorithm picks a few random songs from the playlist as seed data,
+ * finds artists related to those seeds via Deezer, and fetches top tracks
+ * from artists that appear across multiple seed results.
  */
 export async function getPlaylistSongSuggestions(
   playlistSongs: PlaylistSong[],
@@ -39,52 +44,65 @@ export async function getPlaylistSongSuggestions(
   );
 
   const suggestions: TabResult[] = [];
-  const seeds = playlistSongs.slice(0, 3); // limit network usage
+
+  // Pick up to 3 random songs from the playlist as seed data
+  const shuffled = [...playlistSongs].sort(() => Math.random() - 0.5);
+  const seeds = shuffled.slice(0, 3);
+
+  // Map of related artist id to occurrence count
+  const relatedCount = new Map<number, number>();
 
   for (const seed of seeds) {
     try {
-      const similar = await findSimilarSongs(seed.song_name, seed.artist_name, 5);
-      for (const track of similar) {
-        try {
-          const ugResults = await transformSongDataToUGResults(
-            track.name,
-            track.artist,
-            maxPagesPerSuggestion,
-          );
-          if (ugResults.length > 0) {
-            suggestions.push(convertSearchResultToTabResult(ugResults[0]));
-            if (suggestions.length >= limit) break;
-          }
-        } catch (err) {
-          console.warn(
-            `Failed to transform ${track.name} by ${track.artist} to UG result:`,
-            err,
-          );
-        }
-      }
+      const query = `${seed.song_name} ${seed.artist_name}`;
+      const track = await searchTrack(encodeURIComponent(query));
+      if (!track) continue;
+      const artistId = track.artist.id;
+      const related = await getRelatedArtists(artistId);
+      related.forEach((id) => {
+        relatedCount.set(id, (relatedCount.get(id) || 0) + 1);
+      });
     } catch (err) {
       console.warn(
-        `Failed to fetch similar songs for ${seed.song_name} by ${seed.artist_name}:`,
+        `Failed to fetch related artists for ${seed.song_name} by ${seed.artist_name}:`,
         err,
       );
     }
+  }
+
+  // Determine candidate artists: those appearing more than once or all if none qualify
+  let candidateIds = Array.from(relatedCount.entries())
+    .filter(([, count]) => count > 1)
+    .map(([id]) => id);
+  if (candidateIds.length === 0) {
+    candidateIds = Array.from(relatedCount.keys());
+  }
+
+  for (const artistId of candidateIds) {
     if (suggestions.length >= limit) break;
+    try {
+      const topTrack = await getTopTrack(artistId);
+      if (!topTrack) continue;
+      const ugResults = await transformSongDataToUGResults(
+        topTrack.title,
+        topTrack.artist.name,
+        maxPagesPerSuggestion,
+      );
+      if (ugResults.length > 0) {
+        const tab = convertSearchResultToTabResult(ugResults[0]);
+        const id = tab.song_id || tab.id;
+        const key = `${tab.song_name}`.trim().toLowerCase() + "__" + `${tab.artist_name}`.trim().toLowerCase();
+        if (id == null) continue;
+        if (playlistSongSet.has(key)) continue;
+        if (suggestions.some((s) => (s.song_id || s.id) === id)) continue;
+        suggestions.push(tab);
+      }
+    } catch (err) {
+      console.warn(`Failed to build suggestion from artist ${artistId}:`, err);
+    }
   }
 
-  // Deduplicate by song_id
-  const uniqueMap = new Map<string | number, TabResult>();
-  const deduped: TabResult[] = [];
-  for (const suggestion of suggestions) {
-    const id = suggestion.song_id || suggestion.id;
-    if (id == null || uniqueMap.has(id)) continue;
-    const key = `${suggestion.song_name}`.trim().toLowerCase() + "__" + `${suggestion.artist_name}`.trim().toLowerCase();
-    if (playlistSongSet.has(key)) continue; // skip songs already in playlist
-    uniqueMap.set(id, suggestion);
-    deduped.push(suggestion);
-    if (deduped.length >= limit) break;
-  }
-
-  return deduped;
+  return suggestions.slice(0, limit);
 }
 
 export default { getPlaylistSongSuggestions };
