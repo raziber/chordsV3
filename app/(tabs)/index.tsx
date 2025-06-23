@@ -24,6 +24,7 @@ import {
 import { lastfmService } from "@/services/lastfmService";
 import { itunesService } from "@/services/itunesService";
 import { deezerService } from "@/services/deezerService";
+import { router } from "expo-router";
 
 // ======================= Constants =======================
 const TEST_COLORS = {
@@ -73,6 +74,25 @@ const TestButton = ({
   >
     <ThemedText style={styles.testButtonText}>{title}</ThemedText>
   </TouchableOpacity>
+);
+
+const ChartButton = ({
+  title,
+  color = TEST_COLORS.primary,
+}: {
+  title: string;
+  color?: string;
+}) => (
+  <TestButton
+    title={title}
+    color={color}
+    onPress={() =>
+      router.push({
+        pathname: "/chart-playlist",
+        params: { chartName: title },
+      })
+    }
+  />
 );
 
 const SearchTestsSection = ({
@@ -402,6 +422,12 @@ const DeezerTestSection = () => {
   );
 };
 
+const ChartsSection = () => (
+  <ThemedView style={styles.stepContainer}>
+    <ThemedText type="subtitle">Top Charts</ThemedText>
+    <ChartButton title="Top 50 Global - Last.fm" />
+  </ThemedView>
+);
 
 // ======================= Main Component =======================
 export default function HomeScreen() {
@@ -424,6 +450,7 @@ export default function HomeScreen() {
       <LastfmTestSection />
       <ItunesTestSection />
       <DeezerTestSection />
+      <ChartsSection />
       <GettingStartedSection />
     </ParallaxScrollView>
   );

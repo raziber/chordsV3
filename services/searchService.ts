@@ -7,11 +7,14 @@
 import { SearchResult, TabResult } from "@/types/search";
 import { filterResults, sortByVotes } from "@/utils/searchUtils";
 import { comprehensiveSearch } from "@/services/basicSearchService";
+import CacheService from "@/services/cacheService";
 
 // ======================= Constants =======================
 
 const MAX_PAGES_TO_FETCH = 5;
 const MAX_THREADS = 3;
+const CACHE_PREFIX = "search-results:";
+const CACHE_TTL = 7 * 24 * 60 * 60 * 1000; // one week
 
 // ======================= Types =======================
 
@@ -72,6 +75,14 @@ export const performSearch = async (
   setError?.(null);
   setTabResults(() => []);
 
+  const cacheKey = `${CACHE_PREFIX}${term.toLowerCase().trim()}`;
+  const cachedResults = await CacheService.getItem<TabResult[]>(cacheKey);
+  if (cachedResults) {
+    setTabResults(() => cachedResults);
+    setIsSearching?.(false);
+    return;
+  }
+
   try {
     // Use comprehensive search from basicSearchService
     const rawResults = await comprehensiveSearch(
@@ -90,6 +101,7 @@ export const performSearch = async (
     // Process and display results
     const processedResults = processResults(rawResults);
     setTabResults(() => processedResults);
+    await CacheService.setItem(cacheKey, processedResults, CACHE_TTL);
 
     console.log(
       `Search completed. Found ${processedResults.length} unique results.`
