@@ -60,7 +60,7 @@ const transformDeezerTracksToUGResults = async (
   const suggestions: TabResult[] = [];
 
   // Process tracks sequentially to avoid overwhelming the API
-  for (const track of tracks) {
+  for (const track of tracks.slice(0, SUGGESTIONS_LIMIT)) {
     try {
       const ugResults = await transformSongDataToUGResults(
         track.title,
@@ -131,6 +131,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
 
       setIsLoading(true);
       setError(null);
+      setSuggestions([]);
 
       try {
         // Call the function to fetch and parse tab data
@@ -278,12 +279,14 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
 
       setIsLoading(true);
       setError(null);
+      setSuggestions([]);
 
       try {
         // Fetch suggested tracks from Deezer
         const deezerTracks = await getSongSuggestions(
           song.metadata.title,
-          song.metadata.artist
+          song.metadata.artist,
+          SUGGESTIONS_LIMIT
         );
 
         if (deezerTracks.length === 0) {
@@ -301,7 +304,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
           return;
         }
 
-        setSuggestions(ugSuggestions);
+        setSuggestions(ugSuggestions.slice(0, SUGGESTIONS_LIMIT));
       } catch (err) {
         console.error("Error fetching suggestions:", err);
         setError("Failed to load suggestions");
