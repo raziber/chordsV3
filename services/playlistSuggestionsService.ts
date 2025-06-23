@@ -4,19 +4,14 @@ import { transformSongDataToUGResults } from "./songTransformationService";
 import CacheService from "./cacheService";
 import { TabResult, SearchResult } from "@/types/search";
 
-<<<<<<< HEAD
+const CACHE_PREFIX = "playlist-suggestions:";
+const CACHE_TTL = 24 * 60 * 60 * 1000; // one day
+
 // Helper to convert SearchResult to TabResult with optional preview URL
 const convertSearchResultToTabResult = (
   result: SearchResult,
   preview?: string
 ): TabResult => ({
-=======
-const CACHE_PREFIX = "playlist-suggestions:";
-const CACHE_TTL = 24 * 60 * 60 * 1000; // one day
-
-// Helper to convert SearchResult to TabResult
-const convertSearchResultToTabResult = (result: SearchResult): TabResult => ({
->>>>>>> 18dafbb1d010c644e71cb347df7999e24ff801f7
   id: result.id,
   song_id: result.song_id,
   song_name: result.song_name,
