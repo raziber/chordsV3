@@ -1,12 +1,10 @@
 /**
- * Simple Deezer API service
- * Provides helper functions to fetch related artist top tracks.
+ * Deezer API service for searching tracks and discovering related artists
+ * Provides comprehensive functionality for track search, artist relations, and song suggestions
+ * Author: Razi Berg
  */
 
-import {
-  DEEZER_API_BASE_URL,
-  DEEZER_DEFAULT_LIMIT,
-} from "../constants/deezer";
+import { DEEZER_API_BASE_URL, DEEZER_DEFAULT_LIMIT } from "../constants/deezer";
 import {
   DeezerSearchResponse,
   DeezerRelatedArtistsResponse,
@@ -14,7 +12,19 @@ import {
   DeezerTrack,
 } from "../types/deezer.types";
 
-function buildUrl(path: string, params?: Record<string, string | number>): string {
+// ======================= Constants =======================
+
+const TOP_TRACKS_LIMIT = 10;
+
+// ======================= Utility Functions =======================
+
+/**
+ * Constructs a complete Deezer API URL with optional query parameters
+ */
+function buildApiUrl(
+  path: string,
+  params?: Record<string, string | number>
+): string {
   const url = new URL(path, DEEZER_API_BASE_URL);
   if (params) {
     const searchParams = new URLSearchParams();
@@ -26,47 +36,76 @@ function buildUrl(path: string, params?: Record<string, string | number>): strin
   return url.toString();
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+/**
+ * Performs HTTP request and parses JSON response with error handling
+ */
+async function fetchJsonData<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `Deezer API error: ${response.status} ${response.statusText}`
+    );
   }
-  return (await res.json()) as T;
+  return (await response.json()) as T;
 }
 
+// ======================= API Functions =======================
+
+/**
+ * Searches for a track by query string and returns the first result
+ */
 export async function searchTrack(query: string): Promise<DeezerTrack | null> {
-  const url = buildUrl("/search", { q: query });
-  const data = await fetchJson<DeezerSearchResponse>(url);
+  const url = buildApiUrl("/search", { q: query });
+  const data = await fetchJsonData<DeezerSearchResponse>(url);
   return data.data && data.data.length > 0 ? data.data[0] : null;
 }
 
+/**
+ * Retrieves related artist IDs for a given artist
+ */
 export async function getRelatedArtists(artistId: number): Promise<number[]> {
-  const url = buildUrl(`/artist/${artistId}/related`);
-  const data = await fetchJson<DeezerRelatedArtistsResponse>(url);
-  return data.data.slice(0, DEEZER_DEFAULT_LIMIT).map((a) => a.id);
+  const url = buildApiUrl(`/artist/${artistId}/related`);
+  const data = await fetchJsonData<DeezerRelatedArtistsResponse>(url);
+  return data.data.slice(0, DEEZER_DEFAULT_LIMIT).map((artist) => artist.id);
 }
 
-export async function getTopTrack(artistId: number): Promise<DeezerTrack | null> {
-  const url = buildUrl(`/artist/${artistId}/top`, { limit: 10 });
-  const data = await fetchJson<DeezerTopTracksResponse>(url);
+/**
+ * Gets the top track for a specific artist
+ */
+export async function getTopTrack(
+  artistId: number
+): Promise<DeezerTrack | null> {
+  const url = buildApiUrl(`/artist/${artistId}/top`, {
+    limit: TOP_TRACKS_LIMIT,
+  });
+  const data = await fetchJsonData<DeezerTopTracksResponse>(url);
   return data.data && data.data.length > 0 ? data.data[0] : null;
 }
 
+/**
+ * Generates song suggestions based on related artists of the searched track
+ */
 export async function getSongSuggestions(
-  song: string,
-  artist?: string,
+  songTitle: string,
+  artistName?: string
 ): Promise<DeezerTrack[]> {
-  const searchTerm = artist ? `${song} ${artist}` : song;
-  const track = await searchTrack(encodeURIComponent(searchTerm));
-  if (!track) return [];
-  const relatedIds = await getRelatedArtists(track.artist.id);
-  const suggestions: DeezerTrack[] = [];
-  for (const id of relatedIds) {
-    const topTrack = await getTopTrack(id);
-    if (topTrack) suggestions.push(topTrack);
+  const searchQuery = artistName ? `${songTitle} ${artistName}` : songTitle;
+  const foundTrack = await searchTrack(encodeURIComponent(searchQuery));
+
+  if (!foundTrack) {
+    return [];
   }
-  return suggestions;
+
+  const relatedArtistIds = await getRelatedArtists(foundTrack.artist.id);
+  const suggestionPromises = relatedArtistIds.map((artistId) =>
+    getTopTrack(artistId)
+  );
+  const topTracks = await Promise.all(suggestionPromises);
+
+  return topTracks.filter((track): track is DeezerTrack => track !== null);
 }
+
+// ======================= Service Export =======================
 
 export const deezerService = {
   searchTrack,
