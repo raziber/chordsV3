@@ -24,6 +24,7 @@ import {
 import { lastfmService } from "@/services/lastfmService";
 import { itunesService } from "@/services/itunesService";
 import { deezerService } from "@/services/deezerService";
+import CacheService from "@/services/cacheService";
 
 // ======================= Constants =======================
 const TEST_COLORS = {
@@ -38,6 +39,8 @@ const HEADER_CONFIG = {
   backgroundColor: { light: "#A1CEDC", dark: "#1D3D47" },
   image: require("@/assets/images/partial-react-logo.png"),
 } as const;
+
+const TEST_CACHE_KEY = "cache-test";
 
 // ======================= Components =======================
 const WelcomeSection = ({ user }: { user: any }) => (
@@ -401,6 +404,51 @@ const DeezerTestSection = () => {
   );
 };
 
+const CacheTestSection = () => {
+  const handleSave = async () => {
+    await CacheService.setItem(TEST_CACHE_KEY, { msg: "hello" }, 5000);
+    Alert.alert("Cache Saved", "Saved item for 5 seconds");
+  };
+
+  const handleGet = async () => {
+    const value = await CacheService.getItem<{ msg: string }>(TEST_CACHE_KEY);
+    Alert.alert("Cache Value", value ? JSON.stringify(value) : "None");
+  };
+
+  const handleDelete = async () => {
+    await CacheService.removeItem(TEST_CACHE_KEY);
+    Alert.alert("Cache Deleted", "Removed cache item");
+  };
+
+  const handleClear = async () => {
+    await CacheService.clear();
+    Alert.alert("Cache Cleared", "Cleared all cached items");
+  };
+
+  return (
+    <ThemedView style={styles.stepContainer}>
+      <ThemedText type="subtitle">Cache Tests</ThemedText>
+      <ThemedText>Save, fetch and clear items using CacheService.</ThemedText>
+      <TestButton onPress={handleSave} title="Save to Cache" />
+      <TestButton
+        onPress={handleGet}
+        title="Get from Cache"
+        color={TEST_COLORS.success}
+      />
+      <TestButton
+        onPress={handleDelete}
+        title="Delete Cache Item"
+        color={TEST_COLORS.warning}
+      />
+      <TestButton
+        onPress={handleClear}
+        title="Clear Cache"
+        color={TEST_COLORS.deezer}
+      />
+    </ThemedView>
+  );
+};
+
 // ======================= Main Component =======================
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -422,6 +470,7 @@ export default function HomeScreen() {
       <LastfmTestSection />
       <ItunesTestSection />
       <DeezerTestSection />
+      <CacheTestSection />
       <GettingStartedSection />
     </ParallaxScrollView>
   );
