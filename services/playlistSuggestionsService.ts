@@ -70,13 +70,10 @@ export async function getPlaylistSongSuggestions(
     }
   }
 
-  // Determine candidate artists: those appearing more than once or all if none qualify
-  let candidateIds = Array.from(relatedCount.entries())
-    .filter(([, count]) => count > 1)
+  // Order related artists by how many seeds they appear in (desc)
+  const candidateIds = Array.from(relatedCount.entries())
+    .sort((a, b) => b[1] - a[1])
     .map(([id]) => id);
-  if (candidateIds.length === 0) {
-    candidateIds = Array.from(relatedCount.keys());
-  }
 
   for (const artistId of candidateIds) {
     if (suggestions.length >= limit) break;
