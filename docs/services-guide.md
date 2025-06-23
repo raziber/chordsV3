@@ -827,6 +827,7 @@ The service is designed to be easily extended with additional Last.fm API method
 ### Overview
 
 `chartService` fetches popular tracks from Last.fm and caches the results for 24 hours using `cacheService`.
+It also supports fetching top tracks for a specific tag, like `rock`.
 
 ### Quick Start
 
@@ -835,6 +836,9 @@ import chartService from "@/services/chartService";
 
 // Returns top 50 tracks, cached for a day
 const tracks = await chartService.getLastfmTopTracks(50);
+
+// Returns top 50 rock tracks
+const rockTracks = await chartService.getLastfmTagTopTracks("rock", 50);
 ```
 
 </details>

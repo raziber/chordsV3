@@ -22,7 +22,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { TabResult, SearchResult } from "@/types/search";
 
 export default function ChartPlaylistScreen() {
-  const { chartName } = useLocalSearchParams<{ chartName: string }>();
+  const { chartName, tag } = useLocalSearchParams<{ chartName: string; tag?: string }>();
 
   const { user } = useAuth();
 
@@ -56,7 +56,12 @@ export default function ChartPlaylistScreen() {
     setIsLoading(true);
     try {
       setError(null);
-      const tracks = await chartService.getLastfmTopTracks(50);
+      let tracks: ChartTrack[] = [];
+      if (tag) {
+        tracks = await chartService.getLastfmTagTopTracks(tag, 50);
+      } else {
+        tracks = await chartService.getLastfmTopTracks(50);
+      }
 
       const results: TabResult[] = [];
       for (const track of tracks) {
@@ -83,7 +88,7 @@ export default function ChartPlaylistScreen() {
     } finally {
       setIsLoading(false);
     }
-  }, [user?.id, convertSearchResultToTabResult]);
+  }, [user?.id, tag, convertSearchResultToTabResult]);
 
   useEffect(() => {
     fetchChart();
