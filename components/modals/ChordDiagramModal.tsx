@@ -1,3 +1,5 @@
+// Displays chord diagrams in a modal
+// Author: Razi Berg
 import React, { useEffect, useRef } from "react";
 import {
   View,
@@ -8,6 +10,7 @@ import {
   Animated,
   Dimensions,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 
@@ -170,8 +173,8 @@ export const ChordDiagramModal: React.FC<ChordDiagramModalProps> = ({
                   {frets[stringIndex] === -1
                     ? "×"
                     : frets[stringIndex] === 0
-                    ? "0"
-                    : frets[stringIndex]}
+                      ? "0"
+                      : frets[stringIndex]}
                 </ThemedText>
                 <ThemedText style={styles.fingeringFinger}>
                   {fingers[stringIndex] === 0 ? "-" : fingers[stringIndex]}
@@ -220,7 +223,7 @@ export const ChordDiagramModal: React.FC<ChordDiagramModalProps> = ({
               onPress={onClose}
               activeOpacity={0.7}
             >
-              <ThemedText style={styles.closeButtonText}>✕</ThemedText>
+              <Ionicons name="close" size={20} color="#666" />
             </TouchableOpacity>
           </View>
 
@@ -300,11 +303,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#f0f0f0",
     justifyContent: "center",
     alignItems: "center",
-  },
-  closeButtonText: {
-    fontSize: 18,
-    fontFamily: "Inter_18pt-Medium",
-    color: "#666",
   },
   content: {
     padding: 20,
