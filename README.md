@@ -8,8 +8,11 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
    ```bash
    npm install
-   npx expo install expo-av
+   npx expo install expo-audio expo-video
    ```
+
+   If you see `PluginError: Failed to resolve plugin for module "expo-audio"`,
+   make sure these packages are installed by re-running the commands above.
 
 2. Start the app
 
