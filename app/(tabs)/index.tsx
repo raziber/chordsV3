@@ -16,6 +16,7 @@ import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { ChartTile } from "@/components/ChartTile";
+import { CHART_TILE_GAP } from "@/constants/homeScreenConstants";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestFunctions } from "@/hooks/useTestFunctions";
 import {
@@ -310,9 +311,10 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   chartsContainer: {
-    gap: 8,
+    gap: CHART_TILE_GAP,
     flexDirection: "row",
     flexWrap: "wrap",
+    justifyContent: "space-between",
   },
   reactLogo: {
     height: 178,
