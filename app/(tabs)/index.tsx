@@ -15,6 +15,8 @@ import { HelloWave } from "@/components/HelloWave";
 import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
+import { ChartTile } from "@/components/ChartTile";
+import { CHART_TILE_GAP } from "@/constants/homeScreenConstants";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTestFunctions } from "@/hooks/useTestFunctions";
 import {
@@ -37,6 +39,24 @@ const HEADER_CONFIG = {
   image: require("@/assets/images/partial-react-logo.png"),
 } as const;
 
+const CHART_COLORS = [
+  "#6A5ACD",
+  "#FF4500",
+  "#2E8B57",
+  "#008B8B",
+  "#FF69B4",
+  "#40E0D0",
+  "#1E90FF",
+  "#FFD700",
+  "#DB7093",
+  "#32CD32",
+  "#4682B4",
+  "#DAA520",
+  "#FF6347",
+  "#8A2BE2",
+  "#F4A460",
+  "#7B68EE",
+] as const;
 
 // ======================= Components =======================
 const WelcomeSection = ({ user }: { user: any }) => (
@@ -82,15 +102,11 @@ const ChartButton = ({
   tag?: string;
   color?: string;
 }) => (
-  <TestButton
+  <ChartTile
     title={title}
+    tag={tag}
     color={color}
-    onPress={() =>
-      router.push({
-        pathname: "/chart-playlist",
-        params: { chartName: title, tag },
-      })
-    }
+    image={require("@/assets/images/react-logo.png")}
   />
 );
 
@@ -166,8 +182,6 @@ const GettingStartedSection = () => (
   </>
 );
 
-
-
 const ItunesTestSection = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
@@ -179,20 +193,20 @@ const ItunesTestSection = () => {
       const songs = await itunesService.findSimilarSongs(
         "Bohemian Rhapsody",
         "Queen",
-        5
+        5,
       );
       setResults(songs);
       if (songs.length > 0) {
         const songList = songs
           .map(
             (song: any, index: number) =>
-              `${index + 1}. ${song.trackName} by ${song.artistName}`
+              `${index + 1}. ${song.trackName} by ${song.artistName}`,
           )
           .join("\n");
         Alert.alert(
           "iTunes Results",
           `Top results for Bohemian Rhapsody by Queen:\n\n${songList}`,
-          [{ text: "OK" }]
+          [{ text: "OK" }],
         );
       } else {
         Alert.alert("No Results", "No songs found.");
@@ -201,7 +215,7 @@ const ItunesTestSection = () => {
       console.error("iTunes test error:", error);
       Alert.alert(
         "Error",
-        error instanceof Error ? error.message : "Failed to search iTunes"
+        error instanceof Error ? error.message : "Failed to search iTunes",
       );
     } finally {
       setIsLoading(false);
@@ -228,26 +242,36 @@ const ItunesTestSection = () => {
   );
 };
 
+const CHARTS = [
+  { title: "Top 50 Global - Last.fm" },
+  { title: "Top 50 Rock - Last.fm", tag: "rock" },
+  { title: "Top 50 Acoustic - Last.fm", tag: "acoustic" },
+  { title: "Top 50 Hip-Hop - Last.fm", tag: "hip-hop" },
+  { title: "Top 50 Jazz - Last.fm", tag: "jazz" },
+  { title: "Top 50 Reggae - Last.fm", tag: "reggae" },
+  { title: "Top 50 RnB - Last.fm", tag: "rnb" },
+  { title: "Top 50 Country - Last.fm", tag: "country" },
+  { title: "Top 50 80s - Last.fm", tag: "80s" },
+  { title: "Top 50 British - Last.fm", tag: "british" },
+  { title: "Top 50 Dance - Last.fm", tag: "dance" },
+  { title: "Top 50 Indie - Last.fm", tag: "indie" },
+  { title: "Top 50 Punk - Last.fm", tag: "punk" },
+  { title: "Top 50 Blues - Last.fm", tag: "blues" },
+  { title: "Top 50 Alternative - Last.fm", tag: "alternative" },
+  { title: "Top 50 Rap - Last.fm", tag: "rap" },
+] as const;
 
 const ChartsSection = () => (
-  <ThemedView style={styles.stepContainer}>
+  <ThemedView style={styles.chartsContainer}>
     <ThemedText type="subtitle">Top Charts</ThemedText>
-    <ChartButton title="Top 50 Global - Last.fm" />
-    <ChartButton title="Top 50 Rock - Last.fm" tag="rock" />
-    <ChartButton title="Top 50 Acoustic - Last.fm" tag="acoustic" />
-    <ChartButton title="Top 50 Hip-Hop - Last.fm" tag="hip-hop" />
-    <ChartButton title="Top 50 Jazz - Last.fm" tag="jazz" />
-    <ChartButton title="Top 50 Reggae - Last.fm" tag="reggae" />
-    <ChartButton title="Top 50 RnB - Last.fm" tag="rnb" />
-    <ChartButton title="Top 50 Country - Last.fm" tag="country" />
-    <ChartButton title="Top 50 80s - Last.fm" tag="80s" />
-    <ChartButton title="Top 50 British - Last.fm" tag="british" />
-    <ChartButton title="Top 50 Dance - Last.fm" tag="dance" />
-    <ChartButton title="Top 50 Indie - Last.fm" tag="indie" />
-    <ChartButton title="Top 50 Punk - Last.fm" tag="punk" />
-    <ChartButton title="Top 50 Blues - Last.fm" tag="blues" />
-    <ChartButton title="Top 50 Alternative - Last.fm" tag="alternative" />
-    <ChartButton title="Top 50 Rap - Last.fm" tag="rap" />
+    {CHARTS.map((chart, idx) => (
+      <ChartButton
+        key={`chart-${idx}`}
+        title={chart.title}
+        tag={chart.tag}
+        color={CHART_COLORS[idx % CHART_COLORS.length]}
+      />
+    ))}
   </ThemedView>
 );
 
@@ -285,6 +309,12 @@ const styles = StyleSheet.create({
   stepContainer: {
     gap: 8,
     marginBottom: 8,
+  },
+  chartsContainer: {
+    gap: CHART_TILE_GAP,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
   },
   reactLogo: {
     height: 178,
