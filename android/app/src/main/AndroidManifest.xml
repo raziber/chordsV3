@@ -23,7 +23,7 @@
               android:exported="true"
               android:screenOrientation="portrait"
               android:windowLayoutInDisplayCutoutMode="shortEdges"
-              android:enforceNavigationBarContrast="false">
+              android:navigationBarContrastEnforced="false">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
