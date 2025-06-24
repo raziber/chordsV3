@@ -1,3 +1,7 @@
+/**
+ * Component displaying a search result with preview playback
+ * Author: Razi Berg
+ */
 import React, { useCallback, useMemo, useState, useEffect } from "react";
 import {
   TouchableOpacity,
@@ -7,7 +11,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Audio } from "expo-audio";
+import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -68,7 +72,7 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   const [addButtonPressed, setAddButtonPressed] = useState(false);
   const [localIsLiked, setLocalIsLiked] = useState(isLiked);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const player = useAudioPlayer(item.preview || null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
 
@@ -131,22 +135,15 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     }
   }, [item, onMenuPress]);
 
-  const handlePlayPreview = useCallback(async () => {
+  const handlePlayPreview = useCallback(() => {
     if (!item.preview) return;
     try {
       if (isPlaying) {
-        await sound?.pauseAsync();
+        player.pause();
         setIsPlaying(false);
       } else {
         setIsPreviewLoading(true);
-        if (sound) {
-          await sound.unloadAsync();
-        }
-        const { sound: newSound } = await Audio.Sound.createAsync(
-          { uri: item.preview },
-          { shouldPlay: true }
-        );
-        setSound(newSound);
+        player.play();
         setIsPlaying(true);
       }
     } catch (err) {
@@ -154,15 +151,7 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     } finally {
       setIsPreviewLoading(false);
     }
-  }, [item.preview, isPlaying, sound]);
-
-  useEffect(() => {
-    return () => {
-      if (sound) {
-        sound.unloadAsync();
-      }
-    };
-  }, [sound]);
+  }, [item.preview, isPlaying, player]);
   return (
     <TouchableOpacity
       activeOpacity={0.7}
