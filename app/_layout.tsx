@@ -9,13 +9,14 @@ import {
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { StatusBar } from "expo-status-bar";
+import { SystemBars } from "react-native-edge-to-edge";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { PlaylistProvider } from "@/contexts/PlaylistContext";
 import SignInScreen from "./sign-in";
 import { ActivityIndicator, View } from "react-native";
@@ -33,7 +34,7 @@ function MainApp() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" />
       </Stack>
-      <StatusBar style="auto" />
+      <SystemBars style="auto" />
     </ThemeProvider>
   );
 }
@@ -65,7 +66,7 @@ function AppContent() {
     return (
       <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
         <SignInScreen />
-        <StatusBar style="auto" />
+        <SystemBars style="auto" />
       </ThemeProvider>
     );
   }
@@ -159,10 +160,13 @@ export default function RootLayout() {
     return null;
   }
   return (
-    <AuthProvider>
-      <PlaylistProvider>
-        <AppContent />
-      </PlaylistProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <SystemBars style="auto" />
+      <AuthProvider>
+        <PlaylistProvider>
+          <AppContent />
+        </PlaylistProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

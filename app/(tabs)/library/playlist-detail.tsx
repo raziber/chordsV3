@@ -426,7 +426,7 @@ export default function PlaylistDetailScreen() {
   // ======================= Main Render =======================
   if (isLoading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
         {renderHeader()}
         {renderLoadingState()}
       </SafeAreaView>
@@ -435,7 +435,7 @@ export default function PlaylistDetailScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
         {renderHeader()}
         {renderErrorState()}
       </SafeAreaView>
@@ -443,7 +443,7 @@ export default function PlaylistDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
       <ThemedView style={styles.content}>
         <FlatList
           data={songs}

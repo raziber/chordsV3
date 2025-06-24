@@ -454,7 +454,7 @@ export default function SearchScreen() {
 
   // ======================= Main Component =======================
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor }}>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
