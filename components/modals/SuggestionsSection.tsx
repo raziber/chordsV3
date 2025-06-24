@@ -3,14 +3,24 @@
  * Author: Razi Berg
  */
 
-import React, { useState, useEffect, useCallback } from "react";
-import { View, StyleSheet, ActivityIndicator, FlatList } from "react-native";
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  View,
+  StyleSheet,
+  ActivityIndicator,
+  FlatList,
+  ScrollView,
+  Dimensions,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
 import { ThemedText } from "@/components/ThemedText";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { Song } from "@/types/song";
 import { TabResult } from "@/types/search";
-import { getCachedSongSuggestions } from "@/services/songSuggestionsService";
+import { getCachedSongSuggestions } from '@/services/songSuggestionsService';
+import { getArtistTopSongs } from '@/services/artistSongsService';
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import DatabaseService from "@/services/databaseService";
@@ -34,9 +44,12 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
   onSongDetailOpen,
 }) => {
   const [suggestions, setSuggestions] = useState<TabResult[]>([]);
+  const [artistSongs, setArtistSongs] = useState<TabResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set());
+  const [activePage, setActivePage] = useState(0);
+  const pageWidth = Dimensions.get('window').width - 16;
 
   // Song options modal state
   const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
@@ -248,6 +261,26 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
 
     fetchSuggestions();
   }, [song?.metadata?.title, song?.metadata?.artist]);
+
+  useEffect(() => {
+    const fetchArtistSongs = async () => {
+      if (!song?.metadata?.artist) {
+        return;
+      }
+
+      try {
+        const results = await getArtistTopSongs(
+          song.metadata.artist,
+          SUGGESTIONS_LIMIT,
+        );
+        setArtistSongs(results);
+      } catch (err) {
+        console.error('Error fetching artist songs:', err);
+      }
+    };
+
+    fetchArtistSongs();
+  }, [song?.metadata?.artist]);
   // ======================= Render Functions =======================
 
   const renderSuggestionItem = ({ item }: { item: TabResult }) => {
@@ -306,13 +339,52 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
     );
   };
 
+  const renderArtistContent = () => {
+    if (artistSongs.length === 0) {
+      return (
+        <View style={styles.centerContainer}>
+          <ThemedText style={styles.placeholderText}>No songs found</ThemedText>
+        </View>
+      );
+    }
+    return (
+      <FlatList
+        data={artistSongs}
+        renderItem={renderSuggestionItem}
+        keyExtractor={(item) => `artist-song-${item.id || item.song_id}`}
+        showsVerticalScrollIndicator={false}
+        scrollEnabled={false}
+      />
+    );
+  };
+
   return (
     <>
       <View style={styles.suggestionsSection}>
         <ThemedText style={styles.suggestionsSectionTitle}>
           What to play next
         </ThemedText>
-        <View style={styles.suggestionsContainer}>{renderContent()}</View>
+        <View style={styles.pagination}>
+          <View style={[styles.dot, activePage === 0 && styles.activeDot]} />
+          <View style={[styles.dot, activePage === 1 && styles.activeDot]} />
+        </View>
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) =>
+            setActivePage(Math.round(e.nativeEvent.contentOffset.x / pageWidth))
+          }
+          scrollEventThrottle={16}
+          style={styles.pager}
+        >
+          <View style={{ width: pageWidth }}>
+            <View style={styles.suggestionsContainer}>{renderContent()}</View>
+          </View>
+          <View style={{ width: pageWidth }}>
+            <View style={styles.suggestionsContainer}>{renderArtistContent()}</View>
+          </View>
+        </ScrollView>
       </View>
 
       {/* Song Options Modal */}
@@ -379,5 +451,23 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_18pt-Italic",
     color: "#666",
     textAlign: "center",
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#555',
+    marginHorizontal: 4,
+  },
+  activeDot: {
+    backgroundColor: '#00eeFF',
+  },
+  pager: {
+    width: '100%',
   },
 });
