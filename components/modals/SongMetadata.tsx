@@ -15,44 +15,31 @@ interface SongMetadataProps {
 export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
   const { metadata } = song;
 
+  const details = [
+    metadata.type ? { label: 'Type', value: metadata.type } : null,
+    metadata.capo !== undefined
+      ? { label: 'Capo', value: String(metadata.capo) }
+      : null,
+    metadata.tuning
+      ? {
+          label: 'Tuning',
+          value: metadata.tuning.name || metadata.tuning.value,
+        }
+      : null,
+    metadata.key ? { label: 'Key', value: metadata.key } : null,
+  ].filter(Boolean) as { label: string; value: string }[];
+
   return (
     <View style={styles.metadataContainer}>
       <ThemedText style={styles.artist}>{metadata.artist}</ThemedText>
 
       <View style={styles.metadataDetails}>
-        {metadata.type && (
-          <View style={styles.metadataItem}>
-            <ThemedText style={styles.metadataLabel}>Type:</ThemedText>
-            <ThemedText style={styles.metadataValue}>
-              {metadata.type}
-            </ThemedText>
+        {details.map((item) => (
+          <View key={item.label} style={styles.metadataItem}>
+            <ThemedText style={styles.metadataLabel}>{item.label}:</ThemedText>
+            <ThemedText style={styles.metadataValue}>{item.value}</ThemedText>
           </View>
-        )}
-
-        {metadata.capo !== undefined && (
-          <View style={styles.metadataItem}>
-            <ThemedText style={styles.metadataLabel}>Capo:</ThemedText>
-            <ThemedText style={styles.metadataValue}>
-              {metadata.capo}
-            </ThemedText>
-          </View>
-        )}
-
-        {metadata.tuning && (
-          <View style={styles.metadataItem}>
-            <ThemedText style={styles.metadataLabel}>Tuning:</ThemedText>
-            <ThemedText style={styles.metadataValue}>
-              {metadata.tuning.name || metadata.tuning.value}
-            </ThemedText>
-          </View>
-        )}
-
-        {metadata.key && (
-          <View style={styles.metadataItem}>
-            <ThemedText style={styles.metadataLabel}>Key:</ThemedText>
-            <ThemedText style={styles.metadataValue}>{metadata.key}</ThemedText>
-          </View>
-        )}
+        ))}
       </View>
     </View>
   );
@@ -71,11 +58,17 @@ const styles = StyleSheet.create({
   metadataDetails: {
     backgroundColor: "#3e3e3e",
     borderRadius: 8,
-    padding: 12,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
   },
   metadataItem: {
     flexDirection: "row",
-    marginVertical: 4,
+    alignItems: "center",
+    marginRight: 12,
+    marginBottom: 4,
   },
   metadataLabel: {
     fontSize: 14,

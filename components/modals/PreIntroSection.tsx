@@ -5,6 +5,7 @@
 
 import React from "react";
 import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
 
 interface PreIntroSectionProps {
@@ -20,14 +21,14 @@ export const PreIntroSection: React.FC<PreIntroSectionProps> = ({
 }) => {
   return (
     <View style={styles.section}>
-      <TouchableOpacity
-        onPress={onToggle}
-        style={styles.expandButton}
-        activeOpacity={0.7}
-      >
-        <ThemedText style={styles.sectionName}>
-          {isExpanded ? "Hide Pre-Intro" : "Show Pre-Intro"}
-        </ThemedText>
+      <TouchableOpacity onPress={onToggle} style={styles.header} activeOpacity={0.7}>
+        <Ionicons
+          name={isExpanded ? 'chevron-down' : 'chevron-forward'}
+          size={20}
+          color="#fff"
+          style={styles.chevron}
+        />
+        <ThemedText style={styles.sectionName}>Pre-Intro</ThemedText>
       </TouchableOpacity>
       {isExpanded && (
         <ThemedText style={styles.preIntroText}>{preIntro}</ThemedText>
@@ -46,15 +47,20 @@ const styles = StyleSheet.create({
   sectionName: {
     fontSize: 16,
     fontFamily: "Inter_18pt-Bold",
+    color: "#fff",
+    marginLeft: 6,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "#3e3e3e",
     padding: 8,
     marginHorizontal: 8,
     borderRadius: 4,
-    marginBottom: 20,
-    color: "#fff",
+    marginBottom: 12,
   },
-  expandButton: {
-    // Style for the expand button if needed
+  chevron: {
+    marginRight: 4,
   },
   preIntroText: {
     fontSize: 16,
