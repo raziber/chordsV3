@@ -153,7 +153,7 @@ export default function LibraryScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
         {renderLoadingState()}
       </SafeAreaView>
     );
@@ -161,14 +161,14 @@ export default function LibraryScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
         {renderErrorState()}
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
       <ThemedView style={styles.content}>
         <FlatList
           data={playlists}

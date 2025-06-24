@@ -181,7 +181,7 @@ export default function ChartPlaylistScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
         {renderHeader()}
         {renderLoadingState()}
       </SafeAreaView>
@@ -190,7 +190,7 @@ export default function ChartPlaylistScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
         {renderHeader()}
         {renderErrorState()}
       </SafeAreaView>
@@ -198,7 +198,7 @@ export default function ChartPlaylistScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor }]}>
       <ThemedView style={styles.content}>
         <FlatList
           data={songs}

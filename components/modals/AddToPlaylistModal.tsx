@@ -392,7 +392,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
       onRequestClose={onClose}
     >
       <ThemedView style={[styles.container, { backgroundColor }]}>
-        <SafeAreaView style={styles.safeArea}>
+        <SafeAreaView edges={['top']} style={styles.safeArea}>
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity
