@@ -117,6 +117,21 @@ export async function getDifferentTrackByArtist(
 }
 
 /**
+ * Retrieves top tracks for a specific artist
+ */
+export async function getTopTracks(
+  artistId: number,
+  limit: number = TOP_TRACKS_LIMIT
+): Promise<DeezerTrack[]> {
+  const url = buildApiUrl(`/artist/${artistId}/top`, { limit });
+  const data = await fetchJsonData<DeezerTopTracksResponse>(url);
+  if (!data.data || data.data.length === 0) {
+    return [];
+  }
+  return data.data.slice(0, limit);
+}
+
+/**
  * Generates song suggestions based on related artists of the searched track
  */
 export async function getSongSuggestions(
@@ -159,6 +174,7 @@ export const deezerService = {
   searchTrack,
   getRelatedArtists,
   getTopTrack,
+  getTopTracks,
   getDifferentTrackByArtist,
   getSongSuggestions,
 };
