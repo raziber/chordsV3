@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 import React from 'react';
-import { Dimensions, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { router } from "expo-router";
 
 import { ThemedText } from '@/components/ThemedText';
@@ -12,12 +12,9 @@ import {
   CHART_TILE_IMAGE_BORDER_RADIUS,
   CHART_TILE_TITLE_SIZE,
   CHART_TILE_GAP,
-  HOME_CONTENT_PADDING,
+  CHART_TILE_WIDTH,
+  CHART_TILE_HEIGHT,
 } from '@/constants/homeScreenConstants';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const TILE_WIDTH =
-  (SCREEN_WIDTH - HOME_CONTENT_PADDING * 2 - CHART_TILE_GAP) / 2;
 
 interface ChartTileProps {
   title: string;
@@ -53,8 +50,8 @@ export const ChartTile: React.FC<ChartTileProps> = ({
 
 const styles = StyleSheet.create({
   tile: {
-    width: TILE_WIDTH,
-    aspectRatio: 16 / 9,
+    width: CHART_TILE_WIDTH,
+    height: CHART_TILE_HEIGHT,
     borderRadius: CHART_TILE_BORDER_RADIUS,
     overflow: 'hidden',
     padding: CHART_TILE_GAP * 1.5,

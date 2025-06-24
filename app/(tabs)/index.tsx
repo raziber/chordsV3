@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
     gap: CHART_TILE_GAP,
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
   },
   reactLogo: {
     height: 178,
