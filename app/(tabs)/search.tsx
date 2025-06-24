@@ -24,6 +24,7 @@ import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { SongItem } from "@/components/SongItem";
+import { Ionicons } from "@expo/vector-icons";
 
 // Hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -129,10 +130,10 @@ export default function SearchScreen() {
           setIsLoading,
           setError,
           setLastRequestedTerm,
-        }
+        },
       );
     },
-    [lastRequestedTerm, lastValidSuggestions]
+    [lastRequestedTerm, lastValidSuggestions],
   );
 
   // Debounced search for suggestions
@@ -168,7 +169,7 @@ export default function SearchScreen() {
         // Show relevant cached suggestions immediately if available
         const lowercaseText = text.toLowerCase();
         const relevantCached = lastValidSuggestions.filter((suggestion) =>
-          suggestion.text.toLowerCase().startsWith(lowercaseText)
+          suggestion.text.toLowerCase().startsWith(lowercaseText),
         );
 
         // Only set cached suggestions if we have relevant ones
@@ -178,7 +179,7 @@ export default function SearchScreen() {
         // Don't clear suggestions if no relevant cache - let API handle it
       }
     },
-    [lastValidSuggestions]
+    [lastValidSuggestions],
   );
 
   // Perform search and get results
@@ -199,11 +200,11 @@ export default function SearchScreen() {
         await SearchHistoryService.saveSearchWithResultCount(
           user.id,
           term.trim(),
-          setTabResults
+          setTabResults,
         );
       }
     },
-    [user?.id]
+    [user?.id],
   );
 
   // Handle suggestion selection
@@ -217,7 +218,7 @@ export default function SearchScreen() {
 
       performActualSearch(suggestion.text);
     },
-    [performActualSearch]
+    [performActualSearch],
   );
 
   // Handle tab result selection and load tab data
@@ -261,7 +262,7 @@ export default function SearchScreen() {
         setIsLoadingTab(false);
       }
     },
-    [user?.id]
+    [user?.id],
   );
 
   // Handle adding/removing songs from liked songs
@@ -281,7 +282,7 @@ export default function SearchScreen() {
           console.log("🗑️ Removing from liked songs:", item.song_name);
           const success = await DatabaseService.removeFromLikedSongs(
             user.id,
-            songId
+            songId,
           );
           if (success) {
             console.log("✅ Successfully removed from liked songs");
@@ -311,7 +312,7 @@ export default function SearchScreen() {
         setTimeout(() => setError(null), 3000);
       }
     },
-    [user?.id, likedSongIds, notifyPlaylistUpdate]
+    [user?.id, likedSongIds, notifyPlaylistUpdate],
   );
 
   // ======================= Modal Handlers =======================
@@ -481,7 +482,7 @@ export default function SearchScreen() {
                   style={styles.clearButton}
                   onPress={handleClearSearch}
                 >
-                  <ThemedText style={styles.clearButtonText}>✕</ThemedText>
+                  <Ionicons name="close" size={16} color="#000" />
                 </TouchableOpacity>
               )}
             </View>
@@ -551,10 +552,6 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     backgroundColor: "#e0e0e0",
-  },
-  clearButtonText: {
-    fontSize: 16,
-    color: "#000",
   },
   centerContent: {
     flex: 1,
