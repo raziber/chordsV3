@@ -1,104 +1,79 @@
-# ============================
+# =============================
 # ADB Wi-Fi Connect + Expo Run
-# ============================
+# =============================
+# Works with Android 11+ wireless-debug **pairing workflow**
+# ─ Pick Wi-Fi → pair (IP:pairPort + 6-digit code) → auto-detect debug port → run Expo
+# Falls back to manual debug-port entry or classic `adb tcpip 5555`
 
-# Define IP options
+# --- 0. config: common Wi-Fi subnets you use ---
 $ipOptions = @(
     @{ Name = "Diranga 2 Wi-Fi"; IP = "192.168.1.152" }
     @{ Name = "University Wi-Fi"; IP = "132.69.204.20" }
-    @{ Name = "Mom's Home Wi-Fi"; IP = "192.168.1.118" }
+    @{ Name = "Mom's Home Wi-Fi"; IP = "192.168.1.117" }
     @{ Name = "Dad's Home Wi-Fi"; IP = "192.168.1.126" }
     @{ Name = "May's Home Wi-Fi"; IP = "192.168.31.157" }
 )
 
-# Display options
-Write-Host "Select your Wi-Fi network:"
+# --- 1. choose network ---
+Write-Host "`nSelect your Wi-Fi network:"
 for ($i = 0; $i -lt $ipOptions.Count; $i++) {
-    Write-Host "$($i + 1). $($ipOptions[$i].Name) ($($ipOptions[$i].IP))"
+    Write-Host "$($i+1). $($ipOptions[$i].Name) ($($ipOptions[$i].IP))"
+}
+$choice = Read-Host "Enter number"
+if ($choice -notmatch '^\d+$' -or $choice -lt 1 -or $choice -gt $ipOptions.Count) {
+    Write-Host "Invalid choice – exiting."; exit 1
+}
+$deviceIP = $ipOptions[$choice-1].IP
+Write-Host "Selected IP: $deviceIP"
+
+# adb binary (assume in PATH)
+$adb = "adb"
+
+# --- 2. (optional) do pairing ---
+if (Read-Host "Need to pair? (y/n)" -match '^(y|yes)$') {
+    $pairPort = Read-Host "Enter *pairing* port shown with 6-digit code"
+    $pairCode = Read-Host "Enter 6-digit pairing code"
+    & $adb pair "$deviceIP`:$pairPort" $pairCode
+    if ($LASTEXITCODE) { Write-Host "Pair failed"; exit 1 }
+    Start-Sleep 1       # allow phone to start debug service
 }
 
-# Get selection
-$choice = Read-Host "Enter the number of your choice"
-
-if ($choice -match '^\d+$' -and $choice -ge 1 -and $choice -le $ipOptions.Count) {
-    $deviceIP = $ipOptions[$choice - 1].IP
-    Write-Host "Selected IP: $deviceIP"
-} else {
-    Write-Host "Invalid choice. Exiting."
-    exit
-}
-
-# Prompt for port
-$devicePort = Read-Host "Enter the port your device shows for wireless debugging (e.g. 39961)"
-
-if (-not $devicePort -or -not ($devicePort -match '^\d+$')) {
-    Write-Host "Invalid port. Exiting."
-    exit
-}
-
-# adb path
-$adbPath = "adb"
-
-# Connection info
-Write-Host "Connecting to ${deviceIP}:${devicePort}..."Write-Host "Make sure your phone has:"
-Write-Host "  1. Developer options enabled"
-Write-Host "  2. USB debugging enabled"  
-Write-Host "  3. Wireless debugging enabled"
-Write-Host "  4. Is on the same Wi-Fi network as this computer"
-Write-Host ""
-
-# Connect
-& $adbPath connect "$deviceIP`:$devicePort"
-Start-Sleep -Seconds 1
-
-# Check connected devices
-$devices = & $adbPath devices
-Write-Host "Current devices:"
-Write-Host $devices
-Write-Host ""
-
-# Find Wi-Fi device
-$deviceLines = $devices -split "`n" | Where-Object { $_ -match "device$" }
-$targetDevice = $null
-
-foreach ($line in $deviceLines) {
-    if ($line -match "^([^\s]+)\s+device") {
-        $deviceId = $matches[1]
-        Write-Host "Found device: $deviceId"
-        
-        if ($deviceId -match "${deviceIP}:${devicePort}") {
-            $targetDevice = $deviceId
-            Write-Host "Selected Wi-Fi device: $targetDevice"
-            break
+# --- 3. detect proper debug transport (skip mDNS alias) ---
+function Get-DebugPort($ip) {
+    & $adb devices |
+        Select-String -Pattern "$ip:`d+\s+device$" |
+        Where-Object { $_.Line -notmatch '_adb-tls-connect._tcp' } |
+        ForEach-Object {
+            if ($_.Line -match "$ip:(\d+)") { return $Matches[1] }
         }
+}
+$debugPort = Get-DebugPort $deviceIP
+
+# if auto-detection failed ask user
+if (-not $debugPort) {
+    $debugPort = Read-Host "Couldn't auto-detect debug port – enter it manually (5555 works after usb-tcpip)"
+}
+
+# --- 4. connect / ensure single transport ---
+$target = "$deviceIP`:$debugPort"
+Write-Host "`nConnecting to $target ..."
+& $adb connect $target | Out-Null
+Start-Sleep 1
+
+# disconnect any other “device” lines
+& $adb devices | ForEach-Object {
+    if ($_ -match '^([^\s]+)\s+device$' -and $_ -notmatch $target -and $_ -notmatch '_adb-tls-connect._tcp') {
+        & $adb disconnect $Matches[1] | Out-Null
     }
 }
 
-if ($targetDevice) {
-    Write-Host "Checking for other connections to disconnect..."
-    foreach ($line in $deviceLines) {
-        if ($line -match "^([^\s]+)\s+device") {
-            $deviceId = $matches[1]
-            if ($deviceId -ne $targetDevice) {
-                Write-Host "Disconnecting device: $deviceId"
-                & $adbPath disconnect $deviceId | Out-Null
-            }
-        }
-    }
-
-    Write-Host "Launching Expo on Wi-Fi device: $targetDevice"
-    Write-Host ""
-
-    $env:ANDROID_SERIAL = $targetDevice
-    npx expo run:android
-} else {
-    Write-Host "Could not find a suitable Wi-Fi device."
-    Write-Host "Available devices:"
-    foreach ($line in $deviceLines) {
-        if ($line -match "^([^\s]+)\s+device") {
-            Write-Host "  - $($matches[1])"
-        }
-    }
-    Write-Host ""
-    Write-Host "Make sure your phone is connected via wireless debugging."
+# verify
+& $adb devices
+if ((& $adb devices) -notmatch "$target\s+device") {
+    Write-Host "Failed to get device state – exiting."; exit 1
 }
+
+# --- 5. run Expo on that specific device ---
+Write-Host "`nLaunching Expo on $target ..."
+$env:ANDROID_SERIAL = $target
+npx expo run:android

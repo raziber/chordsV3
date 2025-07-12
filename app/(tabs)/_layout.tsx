@@ -112,6 +112,27 @@ export default function TabLayout() {
           },
         }}
       />
+      <Tabs.Screen
+        name="testing"
+        options={{
+          title: "Testing",
+          tabBarIcon: ({ color }) => (
+            <IconSymbol size={28} name="flask.fill" color={color} />
+          ),
+          tabBarLabelStyle: {
+            fontFamily: "Inter_18pt-Italic",
+            fontSize: 10,
+            lineHeight: 16,
+            marginBottom: 4,
+            marginTop: 0,
+            padding: 0,
+            paddingBottom: 0,
+            paddingTop: 0,
+            textAlign: "center",
+            textAlignVertical: "center",
+          },
+        }}
+      />
     </Tabs>
   );
 }
