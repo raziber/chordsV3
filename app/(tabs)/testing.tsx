@@ -21,7 +21,7 @@ interface PositionedChord {
 const ChordVisualizer = () => {
   // ======================= State =======================
   const lyrics = "MMMiii";
-  const chordData = [{ text: "C", position: 1 }];
+  const chordData = [{ text: "iiii", position: 1.5 }];
 
   const [characterMetrics, setCharacterMetrics] = useState<CharacterMetrics[]>(
     []
@@ -34,12 +34,15 @@ const ChordVisualizer = () => {
     if (characterMetrics.length === 0) return [];
 
     return chordData.map((chord) => {
-      const charIndex = Math.floor(chord.position);
+      const pos = chord.position;
+      const charIndex = Math.floor(pos);
+
       if (charIndex >= 0 && charIndex < characterMetrics.length) {
         const charMetric = characterMetrics[charIndex];
+
         return {
           text: chord.text,
-          x: charMetric.x,
+          x: charMetric.x + charMetric.width * (pos % 1),
         };
       }
       return { text: chord.text, x: 0 };
@@ -79,8 +82,6 @@ const ChordVisualizer = () => {
                   ]}
                 >
                   <Text style={styles.chordText}>{chord.text}</Text>
-                  {/* Debug: Vertical line at chord center */}
-                  {showDebug && <View style={styles.debugLine} />}
                 </View>
               ))}
 
@@ -113,6 +114,21 @@ const ChordVisualizer = () => {
               ))}
             </View>
 
+            {/* Debug: Show chord position markers */}
+            {showDebug &&
+              measurementComplete &&
+              positionedChords.map((chord, index) => (
+                <View
+                  key={`chord-marker-${index}`}
+                  style={[
+                    styles.chordPositionMarker,
+                    {
+                      left: chord.x,
+                    },
+                  ]}
+                />
+              ))}
+
             {/* Debug: Character start position markers */}
             {showDebug &&
               measurementComplete &&
@@ -127,18 +143,6 @@ const ChordVisualizer = () => {
                   ]}
                 />
               ))}
-
-            {/* Debug: Show character metrics as text */}
-            {showDebug && measurementComplete && (
-              <View style={styles.debugInfo}>
-                <Text style={styles.debugText}>
-                  Character positions:{" "}
-                  {characterMetrics
-                    .map((m, i) => `${i}:${m.x.toFixed(1)}`)
-                    .join(", ")}
-                </Text>
-              </View>
-            )}
           </View>
         </View>
       </View>
@@ -199,20 +203,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
+    alignItems: "center",
+    transform: [{ translateX: "-50%" }],
   },
   chordText: {
     color: "#F87171",
     fontWeight: "bold",
     fontSize: 14,
-  },
-  debugLine: {
-    position: "absolute",
-    left: "50%",
-    top: -10,
-    width: 1,
-    height: 50,
-    backgroundColor: "#60A5FA",
-    transform: [{ translateX: -0.5 }],
   },
   charMarker: {
     position: "absolute",
@@ -221,20 +218,17 @@ const styles = StyleSheet.create({
     height: 40,
     backgroundColor: "#10B981",
     opacity: 0.7,
+    transform: [{ translateX: -0.25 }],
   },
-  debugInfo: {
+  chordPositionMarker: {
     position: "absolute",
-    top: 50,
-    left: 0,
-    right: 0,
-    backgroundColor: "rgba(0, 0, 0, 0.8)",
-    padding: 8,
-    borderRadius: 4,
-  },
-  debugText: {
-    color: "#60A5FA",
-    fontSize: 10,
-    fontFamily: "monospace",
+    top: -10,
+    width: 2,
+    height: 50,
+    backgroundColor: "#FF6B6B",
+    opacity: 0.8,
+    zIndex: 5,
+    transform: [{ translateX: -1 }],
   },
 });
 
