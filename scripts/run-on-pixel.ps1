@@ -3,7 +3,7 @@
 # =============================
 
 $ipOptions = @(
-    @{ Name = "Diranga 2 Wi-Fi"; IP = "192.168.1.157" }
+    @{ Name = "Diranga 2 Wi-Fi"; IP = "192.168.1.159" }
     @{ Name = "University Wi-Fi"; IP = "132.69.204.20" }
     @{ Name = "Mom's Home Wi-Fi"; IP = "192.168.1.117" }
     @{ Name = "Dad's Home Wi-Fi"; IP = "192.168.1.126" }
