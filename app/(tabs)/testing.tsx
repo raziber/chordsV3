@@ -23,6 +23,13 @@ interface CharacterMetrics {
   width: number;
 }
 
+interface RelativeCharacterMetrics {
+  charIndex: number;
+  wordIndex: number;
+  relativeX: number;
+  width: number;
+}
+
 interface PositionedChord {
   text: string;
   x: number;
@@ -32,7 +39,7 @@ interface PositionedChord {
 const ChordVisualizer = () => {
   // ======================= State =======================
   const originalLyrics =
-    "MMMMMMMMMMMMMMM MMMMMMMMMMMMM MMMMMMMM iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii";
+    "MMMMMMMMMMMMMMM MMMMMMMMMMMMM iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii";
   const chordData = [
     { text: "Gm", position: 0 },
     { text: "C", position: 79 },
@@ -128,6 +135,9 @@ const ChordVisualizer = () => {
   }, [finalLyrics]);
 
   const [wordMetrics, setWordMetrics] = useState<WordMetrics[]>([]);
+  const [relativeCharMetrics, setRelativeCharMetrics] = useState<
+    Map<number, RelativeCharacterMetrics>
+  >(new Map());
   const [characterMetrics, setCharacterMetrics] = useState<CharacterMetrics[]>(
     []
   );
@@ -136,33 +146,24 @@ const ChordVisualizer = () => {
 
   // Update character positions when word metrics change
   useEffect(() => {
-    if (wordMetrics.length > 0 && characterMetrics.length > 0) {
-      setCharacterMetrics((prev) =>
-        prev.map((charMetric) => {
-          // Find which word this character belongs to
-          const wordIndex = wordsWithSpaces.findIndex(
-            (word) =>
-              charMetric.charIndex >= word.charStart &&
-              charMetric.charIndex <= word.charEnd
-          );
+    if (wordMetrics.length > 0 && relativeCharMetrics.size > 0) {
+      const absoluteCharMetrics: CharacterMetrics[] = [];
 
-          if (wordIndex >= 0 && wordMetrics[wordIndex]) {
-            const wordMetric = wordMetrics[wordIndex];
-            const charRelativeX =
-              charMetric.x - (wordMetrics[wordIndex]?.x || 0);
+      relativeCharMetrics.forEach((relativeMetric) => {
+        const wordMetric = wordMetrics[relativeMetric.wordIndex];
+        if (wordMetric) {
+          absoluteCharMetrics.push({
+            charIndex: relativeMetric.charIndex,
+            x: wordMetric.x + relativeMetric.relativeX,
+            y: wordMetric.y,
+            width: relativeMetric.width,
+          });
+        }
+      });
 
-            return {
-              ...charMetric,
-              x: wordMetric.x + charRelativeX,
-              y: wordMetric.y,
-            };
-          }
-
-          return charMetric;
-        })
-      );
+      setCharacterMetrics(absoluteCharMetrics);
     }
-  }, [wordMetrics, wordsWithSpaces]);
+  }, [wordMetrics, relativeCharMetrics]);
 
   // Update measurement completion based on both word and character metrics
   useEffect(() => {
@@ -174,14 +175,15 @@ const ChordVisualizer = () => {
       (total, word) => total + word.word.length,
       0
     );
-    const charsComplete = characterMetrics.length >= expectedCharCount;
+    const charsComplete = relativeCharMetrics.size >= expectedCharCount;
 
     console.log("Measurement status:", {
       wordsComplete,
       charsComplete,
       wordMetricsLength: wordMetrics.length,
       expectedWords: wordsWithSpaces.length,
-      charMetricsLength: characterMetrics.length,
+      relativeCharMetricsSize: relativeCharMetrics.size,
+      finalCharMetricsLength: characterMetrics.length,
       expectedCharCount,
       measurementComplete,
     });
@@ -190,7 +192,13 @@ const ChordVisualizer = () => {
       console.log("Setting measurement complete to true");
       setMeasurementComplete(true);
     }
-  }, [wordMetrics, characterMetrics, wordsWithSpaces, measurementComplete]);
+  }, [
+    wordMetrics,
+    relativeCharMetrics,
+    characterMetrics,
+    wordsWithSpaces,
+    measurementComplete,
+  ]);
 
   // ======================= Positioned Chords =======================
   const positionedChords = useMemo(() => {
@@ -234,8 +242,8 @@ const ChordVisualizer = () => {
           />
           <Text style={styles.debugLabel}>
             Debug Mode {showDebug ? "ON" : "OFF"} - Words: {wordMetrics.length},
-            Chars: {characterMetrics.length}, Complete:{" "}
-            {measurementComplete ? "YES" : "NO"}
+            Chars: {characterMetrics.length} (Rel: {relativeCharMetrics.size}),
+            Complete: {measurementComplete ? "YES" : "NO"}
           </Text>
         </View>
 
@@ -292,35 +300,21 @@ const ChordVisualizer = () => {
                           const absoluteCharIndex =
                             wordData.charStart + charIndex;
 
-                          setCharacterMetrics((prev) => {
-                            const newMetrics = [...prev];
-                            const existingIndex = newMetrics.findIndex(
-                              (m) => m.charIndex === absoluteCharIndex
-                            );
-
-                            // Get word metrics - we'll update later when word metrics are available
-                            const wordMetric = wordMetrics[index];
-                            const absoluteX = wordMetric ? wordMetric.x + x : x;
-                            const absoluteY = wordMetric ? wordMetric.y : 0;
-
-                            const charMetric = {
+                          // Store relative character metrics for efficient merging later
+                          setRelativeCharMetrics((prev) => {
+                            const newMap = new Map(prev);
+                            newMap.set(absoluteCharIndex, {
                               charIndex: absoluteCharIndex,
-                              x: absoluteX,
-                              y: absoluteY,
+                              wordIndex: index,
+                              relativeX: x,
                               width,
-                            };
-
-                            if (existingIndex >= 0) {
-                              newMetrics[existingIndex] = charMetric;
-                            } else {
-                              newMetrics.push(charMetric);
-                            }
+                            });
 
                             console.log(
-                              `Character ${absoluteCharIndex} (${char}) measured at x:${absoluteX}, y:${absoluteY}`
+                              `Character ${absoluteCharIndex} (${char}) measured relative x:${x}, width:${width} in word ${index}`
                             );
 
-                            return newMetrics;
+                            return newMap;
                           });
                         }}
                       >
