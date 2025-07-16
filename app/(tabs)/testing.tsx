@@ -22,35 +22,63 @@ const ChordVisualizer = () => {
   // ======================= State =======================
   const originalLyrics = "  23456  ";
   const chordData = [
-    { text: "Gm", position: 10 },
+    { text: "Gm", position: 0 },
     { text: "C", position: 7 },
   ];
 
   // Process lyrics and chords before measurement
   const trimmedLyrics = originalLyrics.trimEnd();
-  const trimmedLength = trimmedLyrics.length;
 
-  // Separate chords into positioned and overflow
-  const { positionedChords: chordsToPosition, overflowChords } = useMemo(() => {
+  // Find leading whitespace
+  const leadingWhitespaceMatch = originalLyrics.match(/^(\s*)/);
+  const leadingWhitespaceCount = leadingWhitespaceMatch
+    ? leadingWhitespaceMatch[1].length
+    : 0;
+
+  // Separate chords into pre-line, positioned, and overflow
+  const {
+    preLineChords,
+    positionedChords: chordsToPosition,
+    overflowChords,
+  } = useMemo(() => {
+    const preLine: typeof chordData = [];
     const positioned: typeof chordData = [];
     const overflow: typeof chordData = [];
 
     chordData.forEach((chord) => {
-      if (chord.position < trimmedLength) {
-        positioned.push(chord);
+      if (chord.position < leadingWhitespaceCount) {
+        // Chord is above leading whitespace
+        preLine.push(chord);
       } else {
-        overflow.push(chord);
+        // Adjust position by removing leading whitespace offset
+        const adjustedChord = {
+          ...chord,
+          position: chord.position - leadingWhitespaceCount,
+        };
+
+        const trimmedLength = trimmedLyrics.length - leadingWhitespaceCount;
+        if (adjustedChord.position < trimmedLength) {
+          positioned.push(adjustedChord);
+        } else {
+          overflow.push(adjustedChord);
+        }
       }
     });
 
-    // Sort positioned chords by position
+    // Sort all arrays by position
+    preLine.sort((a, b) => a.position - b.position);
     positioned.sort((a, b) => a.position - b.position);
-
-    // Sort overflow chords by position
     overflow.sort((a, b) => a.position - b.position);
 
-    return { positionedChords: positioned, overflowChords: overflow };
-  }, [trimmedLength]);
+    return {
+      preLineChords: preLine,
+      positionedChords: positioned,
+      overflowChords: overflow,
+    };
+  }, [leadingWhitespaceCount, trimmedLyrics.length]);
+
+  // Final lyrics after trimming both leading and trailing whitespace
+  const finalLyrics = trimmedLyrics.trim();
 
   const [characterMetrics, setCharacterMetrics] = useState<CharacterMetrics[]>(
     []
@@ -116,7 +144,7 @@ const ChordVisualizer = () => {
 
             {/* Lyrics with individual character measurement */}
             <View style={styles.lyricsContainer}>
-              {trimmedLyrics.split("").map((char, index) => (
+              {finalLyrics.split("").map((char, index) => (
                 <Text
                   key={index}
                   style={styles.lyricsChar}
@@ -128,7 +156,7 @@ const ChordVisualizer = () => {
 
                       // Check if measurement is complete
                       const isComplete =
-                        newMetrics.length === trimmedLyrics.length &&
+                        newMetrics.length === finalLyrics.length &&
                         newMetrics.every((m) => m && m.x !== undefined);
                       if (isComplete && !measurementComplete) {
                         setMeasurementComplete(true);
@@ -142,6 +170,20 @@ const ChordVisualizer = () => {
                 </Text>
               ))}
             </View>
+
+            {/* Pre-line chords displayed as sequence */}
+            {preLineChords.length > 0 && (
+              <View style={styles.preLineContainer}>
+                <Text style={styles.preLineLabel}>Pre-line chords:</Text>
+                <View style={styles.preLineChords}>
+                  {preLineChords.map((chord, index) => (
+                    <View key={`preline-${index}`} style={styles.preLineChord}>
+                      <Text style={styles.preLineChordText}>{chord.text}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {/* Overflow chords displayed as sequence */}
             {overflowChords.length > 0 && (
@@ -305,6 +347,38 @@ const styles = StyleSheet.create({
   },
   overflowChordText: {
     color: "#D1D5DB",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  preLineContainer: {
+    marginBottom: 20,
+    padding: 12,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#3B82F6",
+  },
+  preLineLabel: {
+    color: "#60A5FA",
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 8,
+  },
+  preLineChords: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  preLineChord: {
+    backgroundColor: "rgba(59, 130, 246, 0.2)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "#60A5FA",
+  },
+  preLineChordText: {
+    color: "#93C5FD",
     fontSize: 12,
     fontWeight: "600",
   },
