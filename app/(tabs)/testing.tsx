@@ -20,8 +20,37 @@ interface PositionedChord {
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= State =======================
-  const lyrics = "MMMiii";
-  const chordData = [{ text: "iiii", position: 1.5 }];
+  const originalLyrics = "  23456  ";
+  const chordData = [
+    { text: "Gm", position: 10 },
+    { text: "C", position: 7 },
+  ];
+
+  // Process lyrics and chords before measurement
+  const trimmedLyrics = originalLyrics.trimEnd();
+  const trimmedLength = trimmedLyrics.length;
+
+  // Separate chords into positioned and overflow
+  const { positionedChords: chordsToPosition, overflowChords } = useMemo(() => {
+    const positioned: typeof chordData = [];
+    const overflow: typeof chordData = [];
+
+    chordData.forEach((chord) => {
+      if (chord.position < trimmedLength) {
+        positioned.push(chord);
+      } else {
+        overflow.push(chord);
+      }
+    });
+
+    // Sort positioned chords by position
+    positioned.sort((a, b) => a.position - b.position);
+
+    // Sort overflow chords by position
+    overflow.sort((a, b) => a.position - b.position);
+
+    return { positionedChords: positioned, overflowChords: overflow };
+  }, [trimmedLength]);
 
   const [characterMetrics, setCharacterMetrics] = useState<CharacterMetrics[]>(
     []
@@ -33,7 +62,7 @@ const ChordVisualizer = () => {
   const positionedChords = useMemo(() => {
     if (characterMetrics.length === 0) return [];
 
-    return chordData.map((chord) => {
+    return chordsToPosition.map((chord) => {
       const pos = chord.position;
       const charIndex = Math.floor(pos);
 
@@ -47,7 +76,7 @@ const ChordVisualizer = () => {
       }
       return { text: chord.text, x: 0 };
     });
-  }, [characterMetrics]);
+  }, [characterMetrics, chordsToPosition]);
 
   // ======================= Render =======================
   return (
@@ -87,7 +116,7 @@ const ChordVisualizer = () => {
 
             {/* Lyrics with individual character measurement */}
             <View style={styles.lyricsContainer}>
-              {lyrics.split("").map((char, index) => (
+              {trimmedLyrics.split("").map((char, index) => (
                 <Text
                   key={index}
                   style={styles.lyricsChar}
@@ -99,7 +128,7 @@ const ChordVisualizer = () => {
 
                       // Check if measurement is complete
                       const isComplete =
-                        newMetrics.length === lyrics.length &&
+                        newMetrics.length === trimmedLyrics.length &&
                         newMetrics.every((m) => m && m.x !== undefined);
                       if (isComplete && !measurementComplete) {
                         setMeasurementComplete(true);
@@ -113,6 +142,23 @@ const ChordVisualizer = () => {
                 </Text>
               ))}
             </View>
+
+            {/* Overflow chords displayed as sequence */}
+            {overflowChords.length > 0 && (
+              <View style={styles.overflowContainer}>
+                <Text style={styles.overflowLabel}>Overflow chords:</Text>
+                <View style={styles.overflowChords}>
+                  {overflowChords.map((chord, index) => (
+                    <View
+                      key={`overflow-${index}`}
+                      style={styles.overflowChord}
+                    >
+                      <Text style={styles.overflowChordText}>{chord.text}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {/* Debug: Show chord position markers */}
             {showDebug &&
@@ -229,6 +275,38 @@ const styles = StyleSheet.create({
     opacity: 0.8,
     zIndex: 5,
     transform: [{ translateX: -1 }],
+  },
+  overflowContainer: {
+    marginTop: 20,
+    padding: 12,
+    backgroundColor: "rgba(156, 163, 175, 0.1)",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#6B7280",
+  },
+  overflowLabel: {
+    color: "#9CA3AF",
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 8,
+  },
+  overflowChords: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  overflowChord: {
+    backgroundColor: "rgba(156, 163, 175, 0.2)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "#9CA3AF",
+  },
+  overflowChordText: {
+    color: "#D1D5DB",
+    fontSize: 12,
+    fontWeight: "600",
   },
 });
 
