@@ -16,6 +16,7 @@ const MAPPING = {
   magnifyingglass: "search",
   "person.fill": "person",
   "books.vertical.fill": "library-books",
+  "flask.fill": "science",
 } as Partial<
   Record<
     import("expo-symbols").SymbolViewProps["name"],
