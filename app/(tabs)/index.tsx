@@ -193,20 +193,20 @@ const ItunesTestSection = () => {
       const songs = await itunesService.findSimilarSongs(
         "Bohemian Rhapsody",
         "Queen",
-        5,
+        5
       );
       setResults(songs);
       if (songs.length > 0) {
         const songList = songs
           .map(
             (song: any, index: number) =>
-              `${index + 1}. ${song.trackName} by ${song.artistName}`,
+              `${index + 1}. ${song.trackName} by ${song.artistName}`
           )
           .join("\n");
         Alert.alert(
           "iTunes Results",
           `Top results for Bohemian Rhapsody by Queen:\n\n${songList}`,
-          [{ text: "OK" }],
+          [{ text: "OK" }]
         );
       } else {
         Alert.alert("No Results", "No songs found.");
@@ -215,7 +215,7 @@ const ItunesTestSection = () => {
       console.error("iTunes test error:", error);
       Alert.alert(
         "Error",
-        error instanceof Error ? error.message : "Failed to search iTunes",
+        error instanceof Error ? error.message : "Failed to search iTunes"
       );
     } finally {
       setIsLoading(false);
@@ -243,7 +243,7 @@ const ItunesTestSection = () => {
 };
 
 const CHARTS = [
-  { title: "Top 50 Global - Last.fm" },
+  { title: "Top 50 Global - Last.fm", tag: undefined },
   { title: "Top 50 Rock - Last.fm", tag: "rock" },
   { title: "Top 50 Acoustic - Last.fm", tag: "acoustic" },
   { title: "Top 50 Hip-Hop - Last.fm", tag: "hip-hop" },
@@ -299,7 +299,6 @@ export default function HomeScreen() {
 }
 
 // ======================= Styles =======================
-
 const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: "row",
