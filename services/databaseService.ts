@@ -395,9 +395,9 @@ export class DatabaseService {
         song_name: song.song_name || "Unknown Song",
         artist_name: song.artist_name || "Unknown Artist",
         tab_url: song.tab_url || "",
-        preview: song.preview,
-        votes: song.votes,
         addedAt: new Date(),
+        ...(song.preview && { preview: song.preview }),
+        ...(song.votes !== undefined && { votes: song.votes }),
       };
 
       await updateDoc(playlistRef, {

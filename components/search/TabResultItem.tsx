@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Audio } from "expo-av";
+import { useAudioPlayer } from "expo-audio";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -68,9 +68,9 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
   const [addButtonPressed, setAddButtonPressed] = useState(false);
   const [localIsLiked, setLocalIsLiked] = useState(isLiked);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [sound, setSound] = useState<Audio.Sound | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const audioPlayer = useAudioPlayer(item.preview || "");
+  const [isPlaying, setIsPlaying] = useState(false);
 
   // Update local state when the prop changes
   React.useEffect(() => {
@@ -135,18 +135,12 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     if (!item.preview) return;
     try {
       if (isPlaying) {
-        await sound?.pauseAsync();
+        audioPlayer.pause();
         setIsPlaying(false);
       } else {
         setIsPreviewLoading(true);
-        if (sound) {
-          await sound.unloadAsync();
-        }
-        const { sound: newSound } = await Audio.Sound.createAsync(
-          { uri: item.preview },
-          { shouldPlay: true }
-        );
-        setSound(newSound);
+        await audioPlayer.replace(item.preview);
+        audioPlayer.play();
         setIsPlaying(true);
       }
     } catch (err) {
@@ -154,15 +148,13 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
     } finally {
       setIsPreviewLoading(false);
     }
-  }, [item.preview, isPlaying, sound]);
+  }, [item.preview, isPlaying, audioPlayer]);
 
   useEffect(() => {
     return () => {
-      if (sound) {
-        sound.unloadAsync();
-      }
+      // Cleanup handled automatically by expo-audio
     };
-  }, [sound]);
+  }, []);
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -203,7 +195,11 @@ export const TabResultItem: React.FC<TabResultItemProps> = ({
           {isPreviewLoading ? (
             <ActivityIndicator size="small" color="#999" />
           ) : (
-            <Ionicons name={isPlaying ? "pause" : "play"} size={24} color="#999" />
+            <Ionicons
+              name={isPlaying ? "pause" : "play"}
+              size={24}
+              color="#999"
+            />
           )}
         </TouchableOpacity>
         <TouchableOpacity
