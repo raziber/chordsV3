@@ -561,8 +561,20 @@ const ChordVisualizer = () => {
   );
 };
 
+// ======================= Style Constants =======================
+const CHORD_FONT_SIZE = 14;
+const LYRICS_FONT_SIZE = 22;
+const CHORD_VERTICAL_PADDING = 2;
+const CHORD_TO_LYRICS_TOP_SPACING = 2;
+const SPACING_ABOVE_CHORD = 5;
+
+// Calculate derived constants
+const CHORD_CONTAINER_HEIGHT = CHORD_FONT_SIZE + CHORD_VERTICAL_PADDING * 2;
+const LINE_TOP_PADDING = CHORD_CONTAINER_HEIGHT + CHORD_TO_LYRICS_TOP_SPACING;
+
 // ======================= Styles =======================
 const styles = StyleSheet.create({
+  // ======================= Page Setup =======================
   container: {
     flex: 1,
     backgroundColor: "#111827",
@@ -584,29 +596,15 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderColor: "#00ff6eff",
   },
-  debugToggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "center",
-    gap: 8,
-    marginHorizontal: 48,
-    marginBottom: 24,
-    borderWidth: 0,
-    borderColor: "#4900d0ff",
-  },
-  debugLabel: {
-    color: "#9CA3AF",
-    fontSize: 16,
-    borderWidth: 0,
-    borderColor: "#00ff6eff",
-  },
   visualization: {
     position: "relative",
-    marginLeft: 4,
-    marginRight: 4,
+    marginLeft: 8,
+    marginRight: 8,
     borderWidth: 0,
     borderColor: "#ffffffff",
   },
+
+  // ======================= Measurement & Layout =======================
   measurementContainer: {
     marginBottom: 20,
     padding: 12,
@@ -631,33 +629,23 @@ const styles = StyleSheet.create({
     borderColor: "#eeff00ff",
     borderWidth: 0,
   },
+
+  // ======================= Line Layout =======================
   lineContainer: {
     position: "relative",
     borderWidth: 0,
     borderColor: "#6B7280",
   },
   lineContainerWithChords: {
-    paddingTop: 20,
-    marginTop: 5,
+    paddingTop: LINE_TOP_PADDING,
+    marginTop: SPACING_ABOVE_CHORD,
   },
   lineWordsContainer: {
     flexDirection: "row",
     flexWrap: "nowrap",
   },
-  lineMarker: {
-    position: "absolute",
-    top: -10,
-    left: 0,
-    backgroundColor: "rgba(34, 197, 94, 0.2)",
-    paddingHorizontal: 4,
-    paddingVertical: 2,
-    borderRadius: 2,
-  },
-  lineMarkerText: {
-    color: "#22C55E",
-    fontSize: 10,
-    fontWeight: "600",
-  },
+
+  // ======================= Lyrics Content =======================
   lyricsContainer: {
     flexDirection: "row",
     position: "relative",
@@ -672,16 +660,17 @@ const styles = StyleSheet.create({
   },
   lyricsChar: {
     color: "#F3F4F6",
-    fontSize: 22,
+    fontSize: LYRICS_FONT_SIZE,
     letterSpacing: 1,
-    lineHeight: 34,
   },
+
+  // ======================= Chord Display =======================
   chord: {
     position: "absolute",
     top: 0,
     backgroundColor: "rgba(248, 113, 113, 0.2)",
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: CHORD_VERTICAL_PADDING,
     borderRadius: 4,
     alignItems: "center",
     transform: [{ translateX: "-50%" }],
@@ -689,36 +678,44 @@ const styles = StyleSheet.create({
   chordText: {
     color: "#F87171",
     fontWeight: "bold",
-    fontSize: 14,
+    fontSize: CHORD_FONT_SIZE,
   },
-  charMarker: {
-    position: "absolute",
-    top: -5,
-    width: 0.5,
-    height: 40,
-    backgroundColor: "#10B981",
-    opacity: 0.7,
-    transform: [{ translateX: -0.25 }],
+
+  // ======================= Pre-line Chords =======================
+  preLineContainer: {
+    marginBottom: 20,
+    padding: 12,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#3B82F6",
   },
-  wordMarker: {
-    position: "absolute",
-    top: -5,
-    width: 1,
-    height: 40,
-    backgroundColor: "#10B981",
-    opacity: 0.7,
-    transform: [{ translateX: -0.5 }],
+  preLineLabel: {
+    color: "#60A5FA",
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 8,
   },
-  chordPositionMarker: {
-    position: "absolute",
-    top: -10,
-    width: 2,
-    height: 50,
-    backgroundColor: "#FF6B6B",
-    opacity: 0.8,
-    zIndex: 5,
-    transform: [{ translateX: -1 }],
+  preLineChords: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
   },
+  preLineChord: {
+    backgroundColor: "rgba(59, 130, 246, 0.2)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "#60A5FA",
+  },
+  preLineChordText: {
+    color: "#93C5FD",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  // ======================= Overflow Chords =======================
   overflowContainer: {
     marginTop: 20,
     padding: 12,
@@ -751,37 +748,67 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
-  preLineContainer: {
-    marginBottom: 20,
-    padding: 12,
-    backgroundColor: "rgba(59, 130, 246, 0.1)",
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: "#3B82F6",
-  },
-  preLineLabel: {
-    color: "#60A5FA",
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  preLineChords: {
+
+  // ======================= Debug Controls =======================
+  debugToggle: {
     flexDirection: "row",
-    flexWrap: "wrap",
+    alignItems: "center",
+    alignSelf: "center",
     gap: 8,
+    marginHorizontal: 48,
+    marginBottom: 24,
+    borderWidth: 0,
+    borderColor: "#4900d0ff",
   },
-  preLineChord: {
-    backgroundColor: "rgba(59, 130, 246, 0.2)",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "#60A5FA",
+  debugLabel: {
+    color: "#9CA3AF",
+    fontSize: 16,
+    borderWidth: 0,
+    borderColor: "#00ff6eff",
   },
-  preLineChordText: {
-    color: "#93C5FD",
-    fontSize: 12,
+
+  // ======================= Debug Markers =======================
+  lineMarker: {
+    position: "absolute",
+    top: -10,
+    left: 0,
+    backgroundColor: "rgba(34, 197, 94, 0.2)",
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 2,
+  },
+  lineMarkerText: {
+    color: "#22C55E",
+    fontSize: 10,
     fontWeight: "600",
+  },
+  charMarker: {
+    position: "absolute",
+    top: -5,
+    width: 0.5,
+    height: 40,
+    backgroundColor: "#10B981",
+    opacity: 0.7,
+    transform: [{ translateX: -0.25 }],
+  },
+  wordMarker: {
+    position: "absolute",
+    top: -5,
+    width: 1,
+    height: 40,
+    backgroundColor: "#10B981",
+    opacity: 0.7,
+    transform: [{ translateX: -0.5 }],
+  },
+  chordPositionMarker: {
+    position: "absolute",
+    top: -10,
+    width: 2,
+    height: 50,
+    backgroundColor: "#FF6B6B",
+    opacity: 0.8,
+    zIndex: 5,
+    transform: [{ translateX: -1 }],
   },
 });
 
