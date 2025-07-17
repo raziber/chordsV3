@@ -30,8 +30,28 @@ interface RelativeCharacterMetrics {
   width: number;
 }
 
+interface LineBreakInfo {
+  lineIndex: number;
+  wordStartIndex: number;
+  wordEndIndex: number;
+  charStartIndex: number;
+  charEndIndex: number;
+  y: number;
+  height: number;
+}
+
+interface LineCharacterMetrics {
+  charIndex: number;
+  lineIndex: number;
+  positionInLine: number;
+  x: number;
+  y: number;
+  width: number;
+}
+
 interface PositionedChord {
   text: string;
+  lineIndex: number;
   x: number;
 }
 
@@ -39,11 +59,13 @@ interface PositionedChord {
 const ChordVisualizer = () => {
   // ======================= State =======================
   const originalLyrics =
-    "MMMMMMMMMMMMMMM MMMMMMMMMMMMM iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii";
+    "  abcdef ghij klm nopqr stu vwxyz ABC DEF GHI JKLM NOPQRS TUVWX YZ iiiiiiiiiii iii iiii iii iiiiii iii iii iiiiii";
+  // const originalLyrics = "רזי ברג";
   const chordData = [
     { text: "Gm", position: 0 },
-    { text: "C", position: 79 },
-    { text: "A", position: 3 },
+    { text: "C", position: 51 },
+    { text: "Am", position: 8 },
+    { text: "A", position: 74 },
   ];
 
   // Process lyrics and chords before measurement
@@ -138,34 +160,121 @@ const ChordVisualizer = () => {
   const [relativeCharMetrics, setRelativeCharMetrics] = useState<
     Map<number, RelativeCharacterMetrics>
   >(new Map());
-  const [characterMetrics, setCharacterMetrics] = useState<CharacterMetrics[]>(
-    []
-  );
+  const [lineBreaks, setLineBreaks] = useState<LineBreakInfo[]>([]);
+  const [lineCharMetrics, setLineCharMetrics] = useState<
+    LineCharacterMetrics[]
+  >([]);
   const [measurementComplete, setMeasurementComplete] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
 
-  // Update character positions when word metrics change
+  // ======================= Line Break Detection =======================
+  const detectedLines = useMemo(() => {
+    if (wordMetrics.length === 0) return [];
+
+    const lines: LineBreakInfo[] = [];
+    let currentLineWords: WordMetrics[] = [];
+    let currentY = -1;
+
+    wordMetrics.forEach((word, index) => {
+      // Check if this word is on a new line
+      if (currentY === -1 || Math.abs(word.y - currentY) > 5) {
+        // Start new line
+        if (currentLineWords.length > 0) {
+          // Finalize previous line
+          const firstWord = currentLineWords[0];
+          const lastWord = currentLineWords[currentLineWords.length - 1];
+          lines.push({
+            lineIndex: lines.length,
+            wordStartIndex: firstWord.wordIndex,
+            wordEndIndex: lastWord.wordIndex,
+            charStartIndex: firstWord.charStartIndex,
+            charEndIndex: lastWord.charEndIndex,
+            y: currentY,
+            height: firstWord.height,
+          });
+        }
+
+        currentLineWords = [word];
+        currentY = word.y;
+      } else {
+        // Same line
+        currentLineWords.push(word);
+      }
+    });
+
+    // Don't forget the last line
+    if (currentLineWords.length > 0) {
+      const firstWord = currentLineWords[0];
+      const lastWord = currentLineWords[currentLineWords.length - 1];
+      lines.push({
+        lineIndex: lines.length,
+        wordStartIndex: firstWord.wordIndex,
+        wordEndIndex: lastWord.wordIndex,
+        charStartIndex: firstWord.charStartIndex,
+        charEndIndex: lastWord.charEndIndex,
+        y: currentY,
+        height: firstWord.height,
+      });
+    }
+
+    return lines;
+  }, [wordMetrics]);
+
+  // Update line breaks when detected lines change
   useEffect(() => {
-    if (wordMetrics.length > 0 && relativeCharMetrics.size > 0) {
-      const absoluteCharMetrics: CharacterMetrics[] = [];
+    setLineBreaks(detectedLines);
+  }, [detectedLines]);
+
+  // ======================= Line-based Character Metrics =======================
+  useEffect(() => {
+    if (
+      wordMetrics.length > 0 &&
+      relativeCharMetrics.size > 0 &&
+      lineBreaks.length > 0
+    ) {
+      const lineBasedCharMetrics: LineCharacterMetrics[] = [];
 
       relativeCharMetrics.forEach((relativeMetric) => {
         const wordMetric = wordMetrics[relativeMetric.wordIndex];
-        if (wordMetric) {
-          absoluteCharMetrics.push({
+        if (!wordMetric) return;
+
+        // Find which line this character belongs to
+        const line = lineBreaks.find(
+          (line) =>
+            relativeMetric.charIndex >= line.charStartIndex &&
+            relativeMetric.charIndex <= line.charEndIndex
+        );
+
+        if (line) {
+          // Calculate position relative to line start
+          const positionInLine = relativeMetric.charIndex - line.charStartIndex;
+
+          // Find the first word of this line to get the line's starting X offset
+          const firstWordOfLine = wordMetrics.find(
+            (w) => w.wordIndex === line.wordStartIndex
+          );
+          const lineStartX = firstWordOfLine ? firstWordOfLine.x : 0;
+
+          // Calculate character X position relative to the line start
+          const absoluteCharX = wordMetric.x + relativeMetric.relativeX;
+          const lineRelativeCharX = absoluteCharX - lineStartX;
+
+          lineBasedCharMetrics.push({
             charIndex: relativeMetric.charIndex,
-            x: wordMetric.x + relativeMetric.relativeX,
+            lineIndex: line.lineIndex,
+            positionInLine,
+            x: lineRelativeCharX,
             y: wordMetric.y,
             width: relativeMetric.width,
           });
         }
       });
 
-      setCharacterMetrics(absoluteCharMetrics);
+      setLineCharMetrics(lineBasedCharMetrics);
     }
-  }, [wordMetrics, relativeCharMetrics]);
+  }, [wordMetrics, relativeCharMetrics, lineBreaks]);
 
-  // Update measurement completion based on both word and character metrics
+  // Update measurement completion based on word metrics and line detection
   useEffect(() => {
     const wordsComplete =
       wordMetrics.length === wordsWithSpaces.length &&
@@ -176,40 +285,49 @@ const ChordVisualizer = () => {
       0
     );
     const charsComplete = relativeCharMetrics.size >= expectedCharCount;
+    const linesDetected = lineBreaks.length > 0;
 
     console.log("Measurement status:", {
       wordsComplete,
       charsComplete,
+      linesDetected,
       wordMetricsLength: wordMetrics.length,
       expectedWords: wordsWithSpaces.length,
       relativeCharMetricsSize: relativeCharMetrics.size,
-      finalCharMetricsLength: characterMetrics.length,
+      lineCharMetricsLength: lineCharMetrics.length,
+      lineBreaksLength: lineBreaks.length,
       expectedCharCount,
       measurementComplete,
     });
 
-    if (wordsComplete && charsComplete && !measurementComplete) {
+    if (
+      wordsComplete &&
+      charsComplete &&
+      linesDetected &&
+      !measurementComplete
+    ) {
       console.log("Setting measurement complete to true");
       setMeasurementComplete(true);
     }
   }, [
     wordMetrics,
     relativeCharMetrics,
-    characterMetrics,
+    lineCharMetrics,
+    lineBreaks,
     wordsWithSpaces,
     measurementComplete,
   ]);
 
   // ======================= Positioned Chords =======================
   const positionedChords = useMemo(() => {
-    if (characterMetrics.length === 0) return [];
+    if (lineCharMetrics.length === 0) return [];
 
     return chordsToPosition.map((chord) => {
       const pos = chord.position;
       const charIndex = Math.floor(pos);
 
       // Find the character metric for this position
-      const charMetric = characterMetrics.find(
+      const charMetric = lineCharMetrics.find(
         (char) => char.charIndex === charIndex
       );
 
@@ -219,12 +337,13 @@ const ChordVisualizer = () => {
 
         return {
           text: chord.text,
+          lineIndex: charMetric.lineIndex,
           x: charMetric.x + fractionInChar * charMetric.width,
         };
       }
-      return { text: chord.text, x: 0 };
+      return { text: chord.text, lineIndex: 0, x: 0 };
     });
-  }, [characterMetrics, chordsToPosition]);
+  }, [lineCharMetrics, chordsToPosition]);
 
   // ======================= Render =======================
   return (
@@ -242,30 +361,20 @@ const ChordVisualizer = () => {
           />
           <Text style={styles.debugLabel}>
             Debug Mode {showDebug ? "ON" : "OFF"} - Words: {wordMetrics.length},
-            Chars: {characterMetrics.length} (Rel: {relativeCharMetrics.size}),
-            Complete: {measurementComplete ? "YES" : "NO"}
+            Chars: {lineCharMetrics.length} (Rel: {relativeCharMetrics.size}),
+            Lines: {lineBreaks.length}, Complete:{" "}
+            {measurementComplete ? "YES" : "NO"}
           </Text>
         </View>
 
         <View style={styles.visualization}>
-          {/* Main visualization */}
-          <View style={styles.displayContainer}>
-            {/* Positioned chords */}
-            {positionedChords.map((chord, index) => (
-              <View
-                key={index}
-                style={[
-                  styles.chord,
-                  {
-                    left: chord.x,
-                  },
-                ]}
-              >
-                <Text style={styles.chordText}>{chord.text}</Text>
-              </View>
-            ))}
-
-            {/* Lyrics with individual word and character measurement */}
+          {/* Step 6: Invisible measurement rendering with wrapping */}
+          <View
+            style={[styles.measurementContainer, !showDebug && styles.hidden]}
+          >
+            <Text style={styles.measurementLabel}>
+              Measurement (with wrapping):
+            </Text>
             <View style={styles.lyricsContainer}>
               {wordsWithSpaces.map((wordData, index) => (
                 <View
@@ -325,51 +434,109 @@ const ChordVisualizer = () => {
                 </View>
               ))}
             </View>
-
-            {/* Debug: Show chord position markers */}
-            {showDebug &&
-              positionedChords.map((chord, index) => (
-                <View
-                  key={`chord-marker-${index}`}
-                  style={[
-                    styles.chordPositionMarker,
-                    {
-                      left: chord.x,
-                    },
-                  ]}
-                />
-              ))}
-
-            {/* Debug: Word start position markers */}
-            {showDebug &&
-              wordMetrics.map((metric, index) => (
-                <View
-                  key={`word-marker-${index}`}
-                  style={[
-                    styles.wordMarker,
-                    {
-                      left: metric.x,
-                      top: metric.y - 5, // Position marker relative to the word's line
-                    },
-                  ]}
-                />
-              ))}
-
-            {/* Debug: Character start position markers */}
-            {showDebug &&
-              characterMetrics.map((charMetric) => (
-                <View
-                  key={`char-marker-${charMetric.charIndex}`}
-                  style={[
-                    styles.charMarker,
-                    {
-                      left: charMetric.x,
-                      top: charMetric.y - 5, // Position marker relative to the character's line
-                    },
-                  ]}
-                />
-              ))}
           </View>
+
+          {/* Step 10: Manual line-based rendering */}
+          {measurementComplete && (
+            <View style={styles.displayContainer}>
+              {lineBreaks.map((line) => {
+                // Get chords for this line
+                const chordsForLine = positionedChords.filter(
+                  (chord) => chord.lineIndex === line.lineIndex
+                );
+
+                // Get words for this line
+                const wordsForLine = wordsWithSpaces.slice(
+                  line.wordStartIndex,
+                  line.wordEndIndex + 1
+                );
+
+                return (
+                  <View key={line.lineIndex} style={styles.lineContainer}>
+                    {/* Chords for this line */}
+                    {chordsForLine.map((chord, chordIndex) => (
+                      <View
+                        key={`chord-${line.lineIndex}-${chordIndex}`}
+                        style={[
+                          styles.chord,
+                          {
+                            left: chord.x,
+                          },
+                        ]}
+                      >
+                        <Text style={styles.chordText}>{chord.text}</Text>
+                      </View>
+                    ))}
+
+                    {/* Debug: Chord position markers for this line */}
+                    {showDebug &&
+                      chordsForLine.map((chord, chordIndex) => (
+                        <View
+                          key={`chord-marker-${line.lineIndex}-${chordIndex}`}
+                          style={[
+                            styles.chordPositionMarker,
+                            {
+                              left: chord.x,
+                              top: -10,
+                            },
+                          ]}
+                        />
+                      ))}
+
+                    {/* Lyrics for this line */}
+                    <View style={styles.lineWordsContainer}>
+                      {wordsForLine.map((wordData, wordIndex) => (
+                        <View
+                          key={`line-${line.lineIndex}-word-${wordIndex}`}
+                          style={styles.characterContainer}
+                        >
+                          {wordData.word.split("").map((char, charIndex) => (
+                            <Text
+                              key={`line-${line.lineIndex}-word-${wordIndex}-char-${charIndex}`}
+                              style={styles.lyricsChar}
+                            >
+                              {char}
+                            </Text>
+                          ))}
+                        </View>
+                      ))}
+                    </View>
+
+                    {/* Debug: Character position markers for this line */}
+                    {showDebug &&
+                      lineCharMetrics
+                        .filter(
+                          (charMetric) =>
+                            charMetric.lineIndex === line.lineIndex
+                        )
+                        .map((charMetric) => (
+                          <View
+                            key={`char-marker-${charMetric.charIndex}`}
+                            style={[
+                              styles.charMarker,
+                              {
+                                left: charMetric.x,
+                                top: -5,
+                              },
+                            ]}
+                          />
+                        ))}
+
+                    {/* Debug: Line boundary marker */}
+                    {showDebug && (
+                      <View style={styles.lineMarker}>
+                        <Text style={styles.lineMarkerText}>
+                          Line {line.lineIndex} (chars{" "}
+                          {line.charStartIndex + leadingWhitespaceCount}-
+                          {line.charEndIndex + leadingWhitespaceCount})
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
+            </View>
+          )}
 
           {/* Pre-line chords displayed as sequence */}
           {preLineChords.length > 0 && (
@@ -443,14 +610,57 @@ const styles = StyleSheet.create({
   },
   visualization: {
     position: "relative",
-    paddingTop: 40,
     borderWidth: 1,
     borderColor: "#ffffffff",
+  },
+  measurementContainer: {
+    marginBottom: 20,
+    padding: 12,
+    backgroundColor: "rgba(59, 130, 246, 0.1)",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#3B82F6",
+  },
+  hidden: {
+    opacity: 0,
+    position: "absolute",
+    zIndex: -1,
+  },
+  measurementLabel: {
+    color: "#60A5FA",
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 8,
   },
   displayContainer: {
     position: "relative",
     borderColor: "#eeff00ff",
-    borderWidth: 1,
+    borderWidth: 0,
+  },
+  lineContainer: {
+    position: "relative",
+    paddingTop: 20,
+    marginTop: 5,
+    borderWidth: 0,
+    borderColor: "#6B7280",
+  },
+  lineWordsContainer: {
+    flexDirection: "row",
+    flexWrap: "nowrap",
+  },
+  lineMarker: {
+    position: "absolute",
+    top: -10,
+    left: 0,
+    backgroundColor: "rgba(34, 197, 94, 0.2)",
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 2,
+  },
+  lineMarkerText: {
+    color: "#22C55E",
+    fontSize: 10,
+    fontWeight: "600",
   },
   lyricsContainer: {
     flexDirection: "row",
@@ -472,7 +682,7 @@ const styles = StyleSheet.create({
   },
   chord: {
     position: "absolute",
-    top: -30,
+    top: 0,
     backgroundColor: "rgba(248, 113, 113, 0.2)",
     paddingHorizontal: 6,
     paddingVertical: 2,
