@@ -287,19 +287,6 @@ const ChordVisualizer = () => {
     const charsComplete = relativeCharMetrics.size >= expectedCharCount;
     const linesDetected = lineBreaks.length > 0;
 
-    console.log("Measurement status:", {
-      wordsComplete,
-      charsComplete,
-      linesDetected,
-      wordMetricsLength: wordMetrics.length,
-      expectedWords: wordsWithSpaces.length,
-      relativeCharMetricsSize: relativeCharMetrics.size,
-      lineCharMetricsLength: lineCharMetrics.length,
-      lineBreaksLength: lineBreaks.length,
-      expectedCharCount,
-      measurementComplete,
-    });
-
     if (
       wordsComplete &&
       charsComplete &&
@@ -418,10 +405,6 @@ const ChordVisualizer = () => {
                               relativeX: x,
                               width,
                             });
-
-                            console.log(
-                              `Character ${absoluteCharIndex} (${char}) measured relative x:${x}, width:${width} in word ${index}`
-                            );
 
                             return newMap;
                           });
