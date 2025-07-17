@@ -59,13 +59,22 @@ interface PositionedChord {
 const ChordVisualizer = () => {
   // ======================= State =======================
   const originalLyrics =
-    "  abcdef ghij klm nopqr stu vwxyz ABC DEF GHI JKLM NOPQRS TUVWX YZ iiiiiiiiiii iii iiii iii iiiiii iii iii iiiiii";
+    "Wise men say, only fools rush in But I can't help falling in love with you Like a river flows surely to the sea";
   // const originalLyrics = "רזי ברג";
   const chordData = [
-    { text: "Gm", position: 0 },
-    { text: "C", position: 51 },
-    { text: "Am", position: 8 },
-    { text: "A", position: 20 },
+    { text: "C", position: 0.5 },
+    { text: "Em", position: 5.5 },
+    { text: "Am", position: 9.5 },
+    { text: "F", position: 20 },
+    { text: "C", position: 25.5 },
+    { text: "G", position: 30.5 },
+    { text: "F", position: 38 },
+    { text: "G", position: 41.5 },
+    { text: "Am", position: 47.5 },
+    { text: "F", position: 52.5 },
+    { text: "C", position: 63.5 },
+    { text: "G", position: 68.5 },
+    { text: "C", position: 71.5 },
   ];
 
   // Process lyrics and chords before measurement
@@ -564,9 +573,11 @@ const ChordVisualizer = () => {
 // ======================= Style Constants =======================
 const CHORD_FONT_SIZE = 14;
 const LYRICS_FONT_SIZE = 22;
-const CHORD_VERTICAL_PADDING = 2;
 const CHORD_TO_LYRICS_TOP_SPACING = 2;
 const SPACING_ABOVE_CHORD = 5;
+const CHORD_VERTICAL_PADDING = 2;
+const CHORD_HORIZONTAL_PADDING = 6;
+const CHORD_CONTAINER_RADIUS = 4;
 
 // Calculate derived constants
 const CHORD_CONTAINER_HEIGHT = CHORD_FONT_SIZE + CHORD_VERTICAL_PADDING * 2;
@@ -669,9 +680,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     backgroundColor: "rgba(248, 113, 113, 0.2)",
-    paddingHorizontal: 6,
+    paddingHorizontal: CHORD_HORIZONTAL_PADDING,
     paddingVertical: CHORD_VERTICAL_PADDING,
-    borderRadius: 4,
+    borderRadius: CHORD_CONTAINER_RADIUS,
     alignItems: "center",
     transform: [{ translateX: "-50%" }],
   },
@@ -703,15 +714,15 @@ const styles = StyleSheet.create({
   },
   preLineChord: {
     backgroundColor: "rgba(59, 130, 246, 0.2)",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
+    paddingHorizontal: CHORD_HORIZONTAL_PADDING,
+    paddingVertical: CHORD_VERTICAL_PADDING,
+    borderRadius: CHORD_CONTAINER_RADIUS,
     borderWidth: 1,
     borderColor: "#60A5FA",
   },
   preLineChordText: {
     color: "#93C5FD",
-    fontSize: 12,
+    fontSize: CHORD_FONT_SIZE,
     fontWeight: "600",
   },
 
@@ -737,9 +748,9 @@ const styles = StyleSheet.create({
   },
   overflowChord: {
     backgroundColor: "rgba(156, 163, 175, 0.2)",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
+    paddingHorizontal: CHORD_HORIZONTAL_PADDING,
+    paddingVertical: CHORD_VERTICAL_PADDING,
+    borderRadius: CHORD_CONTAINER_RADIUS,
     borderWidth: 1,
     borderColor: "#9CA3AF",
   },
