@@ -17,7 +17,8 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.raziber.chordsV3"
+      "package": "com.raziber.chordsV3",
+      "googleServicesFile": "android/app/google-services.json"
     },
     "web": {
       "bundler": "metro",
