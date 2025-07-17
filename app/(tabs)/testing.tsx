@@ -65,7 +65,7 @@ const ChordVisualizer = () => {
     { text: "Gm", position: 0 },
     { text: "C", position: 51 },
     { text: "Am", position: 8 },
-    { text: "A", position: 74 },
+    { text: "A", position: 20 },
   ];
 
   // Process lyrics and chords before measurement
@@ -435,7 +435,14 @@ const ChordVisualizer = () => {
                 );
 
                 return (
-                  <View key={line.lineIndex} style={styles.lineContainer}>
+                  <View
+                    key={line.lineIndex}
+                    style={[
+                      styles.lineContainer,
+                      chordsForLine.length > 0 &&
+                        styles.lineContainerWithChords,
+                    ]}
+                  >
                     {/* Chords for this line */}
                     {chordsForLine.map((chord, chordIndex) => (
                       <View
@@ -626,10 +633,12 @@ const styles = StyleSheet.create({
   },
   lineContainer: {
     position: "relative",
-    paddingTop: 20,
-    marginTop: 5,
     borderWidth: 0,
     borderColor: "#6B7280",
+  },
+  lineContainerWithChords: {
+    paddingTop: 20,
+    marginTop: 5,
   },
   lineWordsContainer: {
     flexDirection: "row",
