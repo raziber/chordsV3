@@ -11,6 +11,27 @@ import {
   Switch,
   ScrollView,
 } from "react-native";
+import {
+  CHORD_FONT_SIZE,
+  LYRICS_FONT_SIZE,
+  SPACING_ABOVE_CHORD,
+  CHORD_VERTICAL_PADDING,
+  CHORD_HORIZONTAL_PADDING,
+  CHORD_CONTAINER_RADIUS,
+  GAP_BETWEEN_CHORDS,
+  EXTERNAL_CHORDS_HORIZONTAL_MARGIN,
+  LINE_TOP_PADDING,
+  COLORS,
+} from "@/constants/chordVisualizerConstants";
+import {
+  separateChords,
+  splitLyricsIntoWords,
+  calculateChordOffset,
+  calculateDynamicFirstLineInset,
+  calculateExpectedCharCount,
+} from "../../utils/chordVisualizerUtils";
+import { useChordMeasurement } from "@/hooks/useChordMeasurement";
+import { useLineProcessing } from "@/hooks/useLineProcessing";
 
 // ======================= Types =======================
 interface WordMetrics {
@@ -28,38 +49,6 @@ interface RelativeCharacterMetrics {
   wordIndex: number;
   relativeX: number;
   width: number;
-}
-
-interface LineBreakInfo {
-  lineIndex: number;
-  wordStartIndex: number;
-  wordEndIndex: number;
-  charStartIndex: number;
-  charEndIndex: number;
-  y: number;
-  height: number;
-}
-
-interface LineCharacterMetrics {
-  charIndex: number;
-  lineIndex: number;
-  positionInLine: number;
-  x: number;
-  y: number;
-  width: number;
-}
-
-interface PositionedChord {
-  text: string;
-  lineIndex: number;
-  x: number;
-}
-
-interface ChordMetrics {
-  chordIndex: number;
-  text: string;
-  width: number;
-  height: number;
 }
 
 // ======================= Component =======================
@@ -104,40 +93,7 @@ const ChordVisualizer = () => {
     positionedChords: chordsToPosition,
     overflowChords,
   } = useMemo(() => {
-    const preLine: typeof chordData = [];
-    const positioned: typeof chordData = [];
-    const overflow: typeof chordData = [];
-
-    chordData.forEach((chord) => {
-      if (chord.position < leadingWhitespaceCount) {
-        // Chord is above leading whitespace
-        preLine.push(chord);
-      } else {
-        // Adjust position by removing leading whitespace offset
-        const adjustedChord = {
-          ...chord,
-          position: chord.position - leadingWhitespaceCount,
-        };
-
-        const trimmedLength = trimmedLyrics.length - leadingWhitespaceCount;
-        if (adjustedChord.position < trimmedLength) {
-          positioned.push(adjustedChord);
-        } else {
-          overflow.push(adjustedChord);
-        }
-      }
-    });
-
-    // Sort all arrays by position
-    preLine.sort((a, b) => a.position - b.position);
-    positioned.sort((a, b) => a.position - b.position);
-    overflow.sort((a, b) => a.position - b.position);
-
-    return {
-      preLineChords: preLine,
-      positionedChords: positioned,
-      overflowChords: overflow,
-    };
+    return separateChords(chordData, leadingWhitespaceCount, trimmedLyrics);
   }, [leadingWhitespaceCount, trimmedLyrics.length]);
 
   // Final lyrics after trimming both leading and trailing whitespace
@@ -145,80 +101,27 @@ const ChordVisualizer = () => {
 
   // Split lyrics into words while preserving spaces
   const wordsWithSpaces = useMemo(() => {
-    const words: { word: string; charStart: number; charEnd: number }[] = [];
-    let charIndex = 0;
-
-    // Split by spaces but keep track of character positions
-    const parts = finalLyrics.split(/(\s+)/);
-
-    // Group words with their trailing spaces
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i];
-      if (part.length > 0 && !/^\s+$/.test(part)) {
-        // This is a word (not just whitespace)
-        let wordWithSpace = part;
-
-        // Check if next part is whitespace and add it to this word
-        if (i + 1 < parts.length && /^\s+$/.test(parts[i + 1])) {
-          wordWithSpace += parts[i + 1];
-          i++; // Skip the next iteration since we consumed the space
-        }
-
-        words.push({
-          word: wordWithSpace,
-          charStart: charIndex,
-          charEnd: charIndex + wordWithSpace.length - 1,
-        });
-
-        charIndex += wordWithSpace.length;
-      }
-    }
-
-    return words;
+    return splitLyricsIntoWords(finalLyrics);
   }, [finalLyrics]);
 
   const [wordMetrics, setWordMetrics] = useState<WordMetrics[]>([]);
   const [relativeCharMetrics, setRelativeCharMetrics] = useState<
     Map<number, RelativeCharacterMetrics>
   >(new Map());
-  const [lineBreaks, setLineBreaks] = useState<LineBreakInfo[]>([]);
-  const [lineCharMetrics, setLineCharMetrics] = useState<
-    LineCharacterMetrics[]
-  >([]);
   const [measurementComplete, setMeasurementComplete] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
   const [startTime, setStartTime] = useState<number | null>(null);
   const [completionTime, setCompletionTime] = useState<number | null>(null);
 
   // ======================= Chord Measurement =======================
-  const [chordMetrics, setChordMetrics] = useState<ChordMetrics[]>([]);
-  const [chordMeasurementComplete, setChordMeasurementComplete] =
-    useState(false);
-  const [overflowChordMetrics, setOverflowChordMetrics] = useState<
-    ChordMetrics[]
-  >([]);
-  const [
+  const {
+    chordMetrics,
+    chordMeasurementComplete,
+    overflowChordMetrics,
     overflowChordMeasurementComplete,
-    setOverflowChordMeasurementComplete,
-  ] = useState(false);
-
-  // Auto-complete chord measurement if no pre-line chords
-  useEffect(() => {
-    if (preLineChords.length === 0) {
-      setChordMeasurementComplete(true);
-    } else {
-      setChordMeasurementComplete(false);
-    }
-  }, [preLineChords.length]);
-
-  // Auto-complete overflow chord measurement if no overflow chords
-  useEffect(() => {
-    if (overflowChords.length === 0) {
-      setOverflowChordMeasurementComplete(true);
-    } else {
-      setOverflowChordMeasurementComplete(false);
-    }
-  }, [overflowChords.length]);
+    handleChordMeasurement,
+    handleOverflowChordMeasurement,
+  } = useChordMeasurement(preLineChords, overflowChords);
 
   // Start timer when component mounts
   useEffect(() => {
@@ -229,135 +132,20 @@ const ChordVisualizer = () => {
 
   // Calculate dynamic first line inset based on measured pre-line chords
   const dynamicFirstLineInset = useMemo(() => {
-    if (preLineChords.length === 0) return 0;
-    if (chordMetrics.length === 0) return 0;
-
-    // Calculate total width needed for pre-line chords
-    const totalChordWidth = preLineChords.reduce((total, chord, index) => {
-      const chordMetric = chordMetrics.find(
-        (metric) => metric.text === chord.text
-      );
-      const chordWidth = chordMetric ? chordMetric.width : 0;
-      const gapAfter =
-        index < preLineChords.length - 1 ? GAP_BETWEEN_CHORDS : 0;
-      return total + chordWidth + gapAfter;
-    }, 0);
-
-    return totalChordWidth + EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
+    return calculateDynamicFirstLineInset(
+      preLineChords,
+      chordMetrics,
+      GAP_BETWEEN_CHORDS,
+      EXTERNAL_CHORDS_HORIZONTAL_MARGIN
+    );
   }, [preLineChords, chordMetrics]);
 
-  // ======================= Line Break Detection =======================
-  const detectedLines = useMemo(() => {
-    if (wordMetrics.length === 0) return [];
-
-    const lines: LineBreakInfo[] = [];
-    let currentLineWords: WordMetrics[] = [];
-    let currentY = -1;
-
-    wordMetrics.forEach((word, index) => {
-      // Check if this word is on a new line
-      if (currentY === -1 || Math.abs(word.y - currentY) > 5) {
-        // Start new line
-        if (currentLineWords.length > 0) {
-          // Finalize previous line
-          const firstWord = currentLineWords[0];
-          const lastWord = currentLineWords[currentLineWords.length - 1];
-          lines.push({
-            lineIndex: lines.length,
-            wordStartIndex: firstWord.wordIndex,
-            wordEndIndex: lastWord.wordIndex,
-            charStartIndex: firstWord.charStartIndex,
-            charEndIndex: lastWord.charEndIndex,
-            y: currentY,
-            height: firstWord.height,
-          });
-        }
-
-        currentLineWords = [word];
-        currentY = word.y;
-      } else {
-        // Same line
-        currentLineWords.push(word);
-      }
-    });
-
-    // Don't forget the last line
-    if (currentLineWords.length > 0) {
-      const firstWord = currentLineWords[0];
-      const lastWord = currentLineWords[currentLineWords.length - 1];
-      lines.push({
-        lineIndex: lines.length,
-        wordStartIndex: firstWord.wordIndex,
-        wordEndIndex: lastWord.wordIndex,
-        charStartIndex: firstWord.charStartIndex,
-        charEndIndex: lastWord.charEndIndex,
-        y: currentY,
-        height: firstWord.height,
-      });
-    }
-
-    return lines;
-  }, [wordMetrics]);
-
-  // Update line breaks when detected lines change
-  useEffect(() => {
-    setLineBreaks(detectedLines);
-  }, [detectedLines]);
-
-  // ======================= Line-based Character Metrics =======================
-  useEffect(() => {
-    if (
-      wordMetrics.length > 0 &&
-      relativeCharMetrics.size > 0 &&
-      lineBreaks.length > 0
-    ) {
-      const lineBasedCharMetrics: LineCharacterMetrics[] = [];
-
-      relativeCharMetrics.forEach((relativeMetric) => {
-        const wordMetric = wordMetrics[relativeMetric.wordIndex];
-        if (!wordMetric) return;
-
-        // Find which line this character belongs to
-        const line = lineBreaks.find(
-          (line) =>
-            relativeMetric.charIndex >= line.charStartIndex &&
-            relativeMetric.charIndex <= line.charEndIndex
-        );
-
-        if (line) {
-          // Calculate position relative to line start
-          const positionInLine = relativeMetric.charIndex - line.charStartIndex;
-
-          // Find the first word of this line to get the line's starting X offset
-          const firstWordOfLine = wordMetrics.find(
-            (w) => w.wordIndex === line.wordStartIndex
-          );
-          const lineStartX = firstWordOfLine ? firstWordOfLine.x : 0;
-
-          // Calculate character X position relative to the line start
-          const absoluteCharX = wordMetric.x + relativeMetric.relativeX;
-
-          // Adjust for the spacer: subtract the spacer width from lineStartX for the first line
-          const adjustedLineStartX =
-            line.lineIndex === 0
-              ? lineStartX - dynamicFirstLineInset
-              : lineStartX;
-          const lineRelativeCharX = absoluteCharX - adjustedLineStartX;
-
-          lineBasedCharMetrics.push({
-            charIndex: relativeMetric.charIndex,
-            lineIndex: line.lineIndex,
-            positionInLine,
-            x: lineRelativeCharX,
-            y: wordMetric.y,
-            width: relativeMetric.width,
-          });
-        }
-      });
-
-      setLineCharMetrics(lineBasedCharMetrics);
-    }
-  }, [wordMetrics, relativeCharMetrics, lineBreaks]);
+  // ======================= Line Processing =======================
+  const { lineBreaks, lineCharMetrics } = useLineProcessing(
+    wordMetrics,
+    relativeCharMetrics,
+    dynamicFirstLineInset
+  );
 
   // Update measurement completion based on word metrics and line detection
   useEffect(() => {
@@ -365,10 +153,7 @@ const ChordVisualizer = () => {
       wordMetrics.length === wordsWithSpaces.length &&
       wordMetrics.every((w) => w.x !== undefined);
 
-    const expectedCharCount = wordsWithSpaces.reduce(
-      (total, word) => total + word.word.length,
-      0
-    );
+    const expectedCharCount = calculateExpectedCharCount(wordsWithSpaces);
     const charsComplete = relativeCharMetrics.size >= expectedCharCount;
     const linesDetected = lineBreaks.length > 0;
 
@@ -475,8 +260,13 @@ const ChordVisualizer = () => {
           {/* Debug Toggle */}
           <View style={styles.debugToggle}>
             <Switch
-              trackColor={{ false: "#4B5563", true: "#3B82F6" }}
-              thumbColor={showDebug ? "#FFFFFF" : "#D1D5DB"}
+              trackColor={{
+                false: COLORS.switch.trackOff,
+                true: COLORS.switch.trackOn,
+              }}
+              thumbColor={
+                showDebug ? COLORS.switch.thumbOn : COLORS.switch.thumbOff
+              }
               onValueChange={setShowDebug}
               value={showDebug}
             />
@@ -516,25 +306,12 @@ const ChordVisualizer = () => {
                       style={styles.chordMeasureContainer}
                       onLayout={(event) => {
                         const { width, height } = event.nativeEvent.layout;
-                        setChordMetrics((prev) => {
-                          const newMetrics = [...prev];
-                          newMetrics[index] = {
-                            chordIndex: index,
-                            text: chord.text,
-                            width,
-                            height,
-                          };
-
-                          // Check if all chords are measured
-                          if (
-                            newMetrics.length === preLineChords.length &&
-                            newMetrics.every((m) => m.width !== undefined)
-                          ) {
-                            setChordMeasurementComplete(true);
-                          }
-
-                          return newMetrics;
-                        });
+                        handleChordMeasurement(
+                          index,
+                          width,
+                          height,
+                          chord.text
+                        );
                       }}
                     >
                       <Text style={styles.chordMeasureText}>{chord.text}</Text>
@@ -562,25 +339,12 @@ const ChordVisualizer = () => {
                       style={styles.chordMeasureContainer}
                       onLayout={(event) => {
                         const { width, height } = event.nativeEvent.layout;
-                        setOverflowChordMetrics((prev) => {
-                          const newMetrics = [...prev];
-                          newMetrics[index] = {
-                            chordIndex: index,
-                            text: chord.text,
-                            width,
-                            height,
-                          };
-
-                          // Check if all overflow chords are measured
-                          if (
-                            newMetrics.length === overflowChords.length &&
-                            newMetrics.every((m) => m.width !== undefined)
-                          ) {
-                            setOverflowChordMeasurementComplete(true);
-                          }
-
-                          return newMetrics;
-                        });
+                        handleOverflowChordMeasurement(
+                          index,
+                          width,
+                          height,
+                          chord.text
+                        );
                       }}
                     >
                       <Text style={styles.chordMeasureText}>{chord.text}</Text>
@@ -702,16 +466,12 @@ const ChordVisualizer = () => {
                           );
 
                           // Calculate position based on accumulated widths
-                          let xOffset = 0;
-                          for (let i = 0; i < index; i++) {
-                            const prevChordMetric = chordMetrics.find(
-                              (metric) => metric.text === preLineChords[i].text
-                            );
-                            if (prevChordMetric) {
-                              xOffset +=
-                                prevChordMetric.width + GAP_BETWEEN_CHORDS;
-                            }
-                          }
+                          const xOffset = calculateChordOffset(
+                            index,
+                            preLineChords,
+                            chordMetrics,
+                            GAP_BETWEEN_CHORDS
+                          );
 
                           return (
                             <View
@@ -754,21 +514,16 @@ const ChordVisualizer = () => {
                           );
 
                           // Calculate position based on line end plus accumulated widths
-                          let xOffset =
+                          const overflowOffset = calculateChordOffset(
+                            index,
+                            overflowChords,
+                            overflowChordMetrics,
+                            GAP_BETWEEN_CHORDS
+                          );
+                          const xOffset =
                             lineEndPosition.endX +
-                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
-                          for (let i = 0; i < index; i++) {
-                            const prevOverflowChordMetric =
-                              overflowChordMetrics.find(
-                                (metric) =>
-                                  metric.text === overflowChords[i].text
-                              );
-                            if (prevOverflowChordMetric) {
-                              xOffset +=
-                                prevOverflowChordMetric.width +
-                                GAP_BETWEEN_CHORDS;
-                            }
-                          }
+                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN +
+                            overflowOffset;
 
                           return (
                             <View
@@ -796,16 +551,12 @@ const ChordVisualizer = () => {
                           );
 
                           // Calculate position based on accumulated widths
-                          let xOffset = 0;
-                          for (let i = 0; i < index; i++) {
-                            const prevChordMetric = chordMetrics.find(
-                              (metric) => metric.text === preLineChords[i].text
-                            );
-                            if (prevChordMetric) {
-                              xOffset +=
-                                prevChordMetric.width + GAP_BETWEEN_CHORDS;
-                            }
-                          }
+                          const xOffset = calculateChordOffset(
+                            index,
+                            preLineChords,
+                            chordMetrics,
+                            GAP_BETWEEN_CHORDS
+                          );
 
                           return (
                             <View
@@ -848,21 +599,16 @@ const ChordVisualizer = () => {
                           );
 
                           // Calculate position based on line end plus accumulated widths
-                          let xOffset =
+                          const overflowOffset = calculateChordOffset(
+                            index,
+                            overflowChords,
+                            overflowChordMetrics,
+                            GAP_BETWEEN_CHORDS
+                          );
+                          const xOffset =
                             lineEndPosition.endX +
-                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
-                          for (let i = 0; i < index; i++) {
-                            const prevOverflowChordMetric =
-                              overflowChordMetrics.find(
-                                (metric) =>
-                                  metric.text === overflowChords[i].text
-                              );
-                            if (prevOverflowChordMetric) {
-                              xOffset +=
-                                prevOverflowChordMetric.width +
-                                GAP_BETWEEN_CHORDS;
-                            }
-                          }
+                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN +
+                            overflowOffset;
 
                           return (
                             <View
@@ -965,27 +711,12 @@ const ChordVisualizer = () => {
   );
 };
 
-// ======================= Style Constants =======================
-const CHORD_FONT_SIZE = 14;
-const LYRICS_FONT_SIZE = 22;
-const CHORD_TO_LYRICS_TOP_SPACING = 2;
-const SPACING_ABOVE_CHORD = 5;
-const CHORD_VERTICAL_PADDING = 2;
-const CHORD_HORIZONTAL_PADDING = 6;
-const CHORD_CONTAINER_RADIUS = 4;
-const GAP_BETWEEN_CHORDS = 8;
-const EXTERNAL_CHORDS_HORIZONTAL_MARGIN = 8;
-
-// Calculate derived constants
-const CHORD_CONTAINER_HEIGHT = CHORD_FONT_SIZE + CHORD_VERTICAL_PADDING * 2;
-const LINE_TOP_PADDING = CHORD_CONTAINER_HEIGHT + CHORD_TO_LYRICS_TOP_SPACING;
-
 // ======================= Styles =======================
 const styles = StyleSheet.create({
   // ======================= Page Setup =======================
   container: {
     flex: 1,
-    backgroundColor: "#111827",
+    backgroundColor: COLORS.background,
   },
   scrollView: {
     flex: 1,
@@ -1003,7 +734,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: "bold",
-    color: "#F9FAFB",
+    color: COLORS.text,
     marginBottom: 48,
     textAlign: "center",
     alignSelf: "center",
@@ -1025,21 +756,21 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(248, 113, 113, 0.1)",
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: "#F87171",
+    borderColor: COLORS.chord,
   },
   chordMeasurementWrapper: {
     flexDirection: "row",
     gap: 8,
   },
   chordMeasureContainer: {
-    backgroundColor: "rgba(248, 113, 113, 0.2)",
+    backgroundColor: COLORS.chordBackground,
     paddingHorizontal: CHORD_HORIZONTAL_PADDING,
     paddingVertical: CHORD_VERTICAL_PADDING,
     borderRadius: CHORD_CONTAINER_RADIUS,
     alignItems: "center",
   },
   chordMeasureText: {
-    color: "#F87171",
+    color: COLORS.chord,
     fontWeight: "bold",
     fontSize: CHORD_FONT_SIZE,
   },
@@ -1057,7 +788,7 @@ const styles = StyleSheet.create({
     zIndex: -1,
   },
   measurementLabel: {
-    color: "#60A5FA",
+    color: COLORS.debugBlue,
     fontSize: 12,
     fontWeight: "600",
     marginBottom: 8,
@@ -1101,7 +832,7 @@ const styles = StyleSheet.create({
     // Container for individual characters within a word
   },
   lyricsChar: {
-    color: "#F3F4F6",
+    color: COLORS.lyrics,
     fontSize: LYRICS_FONT_SIZE,
     letterSpacing: 1,
   },
@@ -1110,7 +841,7 @@ const styles = StyleSheet.create({
   chord: {
     position: "absolute",
     top: 0,
-    backgroundColor: "rgba(248, 113, 113, 0.2)",
+    backgroundColor: COLORS.chordBackground,
     paddingHorizontal: CHORD_HORIZONTAL_PADDING,
     paddingVertical: CHORD_VERTICAL_PADDING,
     borderRadius: CHORD_CONTAINER_RADIUS,
@@ -1118,7 +849,7 @@ const styles = StyleSheet.create({
     transform: [{ translateX: "-50%" }],
   },
   chordText: {
-    color: "#F87171",
+    color: COLORS.chord,
     fontWeight: "bold",
     fontSize: CHORD_FONT_SIZE,
   },
