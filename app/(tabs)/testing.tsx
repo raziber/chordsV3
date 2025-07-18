@@ -88,10 +88,6 @@ const ChordVisualizer = () => {
     { text: "C", position: 71.5 + PRE_LINE_SPACES },
     { text: "C#m", position: 112 + PRE_LINE_SPACES },
     { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
-    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
-    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
-    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
-    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
   ];
 
   // Process lyrics and chords before measurement
@@ -942,42 +938,6 @@ const ChordVisualizer = () => {
             </View>
           )}
 
-          {/* Pre-line chords positioned above first line */}
-          {preLineChords.length > 0 && measurementComplete && (
-            <View style={styles.preLineContainer}>
-              <Text style={styles.preLineLabel}>
-                Pre-line chords (positioned):
-              </Text>
-              <View style={styles.preLinePositionedWrapper}>
-                {preLineChords.map((chord, index) => {
-                  const chordMetric = chordMetrics.find(
-                    (metric) => metric.text === chord.text
-                  );
-
-                  // Calculate position based on accumulated widths
-                  let xOffset = 0;
-                  for (let i = 0; i < index; i++) {
-                    const prevChordMetric = chordMetrics.find(
-                      (metric) => metric.text === preLineChords[i].text
-                    );
-                    if (prevChordMetric) {
-                      xOffset += prevChordMetric.width + GAP_BETWEEN_CHORDS;
-                    }
-                  }
-
-                  return (
-                    <View
-                      key={`preline-positioned-${index}`}
-                      style={[styles.preLineChordPositioned, { left: xOffset }]}
-                    >
-                      <Text style={styles.preLineChordText}>{chord.text}</Text>
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          )}
-
           {/* Pre-line chords displayed as sequence (debug) */}
           {preLineChords.length > 0 && showDebug && (
             <View style={styles.preLineContainer}>
@@ -988,20 +948,6 @@ const ChordVisualizer = () => {
                 {preLineChords.map((chord, index) => (
                   <View key={`preline-${index}`} style={styles.preLineChord}>
                     <Text style={styles.preLineChordText}>{chord.text}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* Overflow chords displayed as sequence */}
-          {overflowChords.length > 0 && (
-            <View style={styles.overflowContainer}>
-              <Text style={styles.overflowLabel}>Overflow chords:</Text>
-              <View style={styles.overflowChords}>
-                {overflowChords.map((chord, index) => (
-                  <View key={`overflow-${index}`} style={styles.overflowChord}>
-                    <Text style={styles.overflowChordText}>{chord.text}</Text>
                   </View>
                 ))}
               </View>
@@ -1180,20 +1126,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 8,
   },
-  preLinePositionedWrapper: {
-    position: "relative",
-    height: 25,
-  },
-  preLineChordPositioned: {
-    position: "absolute",
-    top: 0,
-    backgroundColor: "rgba(59, 130, 246, 0.2)",
-    paddingHorizontal: CHORD_HORIZONTAL_PADDING,
-    paddingVertical: CHORD_VERTICAL_PADDING,
-    borderRadius: CHORD_CONTAINER_RADIUS,
-    borderWidth: 1,
-    borderColor: "#60A5FA",
-  },
   preLineChords: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -1210,40 +1142,6 @@ const styles = StyleSheet.create({
   preLineChordText: {
     color: "#93C5FD",
     fontSize: CHORD_FONT_SIZE,
-    fontWeight: "600",
-  },
-
-  // ======================= Overflow Chords =======================
-  overflowContainer: {
-    marginTop: 20,
-    padding: 12,
-    backgroundColor: "rgba(156, 163, 175, 0.1)",
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: "#6B7280",
-  },
-  overflowLabel: {
-    color: "#9CA3AF",
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 8,
-  },
-  overflowChords: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  overflowChord: {
-    backgroundColor: "rgba(156, 163, 175, 0.2)",
-    paddingHorizontal: CHORD_HORIZONTAL_PADDING,
-    paddingVertical: CHORD_VERTICAL_PADDING,
-    borderRadius: CHORD_CONTAINER_RADIUS,
-    borderWidth: 1,
-    borderColor: "#9CA3AF",
-  },
-  overflowChordText: {
-    color: "#D1D5DB",
-    fontSize: 12,
     fontWeight: "600",
   },
 
