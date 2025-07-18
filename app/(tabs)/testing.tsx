@@ -23,13 +23,6 @@ interface WordMetrics {
   height: number;
 }
 
-interface CharacterMetrics {
-  charIndex: number;
-  x: number;
-  y: number;
-  width: number;
-}
-
 interface RelativeCharacterMetrics {
   charIndex: number;
   wordIndex: number;
@@ -75,7 +68,6 @@ const ChordVisualizer = () => {
   const PRE_LINE_SPACES = 2;
   const originalLyrics =
     "  Wise men say, only fools rush in But I can't help falling in love with you Like a river flows surely to the sea";
-  // const originalLyrics = "רזי ברג";
   const chordData = [
     { text: "Cmaj7", position: 1 },
     { text: "G", position: 0.5 },
@@ -407,7 +399,6 @@ const ChordVisualizer = () => {
   }, [
     wordMetrics,
     relativeCharMetrics,
-    lineCharMetrics,
     lineBreaks,
     wordsWithSpaces,
     measurementComplete,
@@ -500,7 +491,7 @@ const ChordVisualizer = () => {
               {dynamicFirstLineInset}px, Complete:{" "}
               {measurementComplete ? "YES" : "NO"}
               {completionTime && (
-                <Text style={styles.timerText}>
+                <Text style={{ color: "#10B981", fontWeight: "600" }}>
                   {" "}
                   - Render Time: {completionTime.toFixed(2)}ms
                 </Text>
@@ -1183,10 +1174,6 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderColor: "#00ff6eff",
   },
-  timerText: {
-    color: "#10B981",
-    fontWeight: "600",
-  },
 
   // ======================= Debug Markers =======================
   lineMarker: {
@@ -1211,15 +1198,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#10B981",
     opacity: 0.7,
     transform: [{ translateX: -0.25 }],
-  },
-  wordMarker: {
-    position: "absolute",
-    top: -5,
-    width: 1,
-    height: 40,
-    backgroundColor: "#10B981",
-    opacity: 0.7,
-    transform: [{ translateX: -0.5 }],
   },
   chordPositionMarker: {
     position: "absolute",
