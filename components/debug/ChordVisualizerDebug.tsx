@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Switch } from "react-native";
 import { COLORS } from "@/constants/chordVisualizerConstants";
 
 interface ChordMeasurementPanelProps {
