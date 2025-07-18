@@ -3,7 +3,14 @@
  * Author: Razi Berg
  */
 import React, { useState, useMemo, useEffect } from "react";
-import { SafeAreaView, StyleSheet, View, Text, Switch } from "react-native";
+import {
+  SafeAreaView,
+  StyleSheet,
+  View,
+  Text,
+  Switch,
+  ScrollView,
+} from "react-native";
 
 // ======================= Types =======================
 interface WordMetrics {
@@ -466,495 +473,503 @@ const ChordVisualizer = () => {
   // ======================= Render =======================
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>🎵 Chord Visualizer</Text>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={true}
+      >
+        <View style={styles.content}>
+          <Text style={styles.title}>🎵 Chord Visualizer</Text>
 
-        {/* Debug Toggle */}
-        <View style={styles.debugToggle}>
-          <Switch
-            trackColor={{ false: "#4B5563", true: "#3B82F6" }}
-            thumbColor={showDebug ? "#FFFFFF" : "#D1D5DB"}
-            onValueChange={setShowDebug}
-            value={showDebug}
-          />
-          <Text style={styles.debugLabel}>
-            Debug Mode {showDebug ? "ON" : "OFF"} - Chords:{" "}
-            {chordMetrics.length} (Complete:{" "}
-            {chordMeasurementComplete ? "YES" : "NO"}), Overflow:{" "}
-            {overflowChordMetrics.length} (Complete:{" "}
-            {overflowChordMeasurementComplete ? "YES" : "NO"}), Words:{" "}
-            {wordMetrics.length}, Chars: {lineCharMetrics.length} (Rel:{" "}
-            {relativeCharMetrics.size}), Lines: {lineBreaks.length}, Inset:{" "}
-            {dynamicFirstLineInset}px, Complete:{" "}
-            {measurementComplete ? "YES" : "NO"}
-            {completionTime && (
-              <Text style={styles.timerText}>
-                {" "}
-                - Render Time: {completionTime.toFixed(2)}ms
-              </Text>
-            )}
-          </Text>
-        </View>
-
-        <View style={styles.visualization}>
-          {/* Step 1: Chord measurement phase */}
-          {preLineChords.length > 0 && (
-            <View
-              style={[
-                styles.chordMeasurementContainer,
-                !showDebug && styles.hidden,
-              ]}
-            >
-              <Text style={styles.measurementLabel}>Chord Measurement:</Text>
-              <View style={styles.chordMeasurementWrapper}>
-                {preLineChords.map((chord, index) => (
-                  <View
-                    key={`chord-measure-${index}`}
-                    style={styles.chordMeasureContainer}
-                    onLayout={(event) => {
-                      const { width, height } = event.nativeEvent.layout;
-                      setChordMetrics((prev) => {
-                        const newMetrics = [...prev];
-                        newMetrics[index] = {
-                          chordIndex: index,
-                          text: chord.text,
-                          width,
-                          height,
-                        };
-
-                        // Check if all chords are measured
-                        if (
-                          newMetrics.length === preLineChords.length &&
-                          newMetrics.every((m) => m.width !== undefined)
-                        ) {
-                          setChordMeasurementComplete(true);
-                        }
-
-                        return newMetrics;
-                      });
-                    }}
-                  >
-                    <Text style={styles.chordMeasureText}>{chord.text}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* Step 2: Overflow chord measurement phase */}
-          {overflowChords.length > 0 && (
-            <View
-              style={[
-                styles.chordMeasurementContainer,
-                !showDebug && styles.hidden,
-              ]}
-            >
-              <Text style={styles.measurementLabel}>
-                Overflow Chord Measurement:
-              </Text>
-              <View style={styles.chordMeasurementWrapper}>
-                {overflowChords.map((chord, index) => (
-                  <View
-                    key={`overflow-chord-measure-${index}`}
-                    style={styles.chordMeasureContainer}
-                    onLayout={(event) => {
-                      const { width, height } = event.nativeEvent.layout;
-                      setOverflowChordMetrics((prev) => {
-                        const newMetrics = [...prev];
-                        newMetrics[index] = {
-                          chordIndex: index,
-                          text: chord.text,
-                          width,
-                          height,
-                        };
-
-                        // Check if all overflow chords are measured
-                        if (
-                          newMetrics.length === overflowChords.length &&
-                          newMetrics.every((m) => m.width !== undefined)
-                        ) {
-                          setOverflowChordMeasurementComplete(true);
-                        }
-
-                        return newMetrics;
-                      });
-                    }}
-                  >
-                    <Text style={styles.chordMeasureText}>{chord.text}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* Step 6: Invisible measurement rendering with wrapping */}
-          <View
-            style={[styles.measurementContainer, !showDebug && styles.hidden]}
-          >
-            <Text style={styles.measurementLabel}>
-              Measurement (with wrapping):
+          {/* Debug Toggle */}
+          <View style={styles.debugToggle}>
+            <Switch
+              trackColor={{ false: "#4B5563", true: "#3B82F6" }}
+              thumbColor={showDebug ? "#FFFFFF" : "#D1D5DB"}
+              onValueChange={setShowDebug}
+              value={showDebug}
+            />
+            <Text style={styles.debugLabel}>
+              Debug Mode {showDebug ? "ON" : "OFF"} - Chords:{" "}
+              {chordMetrics.length} (Complete:{" "}
+              {chordMeasurementComplete ? "YES" : "NO"}), Overflow:{" "}
+              {overflowChordMetrics.length} (Complete:{" "}
+              {overflowChordMeasurementComplete ? "YES" : "NO"}), Words:{" "}
+              {wordMetrics.length}, Chars: {lineCharMetrics.length} (Rel:{" "}
+              {relativeCharMetrics.size}), Lines: {lineBreaks.length}, Inset:{" "}
+              {dynamicFirstLineInset}px, Complete:{" "}
+              {measurementComplete ? "YES" : "NO"}
+              {completionTime && (
+                <Text style={styles.timerText}>
+                  {" "}
+                  - Render Time: {completionTime.toFixed(2)}ms
+                </Text>
+              )}
             </Text>
-            <View style={styles.lyricsContainer}>
-              {/* First line spacer for inset */}
-              <View
-                style={[
-                  styles.firstLineSpacer,
-                  { width: dynamicFirstLineInset },
-                ]}
-              />
-              {wordsWithSpaces.map((wordData, index) => (
-                <View
-                  key={index}
-                  style={styles.wordContainer}
-                  onLayout={(event) => {
-                    const { x, y, width, height } = event.nativeEvent.layout;
-                    setWordMetrics((prev) => {
-                      const newMetrics = [...prev];
-                      newMetrics[index] = {
-                        wordIndex: index,
-                        charStartIndex: wordData.charStart,
-                        charEndIndex: wordData.charEnd,
-                        x,
-                        y,
-                        width,
-                        height,
-                      };
-
-                      return newMetrics;
-                    });
-                  }}
-                >
-                  {/* Individual character measurement within word */}
-                  <View style={styles.characterContainer}>
-                    {wordData.word.split("").map((char, charIndex) => (
-                      <Text
-                        key={`${index}-${charIndex}`}
-                        style={styles.lyricsChar}
-                        onLayout={(event) => {
-                          const { x, width } = event.nativeEvent.layout;
-                          const absoluteCharIndex =
-                            wordData.charStart + charIndex;
-
-                          // Store relative character metrics for efficient merging later
-                          setRelativeCharMetrics((prev) => {
-                            const newMap = new Map(prev);
-                            newMap.set(absoluteCharIndex, {
-                              charIndex: absoluteCharIndex,
-                              wordIndex: index,
-                              relativeX: x,
-                              width,
-                            });
-
-                            return newMap;
-                          });
-                        }}
-                      >
-                        {char}
-                      </Text>
-                    ))}
-                  </View>
-                </View>
-              ))}
-            </View>
           </View>
 
-          {/* Step 10: Manual line-based rendering */}
-          {measurementComplete && (
-            <View style={styles.displayContainer}>
-              {lineBreaks.map((line) => {
-                // Get chords for this line
-                const chordsForLine = positionedChords.filter(
-                  (chord) => chord.lineIndex === line.lineIndex
-                );
+          <View style={styles.visualization}>
+            {/* Step 1: Chord measurement phase */}
+            {preLineChords.length > 0 && (
+              <View
+                style={[
+                  styles.chordMeasurementContainer,
+                  !showDebug && styles.hidden,
+                ]}
+              >
+                <Text style={styles.measurementLabel}>Chord Measurement:</Text>
+                <View style={styles.chordMeasurementWrapper}>
+                  {preLineChords.map((chord, index) => (
+                    <View
+                      key={`chord-measure-${index}`}
+                      style={styles.chordMeasureContainer}
+                      onLayout={(event) => {
+                        const { width, height } = event.nativeEvent.layout;
+                        setChordMetrics((prev) => {
+                          const newMetrics = [...prev];
+                          newMetrics[index] = {
+                            chordIndex: index,
+                            text: chord.text,
+                            width,
+                            height,
+                          };
 
-                // Get words for this line
-                const wordsForLine = wordsWithSpaces.slice(
-                  line.wordStartIndex,
-                  line.wordEndIndex + 1
-                );
+                          // Check if all chords are measured
+                          if (
+                            newMetrics.length === preLineChords.length &&
+                            newMetrics.every((m) => m.width !== undefined)
+                          ) {
+                            setChordMeasurementComplete(true);
+                          }
 
-                // Check if this is the last line for overflow chords
-                const isLastLine = line.lineIndex === lineBreaks.length - 1;
-                const lineEndPosition = lineEndPositions.find(
-                  (pos) => pos.lineIndex === line.lineIndex
-                );
+                          return newMetrics;
+                        });
+                      }}
+                    >
+                      <Text style={styles.chordMeasureText}>{chord.text}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
 
-                return (
+            {/* Step 2: Overflow chord measurement phase */}
+            {overflowChords.length > 0 && (
+              <View
+                style={[
+                  styles.chordMeasurementContainer,
+                  !showDebug && styles.hidden,
+                ]}
+              >
+                <Text style={styles.measurementLabel}>
+                  Overflow Chord Measurement:
+                </Text>
+                <View style={styles.chordMeasurementWrapper}>
+                  {overflowChords.map((chord, index) => (
+                    <View
+                      key={`overflow-chord-measure-${index}`}
+                      style={styles.chordMeasureContainer}
+                      onLayout={(event) => {
+                        const { width, height } = event.nativeEvent.layout;
+                        setOverflowChordMetrics((prev) => {
+                          const newMetrics = [...prev];
+                          newMetrics[index] = {
+                            chordIndex: index,
+                            text: chord.text,
+                            width,
+                            height,
+                          };
+
+                          // Check if all overflow chords are measured
+                          if (
+                            newMetrics.length === overflowChords.length &&
+                            newMetrics.every((m) => m.width !== undefined)
+                          ) {
+                            setOverflowChordMeasurementComplete(true);
+                          }
+
+                          return newMetrics;
+                        });
+                      }}
+                    >
+                      <Text style={styles.chordMeasureText}>{chord.text}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* Step 6: Invisible measurement rendering with wrapping */}
+            <View
+              style={[styles.measurementContainer, !showDebug && styles.hidden]}
+            >
+              <Text style={styles.measurementLabel}>
+                Measurement (with wrapping):
+              </Text>
+              <View style={styles.lyricsContainer}>
+                {/* First line spacer for inset */}
+                <View
+                  style={[
+                    styles.firstLineSpacer,
+                    { width: dynamicFirstLineInset },
+                  ]}
+                />
+                {wordsWithSpaces.map((wordData, index) => (
                   <View
-                    key={line.lineIndex}
-                    style={[
-                      styles.lineContainer,
-                      (chordsForLine.length > 0 ||
-                        (line.lineIndex === 0 && preLineChords.length > 0) ||
-                        (isLastLine && overflowChords.length > 0)) &&
-                        styles.lineContainerWithChords,
-                    ]}
+                    key={index}
+                    style={styles.wordContainer}
+                    onLayout={(event) => {
+                      const { x, y, width, height } = event.nativeEvent.layout;
+                      setWordMetrics((prev) => {
+                        const newMetrics = [...prev];
+                        newMetrics[index] = {
+                          wordIndex: index,
+                          charStartIndex: wordData.charStart,
+                          charEndIndex: wordData.charEnd,
+                          x,
+                          y,
+                          width,
+                          height,
+                        };
+
+                        return newMetrics;
+                      });
+                    }}
                   >
-                    {/* Pre-line chords for first line */}
-                    {line.lineIndex === 0 &&
-                      preLineChords.length > 0 &&
-                      preLineChords.map((chord, index) => {
-                        const chordMetric = chordMetrics.find(
-                          (metric) => metric.text === chord.text
-                        );
+                    {/* Individual character measurement within word */}
+                    <View style={styles.characterContainer}>
+                      {wordData.word.split("").map((char, charIndex) => (
+                        <Text
+                          key={`${index}-${charIndex}`}
+                          style={styles.lyricsChar}
+                          onLayout={(event) => {
+                            const { x, width } = event.nativeEvent.layout;
+                            const absoluteCharIndex =
+                              wordData.charStart + charIndex;
 
-                        // Calculate position based on accumulated widths
-                        let xOffset = 0;
-                        for (let i = 0; i < index; i++) {
-                          const prevChordMetric = chordMetrics.find(
-                            (metric) => metric.text === preLineChords[i].text
-                          );
-                          if (prevChordMetric) {
-                            xOffset +=
-                              prevChordMetric.width + GAP_BETWEEN_CHORDS;
-                          }
-                        }
+                            // Store relative character metrics for efficient merging later
+                            setRelativeCharMetrics((prev) => {
+                              const newMap = new Map(prev);
+                              newMap.set(absoluteCharIndex, {
+                                charIndex: absoluteCharIndex,
+                                wordIndex: index,
+                                relativeX: x,
+                                width,
+                              });
 
-                        return (
-                          <View
-                            key={`preline-display-${index}`}
-                            style={[
-                              styles.chord,
-                              {
-                                left: xOffset,
-                                transform: [{ translateX: "0%" }], // Override the -50% transform for pre-line chords
-                              },
-                            ]}
-                          >
-                            <Text style={styles.chordText}>{chord.text}</Text>
-                          </View>
-                        );
-                      })}
-
-                    {/* Chords for this line */}
-                    {chordsForLine.map((chord, chordIndex) => (
-                      <View
-                        key={`chord-${line.lineIndex}-${chordIndex}`}
-                        style={[
-                          styles.chord,
-                          {
-                            left: chord.x,
-                          },
-                        ]}
-                      >
-                        <Text style={styles.chordText}>{chord.text}</Text>
-                      </View>
-                    ))}
-
-                    {/* Overflow chords for last line */}
-                    {isLastLine &&
-                      overflowChords.length > 0 &&
-                      lineEndPosition &&
-                      overflowChords.map((chord, index) => {
-                        const overflowChordMetric = overflowChordMetrics.find(
-                          (metric) => metric.text === chord.text
-                        );
-
-                        // Calculate position based on line end plus accumulated widths
-                        let xOffset =
-                          lineEndPosition.endX +
-                          EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
-                        for (let i = 0; i < index; i++) {
-                          const prevOverflowChordMetric =
-                            overflowChordMetrics.find(
-                              (metric) => metric.text === overflowChords[i].text
-                            );
-                          if (prevOverflowChordMetric) {
-                            xOffset +=
-                              prevOverflowChordMetric.width +
-                              GAP_BETWEEN_CHORDS;
-                          }
-                        }
-
-                        return (
-                          <View
-                            key={`overflow-display-${index}`}
-                            style={[
-                              styles.chord,
-                              {
-                                left: xOffset,
-                                transform: [{ translateX: "0%" }], // Override the -50% transform for overflow chords
-                              },
-                            ]}
-                          >
-                            <Text style={styles.chordText}>{chord.text}</Text>
-                          </View>
-                        );
-                      })}
-
-                    {/* Debug: Pre-line chord position markers */}
-                    {line.lineIndex === 0 &&
-                      showDebug &&
-                      preLineChords.length > 0 &&
-                      preLineChords.map((chord, index) => {
-                        const chordMetric = chordMetrics.find(
-                          (metric) => metric.text === chord.text
-                        );
-
-                        // Calculate position based on accumulated widths
-                        let xOffset = 0;
-                        for (let i = 0; i < index; i++) {
-                          const prevChordMetric = chordMetrics.find(
-                            (metric) => metric.text === preLineChords[i].text
-                          );
-                          if (prevChordMetric) {
-                            xOffset +=
-                              prevChordMetric.width + GAP_BETWEEN_CHORDS;
-                          }
-                        }
-
-                        return (
-                          <View
-                            key={`preline-marker-${index}`}
-                            style={[
-                              styles.chordPositionMarker,
-                              {
-                                left: xOffset,
-                                top: -10,
-                                backgroundColor: "#60A5FA", // Different color for pre-line chords
-                              },
-                            ]}
-                          />
-                        );
-                      })}
-
-                    {/* Debug: Chord position markers for this line */}
-                    {showDebug &&
-                      chordsForLine.map((chord, chordIndex) => (
-                        <View
-                          key={`chord-marker-${line.lineIndex}-${chordIndex}`}
-                          style={[
-                            styles.chordPositionMarker,
-                            {
-                              left: chord.x,
-                              top: -10,
-                            },
-                          ]}
-                        />
-                      ))}
-
-                    {/* Debug: Overflow chord position markers for last line */}
-                    {isLastLine &&
-                      showDebug &&
-                      overflowChords.length > 0 &&
-                      lineEndPosition &&
-                      overflowChords.map((chord, index) => {
-                        const overflowChordMetric = overflowChordMetrics.find(
-                          (metric) => metric.text === chord.text
-                        );
-
-                        // Calculate position based on line end plus accumulated widths
-                        let xOffset =
-                          lineEndPosition.endX +
-                          EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
-                        for (let i = 0; i < index; i++) {
-                          const prevOverflowChordMetric =
-                            overflowChordMetrics.find(
-                              (metric) => metric.text === overflowChords[i].text
-                            );
-                          if (prevOverflowChordMetric) {
-                            xOffset +=
-                              prevOverflowChordMetric.width +
-                              GAP_BETWEEN_CHORDS;
-                          }
-                        }
-
-                        return (
-                          <View
-                            key={`overflow-marker-${index}`}
-                            style={[
-                              styles.chordPositionMarker,
-                              {
-                                left: xOffset,
-                                top: -10,
-                                backgroundColor: "#D1D5DB", // Different color for overflow chords
-                              },
-                            ]}
-                          />
-                        );
-                      })}
-
-                    {/* Lyrics for this line */}
-                    <View style={styles.lineWordsContainer}>
-                      {/* First line spacer for inset */}
-                      {line.lineIndex === 0 && (
-                        <View
-                          style={[
-                            styles.firstLineSpacer,
-                            { width: dynamicFirstLineInset },
-                          ]}
-                        />
-                      )}
-                      {wordsForLine.map((wordData, wordIndex) => (
-                        <View
-                          key={`line-${line.lineIndex}-word-${wordIndex}`}
-                          style={styles.characterContainer}
+                              return newMap;
+                            });
+                          }}
                         >
-                          {wordData.word.split("").map((char, charIndex) => (
-                            <Text
-                              key={`line-${line.lineIndex}-word-${wordIndex}-char-${charIndex}`}
-                              style={styles.lyricsChar}
-                            >
-                              {char}
-                            </Text>
-                          ))}
-                        </View>
+                          {char}
+                        </Text>
                       ))}
                     </View>
+                  </View>
+                ))}
+              </View>
+            </View>
 
-                    {/* Debug: Character position markers for this line */}
-                    {showDebug &&
-                      lineCharMetrics
-                        .filter(
-                          (charMetric) =>
-                            charMetric.lineIndex === line.lineIndex
-                        )
-                        .map((charMetric) => (
+            {/* Step 10: Manual line-based rendering */}
+            {measurementComplete && (
+              <View style={styles.displayContainer}>
+                {lineBreaks.map((line) => {
+                  // Get chords for this line
+                  const chordsForLine = positionedChords.filter(
+                    (chord) => chord.lineIndex === line.lineIndex
+                  );
+
+                  // Get words for this line
+                  const wordsForLine = wordsWithSpaces.slice(
+                    line.wordStartIndex,
+                    line.wordEndIndex + 1
+                  );
+
+                  // Check if this is the last line for overflow chords
+                  const isLastLine = line.lineIndex === lineBreaks.length - 1;
+                  const lineEndPosition = lineEndPositions.find(
+                    (pos) => pos.lineIndex === line.lineIndex
+                  );
+
+                  return (
+                    <View
+                      key={line.lineIndex}
+                      style={[
+                        styles.lineContainer,
+                        (chordsForLine.length > 0 ||
+                          (line.lineIndex === 0 && preLineChords.length > 0) ||
+                          (isLastLine && overflowChords.length > 0)) &&
+                          styles.lineContainerWithChords,
+                      ]}
+                    >
+                      {/* Pre-line chords for first line */}
+                      {line.lineIndex === 0 &&
+                        preLineChords.length > 0 &&
+                        preLineChords.map((chord, index) => {
+                          const chordMetric = chordMetrics.find(
+                            (metric) => metric.text === chord.text
+                          );
+
+                          // Calculate position based on accumulated widths
+                          let xOffset = 0;
+                          for (let i = 0; i < index; i++) {
+                            const prevChordMetric = chordMetrics.find(
+                              (metric) => metric.text === preLineChords[i].text
+                            );
+                            if (prevChordMetric) {
+                              xOffset +=
+                                prevChordMetric.width + GAP_BETWEEN_CHORDS;
+                            }
+                          }
+
+                          return (
+                            <View
+                              key={`preline-display-${index}`}
+                              style={[
+                                styles.chord,
+                                {
+                                  left: xOffset,
+                                  transform: [{ translateX: "0%" }], // Override the -50% transform for pre-line chords
+                                },
+                              ]}
+                            >
+                              <Text style={styles.chordText}>{chord.text}</Text>
+                            </View>
+                          );
+                        })}
+
+                      {/* Chords for this line */}
+                      {chordsForLine.map((chord, chordIndex) => (
+                        <View
+                          key={`chord-${line.lineIndex}-${chordIndex}`}
+                          style={[
+                            styles.chord,
+                            {
+                              left: chord.x,
+                            },
+                          ]}
+                        >
+                          <Text style={styles.chordText}>{chord.text}</Text>
+                        </View>
+                      ))}
+
+                      {/* Overflow chords for last line */}
+                      {isLastLine &&
+                        overflowChords.length > 0 &&
+                        lineEndPosition &&
+                        overflowChords.map((chord, index) => {
+                          const overflowChordMetric = overflowChordMetrics.find(
+                            (metric) => metric.text === chord.text
+                          );
+
+                          // Calculate position based on line end plus accumulated widths
+                          let xOffset =
+                            lineEndPosition.endX +
+                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
+                          for (let i = 0; i < index; i++) {
+                            const prevOverflowChordMetric =
+                              overflowChordMetrics.find(
+                                (metric) =>
+                                  metric.text === overflowChords[i].text
+                              );
+                            if (prevOverflowChordMetric) {
+                              xOffset +=
+                                prevOverflowChordMetric.width +
+                                GAP_BETWEEN_CHORDS;
+                            }
+                          }
+
+                          return (
+                            <View
+                              key={`overflow-display-${index}`}
+                              style={[
+                                styles.chord,
+                                {
+                                  left: xOffset,
+                                  transform: [{ translateX: "0%" }], // Override the -50% transform for overflow chords
+                                },
+                              ]}
+                            >
+                              <Text style={styles.chordText}>{chord.text}</Text>
+                            </View>
+                          );
+                        })}
+
+                      {/* Debug: Pre-line chord position markers */}
+                      {line.lineIndex === 0 &&
+                        showDebug &&
+                        preLineChords.length > 0 &&
+                        preLineChords.map((chord, index) => {
+                          const chordMetric = chordMetrics.find(
+                            (metric) => metric.text === chord.text
+                          );
+
+                          // Calculate position based on accumulated widths
+                          let xOffset = 0;
+                          for (let i = 0; i < index; i++) {
+                            const prevChordMetric = chordMetrics.find(
+                              (metric) => metric.text === preLineChords[i].text
+                            );
+                            if (prevChordMetric) {
+                              xOffset +=
+                                prevChordMetric.width + GAP_BETWEEN_CHORDS;
+                            }
+                          }
+
+                          return (
+                            <View
+                              key={`preline-marker-${index}`}
+                              style={[
+                                styles.chordPositionMarker,
+                                {
+                                  left: xOffset,
+                                  top: -10,
+                                  backgroundColor: "#60A5FA", // Different color for pre-line chords
+                                },
+                              ]}
+                            />
+                          );
+                        })}
+
+                      {/* Debug: Chord position markers for this line */}
+                      {showDebug &&
+                        chordsForLine.map((chord, chordIndex) => (
                           <View
-                            key={`char-marker-${charMetric.charIndex}`}
+                            key={`chord-marker-${line.lineIndex}-${chordIndex}`}
                             style={[
-                              styles.charMarker,
+                              styles.chordPositionMarker,
                               {
-                                left: charMetric.x,
-                                top: -5,
+                                left: chord.x,
+                                top: -10,
                               },
                             ]}
                           />
                         ))}
 
-                    {/* Debug: Line boundary marker */}
-                    {showDebug && (
-                      <View style={styles.lineMarker}>
-                        <Text style={styles.lineMarkerText}>
-                          Line {line.lineIndex} (chars{" "}
-                          {line.charStartIndex + leadingWhitespaceCount}-
-                          {line.charEndIndex + leadingWhitespaceCount})
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          )}
+                      {/* Debug: Overflow chord position markers for last line */}
+                      {isLastLine &&
+                        showDebug &&
+                        overflowChords.length > 0 &&
+                        lineEndPosition &&
+                        overflowChords.map((chord, index) => {
+                          const overflowChordMetric = overflowChordMetrics.find(
+                            (metric) => metric.text === chord.text
+                          );
 
-          {/* Pre-line chords displayed as sequence (debug) */}
-          {preLineChords.length > 0 && showDebug && (
-            <View style={styles.preLineContainer}>
-              <Text style={styles.preLineLabel}>
-                Pre-line chords (sequence):
-              </Text>
-              <View style={styles.preLineChords}>
-                {preLineChords.map((chord, index) => (
-                  <View key={`preline-${index}`} style={styles.preLineChord}>
-                    <Text style={styles.preLineChordText}>{chord.text}</Text>
-                  </View>
-                ))}
+                          // Calculate position based on line end plus accumulated widths
+                          let xOffset =
+                            lineEndPosition.endX +
+                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
+                          for (let i = 0; i < index; i++) {
+                            const prevOverflowChordMetric =
+                              overflowChordMetrics.find(
+                                (metric) =>
+                                  metric.text === overflowChords[i].text
+                              );
+                            if (prevOverflowChordMetric) {
+                              xOffset +=
+                                prevOverflowChordMetric.width +
+                                GAP_BETWEEN_CHORDS;
+                            }
+                          }
+
+                          return (
+                            <View
+                              key={`overflow-marker-${index}`}
+                              style={[
+                                styles.chordPositionMarker,
+                                {
+                                  left: xOffset,
+                                  top: -10,
+                                  backgroundColor: "#D1D5DB", // Different color for overflow chords
+                                },
+                              ]}
+                            />
+                          );
+                        })}
+
+                      {/* Lyrics for this line */}
+                      <View style={styles.lineWordsContainer}>
+                        {/* First line spacer for inset */}
+                        {line.lineIndex === 0 && (
+                          <View
+                            style={[
+                              styles.firstLineSpacer,
+                              { width: dynamicFirstLineInset },
+                            ]}
+                          />
+                        )}
+                        {wordsForLine.map((wordData, wordIndex) => (
+                          <View
+                            key={`line-${line.lineIndex}-word-${wordIndex}`}
+                            style={styles.characterContainer}
+                          >
+                            {wordData.word.split("").map((char, charIndex) => (
+                              <Text
+                                key={`line-${line.lineIndex}-word-${wordIndex}-char-${charIndex}`}
+                                style={styles.lyricsChar}
+                              >
+                                {char}
+                              </Text>
+                            ))}
+                          </View>
+                        ))}
+                      </View>
+
+                      {/* Debug: Character position markers for this line */}
+                      {showDebug &&
+                        lineCharMetrics
+                          .filter(
+                            (charMetric) =>
+                              charMetric.lineIndex === line.lineIndex
+                          )
+                          .map((charMetric) => (
+                            <View
+                              key={`char-marker-${charMetric.charIndex}`}
+                              style={[
+                                styles.charMarker,
+                                {
+                                  left: charMetric.x,
+                                  top: -5,
+                                },
+                              ]}
+                            />
+                          ))}
+
+                      {/* Debug: Line boundary marker */}
+                      {showDebug && (
+                        <View style={styles.lineMarker}>
+                          <Text style={styles.lineMarkerText}>
+                            Line {line.lineIndex} (chars{" "}
+                            {line.charStartIndex + leadingWhitespaceCount}-
+                            {line.charEndIndex + leadingWhitespaceCount})
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
               </View>
-            </View>
-          )}
+            )}
+
+            {/* Pre-line chords displayed as sequence (debug) */}
+            {preLineChords.length > 0 && showDebug && (
+              <View style={styles.preLineContainer}>
+                <Text style={styles.preLineLabel}>
+                  Pre-line chords (sequence):
+                </Text>
+                <View style={styles.preLineChords}>
+                  {preLineChords.map((chord, index) => (
+                    <View key={`preline-${index}`} style={styles.preLineChord}>
+                      <Text style={styles.preLineChordText}>{chord.text}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+          </View>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
@@ -980,6 +995,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#111827",
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
   },
   content: {
     flex: 1,
