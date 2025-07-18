@@ -186,6 +186,8 @@ const ChordVisualizer = () => {
   >([]);
   const [measurementComplete, setMeasurementComplete] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
+  const [startTime, setStartTime] = useState<number | null>(null);
+  const [completionTime, setCompletionTime] = useState<number | null>(null);
 
   // ======================= Chord Measurement =======================
   const [chordMetrics, setChordMetrics] = useState<ChordMetrics[]>([]);
@@ -200,6 +202,13 @@ const ChordVisualizer = () => {
       setChordMeasurementComplete(false);
     }
   }, [preLineChords.length]);
+
+  // Start timer when component mounts
+  useEffect(() => {
+    const start = performance.now();
+    setStartTime(start);
+    console.log("Timer started:", start);
+  }, []);
 
   // Calculate dynamic first line inset based on measured pre-line chords
   const dynamicFirstLineInset = useMemo(() => {
@@ -357,7 +366,12 @@ const ChordVisualizer = () => {
       chordsComplete &&
       !measurementComplete
     ) {
+      const endTime = performance.now();
+      const duration = startTime ? endTime - startTime : 0;
+      setCompletionTime(duration);
       console.log("Setting measurement complete to true");
+      console.log("Timer ended:", endTime);
+      console.log("Total duration:", duration, "ms");
       setMeasurementComplete(true);
     }
   }, [
@@ -369,6 +383,7 @@ const ChordVisualizer = () => {
     measurementComplete,
     chordMeasurementComplete,
     preLineChords.length,
+    startTime,
   ]);
 
   // ======================= Positioned Chords =======================
@@ -420,6 +435,12 @@ const ChordVisualizer = () => {
             {relativeCharMetrics.size}), Lines: {lineBreaks.length}, Inset:{" "}
             {dynamicFirstLineInset}px, Complete:{" "}
             {measurementComplete ? "YES" : "NO"}
+            {completionTime && (
+              <Text style={styles.timerText}>
+                {" "}
+                - Render Time: {completionTime.toFixed(2)}ms
+              </Text>
+            )}
           </Text>
         </View>
 
@@ -1051,6 +1072,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     borderWidth: 0,
     borderColor: "#00ff6eff",
+  },
+  timerText: {
+    color: "#10B981",
+    fontWeight: "600",
   },
 
   // ======================= Debug Markers =======================
