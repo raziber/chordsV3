@@ -86,6 +86,12 @@ const ChordVisualizer = () => {
     { text: "C", position: 61.5 + PRE_LINE_SPACES },
     { text: "G", position: 66.5 + PRE_LINE_SPACES },
     { text: "C", position: 71.5 + PRE_LINE_SPACES },
+    { text: "C#m", position: 112 + PRE_LINE_SPACES },
+    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
+    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
+    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
+    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
+    { text: "Fmaj7", position: 113 + PRE_LINE_SPACES },
   ];
 
   // Process lyrics and chords before measurement
@@ -193,6 +199,13 @@ const ChordVisualizer = () => {
   const [chordMetrics, setChordMetrics] = useState<ChordMetrics[]>([]);
   const [chordMeasurementComplete, setChordMeasurementComplete] =
     useState(false);
+  const [overflowChordMetrics, setOverflowChordMetrics] = useState<
+    ChordMetrics[]
+  >([]);
+  const [
+    overflowChordMeasurementComplete,
+    setOverflowChordMeasurementComplete,
+  ] = useState(false);
 
   // Auto-complete chord measurement if no pre-line chords
   useEffect(() => {
@@ -202,6 +215,15 @@ const ChordVisualizer = () => {
       setChordMeasurementComplete(false);
     }
   }, [preLineChords.length]);
+
+  // Auto-complete overflow chord measurement if no overflow chords
+  useEffect(() => {
+    if (overflowChords.length === 0) {
+      setOverflowChordMeasurementComplete(true);
+    } else {
+      setOverflowChordMeasurementComplete(false);
+    }
+  }, [overflowChords.length]);
 
   // Start timer when component mounts
   useEffect(() => {
@@ -226,7 +248,7 @@ const ChordVisualizer = () => {
       return total + chordWidth + gapAfter;
     }, 0);
 
-    return totalChordWidth + PRE_LINE_CHORDS_RIGHT_MARGIN;
+    return totalChordWidth + EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
   }, [preLineChords, chordMetrics]);
 
   // ======================= Line Break Detection =======================
@@ -359,11 +381,16 @@ const ChordVisualizer = () => {
     const chordsComplete =
       preLineChords.length === 0 || chordMeasurementComplete;
 
+    // Check if overflow chord measurement is complete (only if we have overflow chords)
+    const overflowChordsComplete =
+      overflowChords.length === 0 || overflowChordMeasurementComplete;
+
     if (
       wordsComplete &&
       charsComplete &&
       linesDetected &&
       chordsComplete &&
+      overflowChordsComplete &&
       !measurementComplete
     ) {
       const endTime = performance.now();
@@ -382,7 +409,9 @@ const ChordVisualizer = () => {
     wordsWithSpaces,
     measurementComplete,
     chordMeasurementComplete,
+    overflowChordMeasurementComplete,
     preLineChords.length,
+    overflowChords.length,
     startTime,
   ]);
 
@@ -413,6 +442,31 @@ const ChordVisualizer = () => {
     });
   }, [lineCharMetrics, chordsToPosition]);
 
+  // ======================= Calculate Line End Positions =======================
+  const lineEndPositions = useMemo(() => {
+    if (lineCharMetrics.length === 0 || lineBreaks.length === 0) return [];
+
+    return lineBreaks.map((line) => {
+      // Find the last character of this line
+      const lastCharOfLine = lineCharMetrics
+        .filter((char) => char.lineIndex === line.lineIndex)
+        .sort((a, b) => b.charIndex - a.charIndex)[0];
+
+      if (lastCharOfLine) {
+        // Calculate the end position of the line
+        const lineEndX = lastCharOfLine.x + lastCharOfLine.width;
+        return {
+          lineIndex: line.lineIndex,
+          endX: lineEndX,
+        };
+      }
+      return {
+        lineIndex: line.lineIndex,
+        endX: 0,
+      };
+    });
+  }, [lineCharMetrics, lineBreaks]);
+
   // ======================= Render =======================
   return (
     <SafeAreaView style={styles.container}>
@@ -430,7 +484,9 @@ const ChordVisualizer = () => {
           <Text style={styles.debugLabel}>
             Debug Mode {showDebug ? "ON" : "OFF"} - Chords:{" "}
             {chordMetrics.length} (Complete:{" "}
-            {chordMeasurementComplete ? "YES" : "NO"}), Words:{" "}
+            {chordMeasurementComplete ? "YES" : "NO"}), Overflow:{" "}
+            {overflowChordMetrics.length} (Complete:{" "}
+            {overflowChordMeasurementComplete ? "YES" : "NO"}), Words:{" "}
             {wordMetrics.length}, Chars: {lineCharMetrics.length} (Rel:{" "}
             {relativeCharMetrics.size}), Lines: {lineBreaks.length}, Inset:{" "}
             {dynamicFirstLineInset}px, Complete:{" "}
@@ -476,6 +532,52 @@ const ChordVisualizer = () => {
                           newMetrics.every((m) => m.width !== undefined)
                         ) {
                           setChordMeasurementComplete(true);
+                        }
+
+                        return newMetrics;
+                      });
+                    }}
+                  >
+                    <Text style={styles.chordMeasureText}>{chord.text}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {/* Step 2: Overflow chord measurement phase */}
+          {overflowChords.length > 0 && (
+            <View
+              style={[
+                styles.chordMeasurementContainer,
+                !showDebug && styles.hidden,
+              ]}
+            >
+              <Text style={styles.measurementLabel}>
+                Overflow Chord Measurement:
+              </Text>
+              <View style={styles.chordMeasurementWrapper}>
+                {overflowChords.map((chord, index) => (
+                  <View
+                    key={`overflow-chord-measure-${index}`}
+                    style={styles.chordMeasureContainer}
+                    onLayout={(event) => {
+                      const { width, height } = event.nativeEvent.layout;
+                      setOverflowChordMetrics((prev) => {
+                        const newMetrics = [...prev];
+                        newMetrics[index] = {
+                          chordIndex: index,
+                          text: chord.text,
+                          width,
+                          height,
+                        };
+
+                        // Check if all overflow chords are measured
+                        if (
+                          newMetrics.length === overflowChords.length &&
+                          newMetrics.every((m) => m.width !== undefined)
+                        ) {
+                          setOverflowChordMeasurementComplete(true);
                         }
 
                         return newMetrics;
@@ -575,13 +677,20 @@ const ChordVisualizer = () => {
                   line.wordEndIndex + 1
                 );
 
+                // Check if this is the last line for overflow chords
+                const isLastLine = line.lineIndex === lineBreaks.length - 1;
+                const lineEndPosition = lineEndPositions.find(
+                  (pos) => pos.lineIndex === line.lineIndex
+                );
+
                 return (
                   <View
                     key={line.lineIndex}
                     style={[
                       styles.lineContainer,
                       (chordsForLine.length > 0 ||
-                        (line.lineIndex === 0 && preLineChords.length > 0)) &&
+                        (line.lineIndex === 0 && preLineChords.length > 0) ||
+                        (isLastLine && overflowChords.length > 0)) &&
                         styles.lineContainerWithChords,
                     ]}
                   >
@@ -636,6 +745,47 @@ const ChordVisualizer = () => {
                       </View>
                     ))}
 
+                    {/* Overflow chords for last line */}
+                    {isLastLine &&
+                      overflowChords.length > 0 &&
+                      lineEndPosition &&
+                      overflowChords.map((chord, index) => {
+                        const overflowChordMetric = overflowChordMetrics.find(
+                          (metric) => metric.text === chord.text
+                        );
+
+                        // Calculate position based on line end plus accumulated widths
+                        let xOffset =
+                          lineEndPosition.endX +
+                          EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
+                        for (let i = 0; i < index; i++) {
+                          const prevOverflowChordMetric =
+                            overflowChordMetrics.find(
+                              (metric) => metric.text === overflowChords[i].text
+                            );
+                          if (prevOverflowChordMetric) {
+                            xOffset +=
+                              prevOverflowChordMetric.width +
+                              GAP_BETWEEN_CHORDS;
+                          }
+                        }
+
+                        return (
+                          <View
+                            key={`overflow-display-${index}`}
+                            style={[
+                              styles.chord,
+                              {
+                                left: xOffset,
+                                transform: [{ translateX: "0%" }], // Override the -50% transform for overflow chords
+                              },
+                            ]}
+                          >
+                            <Text style={styles.chordText}>{chord.text}</Text>
+                          </View>
+                        );
+                      })}
+
                     {/* Debug: Pre-line chord position markers */}
                     {line.lineIndex === 0 &&
                       showDebug &&
@@ -686,6 +836,47 @@ const ChordVisualizer = () => {
                           ]}
                         />
                       ))}
+
+                    {/* Debug: Overflow chord position markers for last line */}
+                    {isLastLine &&
+                      showDebug &&
+                      overflowChords.length > 0 &&
+                      lineEndPosition &&
+                      overflowChords.map((chord, index) => {
+                        const overflowChordMetric = overflowChordMetrics.find(
+                          (metric) => metric.text === chord.text
+                        );
+
+                        // Calculate position based on line end plus accumulated widths
+                        let xOffset =
+                          lineEndPosition.endX +
+                          EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
+                        for (let i = 0; i < index; i++) {
+                          const prevOverflowChordMetric =
+                            overflowChordMetrics.find(
+                              (metric) => metric.text === overflowChords[i].text
+                            );
+                          if (prevOverflowChordMetric) {
+                            xOffset +=
+                              prevOverflowChordMetric.width +
+                              GAP_BETWEEN_CHORDS;
+                          }
+                        }
+
+                        return (
+                          <View
+                            key={`overflow-marker-${index}`}
+                            style={[
+                              styles.chordPositionMarker,
+                              {
+                                left: xOffset,
+                                top: -10,
+                                backgroundColor: "#D1D5DB", // Different color for overflow chords
+                              },
+                            ]}
+                          />
+                        );
+                      })}
 
                     {/* Lyrics for this line */}
                     <View style={styles.lineWordsContainer}>
@@ -831,7 +1022,7 @@ const CHORD_VERTICAL_PADDING = 2;
 const CHORD_HORIZONTAL_PADDING = 6;
 const CHORD_CONTAINER_RADIUS = 4;
 const GAP_BETWEEN_CHORDS = 8;
-const PRE_LINE_CHORDS_RIGHT_MARGIN = 8;
+const EXTERNAL_CHORDS_HORIZONTAL_MARGIN = 8;
 
 // Calculate derived constants
 const CHORD_CONTAINER_HEIGHT = CHORD_FONT_SIZE + CHORD_VERTICAL_PADDING * 2;
