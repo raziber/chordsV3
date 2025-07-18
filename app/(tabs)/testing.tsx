@@ -55,26 +55,37 @@ interface PositionedChord {
   x: number;
 }
 
+interface ChordMetrics {
+  chordIndex: number;
+  text: string;
+  width: number;
+  height: number;
+}
+
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= State =======================
+  const PRE_LINE_SPACES = 2;
   const originalLyrics =
-    "Wise men say, only fools rush in But I can't help falling in love with you Like a river flows surely to the sea";
+    "  Wise men say, only fools rush in But I can't help falling in love with you Like a river flows surely to the sea";
   // const originalLyrics = "רזי ברג";
   const chordData = [
-    { text: "C", position: 0.5 },
-    { text: "Em", position: 5.5 },
-    { text: "Am", position: 9.5 },
-    { text: "F", position: 20 },
-    { text: "C", position: 25.5 },
-    { text: "G", position: 30.5 },
-    { text: "F", position: 38 },
-    { text: "G", position: 41.5 },
-    { text: "Am", position: 47.5 },
-    { text: "F", position: 52.5 },
-    { text: "C", position: 63.5 },
-    { text: "G", position: 68.5 },
-    { text: "C", position: 71.5 },
+    { text: "Cmaj7", position: 1 },
+    { text: "G", position: 0.5 },
+    { text: "Am", position: 0 },
+    { text: "C", position: 0.5 + PRE_LINE_SPACES },
+    { text: "Em", position: 5.5 + PRE_LINE_SPACES },
+    { text: "Am", position: 9.5 + PRE_LINE_SPACES },
+    { text: "F", position: 19.5 + PRE_LINE_SPACES },
+    { text: "C", position: 25.5 + PRE_LINE_SPACES },
+    { text: "G", position: 30.5 + PRE_LINE_SPACES },
+    { text: "F", position: 37.5 + PRE_LINE_SPACES },
+    { text: "G", position: 39.5 + PRE_LINE_SPACES },
+    { text: "Am", position: 45.5 + PRE_LINE_SPACES },
+    { text: "F", position: 50.5 + PRE_LINE_SPACES },
+    { text: "C", position: 61.5 + PRE_LINE_SPACES },
+    { text: "G", position: 66.5 + PRE_LINE_SPACES },
+    { text: "C", position: 71.5 + PRE_LINE_SPACES },
   ];
 
   // Process lyrics and chords before measurement
@@ -176,6 +187,39 @@ const ChordVisualizer = () => {
   const [measurementComplete, setMeasurementComplete] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
 
+  // ======================= Chord Measurement =======================
+  const [chordMetrics, setChordMetrics] = useState<ChordMetrics[]>([]);
+  const [chordMeasurementComplete, setChordMeasurementComplete] =
+    useState(false);
+
+  // Auto-complete chord measurement if no pre-line chords
+  useEffect(() => {
+    if (preLineChords.length === 0) {
+      setChordMeasurementComplete(true);
+    } else {
+      setChordMeasurementComplete(false);
+    }
+  }, [preLineChords.length]);
+
+  // Calculate dynamic first line inset based on measured pre-line chords
+  const dynamicFirstLineInset = useMemo(() => {
+    if (preLineChords.length === 0) return 0;
+    if (chordMetrics.length === 0) return 0;
+
+    // Calculate total width needed for pre-line chords
+    const totalChordWidth = preLineChords.reduce((total, chord, index) => {
+      const chordMetric = chordMetrics.find(
+        (metric) => metric.text === chord.text
+      );
+      const chordWidth = chordMetric ? chordMetric.width : 0;
+      const gapAfter =
+        index < preLineChords.length - 1 ? GAP_BETWEEN_CHORDS : 0;
+      return total + chordWidth + gapAfter;
+    }, 0);
+
+    return totalChordWidth + PRE_LINE_CHORDS_RIGHT_MARGIN;
+  }, [preLineChords, chordMetrics]);
+
   // ======================= Line Break Detection =======================
   const detectedLines = useMemo(() => {
     if (wordMetrics.length === 0) return [];
@@ -266,7 +310,13 @@ const ChordVisualizer = () => {
 
           // Calculate character X position relative to the line start
           const absoluteCharX = wordMetric.x + relativeMetric.relativeX;
-          const lineRelativeCharX = absoluteCharX - lineStartX;
+
+          // Adjust for the spacer: subtract the spacer width from lineStartX for the first line
+          const adjustedLineStartX =
+            line.lineIndex === 0
+              ? lineStartX - dynamicFirstLineInset
+              : lineStartX;
+          const lineRelativeCharX = absoluteCharX - adjustedLineStartX;
 
           lineBasedCharMetrics.push({
             charIndex: relativeMetric.charIndex,
@@ -296,10 +346,15 @@ const ChordVisualizer = () => {
     const charsComplete = relativeCharMetrics.size >= expectedCharCount;
     const linesDetected = lineBreaks.length > 0;
 
+    // Check if chord measurement is complete (only if we have pre-line chords)
+    const chordsComplete =
+      preLineChords.length === 0 || chordMeasurementComplete;
+
     if (
       wordsComplete &&
       charsComplete &&
       linesDetected &&
+      chordsComplete &&
       !measurementComplete
     ) {
       console.log("Setting measurement complete to true");
@@ -312,6 +367,8 @@ const ChordVisualizer = () => {
     lineBreaks,
     wordsWithSpaces,
     measurementComplete,
+    chordMeasurementComplete,
+    preLineChords.length,
   ]);
 
   // ======================= Positioned Chords =======================
@@ -356,14 +413,61 @@ const ChordVisualizer = () => {
             value={showDebug}
           />
           <Text style={styles.debugLabel}>
-            Debug Mode {showDebug ? "ON" : "OFF"} - Words: {wordMetrics.length},
-            Chars: {lineCharMetrics.length} (Rel: {relativeCharMetrics.size}),
-            Lines: {lineBreaks.length}, Complete:{" "}
+            Debug Mode {showDebug ? "ON" : "OFF"} - Chords:{" "}
+            {chordMetrics.length} (Complete:{" "}
+            {chordMeasurementComplete ? "YES" : "NO"}), Words:{" "}
+            {wordMetrics.length}, Chars: {lineCharMetrics.length} (Rel:{" "}
+            {relativeCharMetrics.size}), Lines: {lineBreaks.length}, Inset:{" "}
+            {dynamicFirstLineInset}px, Complete:{" "}
             {measurementComplete ? "YES" : "NO"}
           </Text>
         </View>
 
         <View style={styles.visualization}>
+          {/* Step 1: Chord measurement phase */}
+          {preLineChords.length > 0 && (
+            <View
+              style={[
+                styles.chordMeasurementContainer,
+                !showDebug && styles.hidden,
+              ]}
+            >
+              <Text style={styles.measurementLabel}>Chord Measurement:</Text>
+              <View style={styles.chordMeasurementWrapper}>
+                {preLineChords.map((chord, index) => (
+                  <View
+                    key={`chord-measure-${index}`}
+                    style={styles.chordMeasureContainer}
+                    onLayout={(event) => {
+                      const { width, height } = event.nativeEvent.layout;
+                      setChordMetrics((prev) => {
+                        const newMetrics = [...prev];
+                        newMetrics[index] = {
+                          chordIndex: index,
+                          text: chord.text,
+                          width,
+                          height,
+                        };
+
+                        // Check if all chords are measured
+                        if (
+                          newMetrics.length === preLineChords.length &&
+                          newMetrics.every((m) => m.width !== undefined)
+                        ) {
+                          setChordMeasurementComplete(true);
+                        }
+
+                        return newMetrics;
+                      });
+                    }}
+                  >
+                    <Text style={styles.chordMeasureText}>{chord.text}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
           {/* Step 6: Invisible measurement rendering with wrapping */}
           <View
             style={[styles.measurementContainer, !showDebug && styles.hidden]}
@@ -372,6 +476,13 @@ const ChordVisualizer = () => {
               Measurement (with wrapping):
             </Text>
             <View style={styles.lyricsContainer}>
+              {/* First line spacer for inset */}
+              <View
+                style={[
+                  styles.firstLineSpacer,
+                  { width: dynamicFirstLineInset },
+                ]}
+              />
               {wordsWithSpaces.map((wordData, index) => (
                 <View
                   key={index}
@@ -448,10 +559,47 @@ const ChordVisualizer = () => {
                     key={line.lineIndex}
                     style={[
                       styles.lineContainer,
-                      chordsForLine.length > 0 &&
+                      (chordsForLine.length > 0 ||
+                        (line.lineIndex === 0 && preLineChords.length > 0)) &&
                         styles.lineContainerWithChords,
                     ]}
                   >
+                    {/* Pre-line chords for first line */}
+                    {line.lineIndex === 0 &&
+                      preLineChords.length > 0 &&
+                      preLineChords.map((chord, index) => {
+                        const chordMetric = chordMetrics.find(
+                          (metric) => metric.text === chord.text
+                        );
+
+                        // Calculate position based on accumulated widths
+                        let xOffset = 0;
+                        for (let i = 0; i < index; i++) {
+                          const prevChordMetric = chordMetrics.find(
+                            (metric) => metric.text === preLineChords[i].text
+                          );
+                          if (prevChordMetric) {
+                            xOffset +=
+                              prevChordMetric.width + GAP_BETWEEN_CHORDS;
+                          }
+                        }
+
+                        return (
+                          <View
+                            key={`preline-display-${index}`}
+                            style={[
+                              styles.chord,
+                              {
+                                left: xOffset,
+                                transform: [{ translateX: "0%" }], // Override the -50% transform for pre-line chords
+                              },
+                            ]}
+                          >
+                            <Text style={styles.chordText}>{chord.text}</Text>
+                          </View>
+                        );
+                      })}
+
                     {/* Chords for this line */}
                     {chordsForLine.map((chord, chordIndex) => (
                       <View
@@ -466,6 +614,42 @@ const ChordVisualizer = () => {
                         <Text style={styles.chordText}>{chord.text}</Text>
                       </View>
                     ))}
+
+                    {/* Debug: Pre-line chord position markers */}
+                    {line.lineIndex === 0 &&
+                      showDebug &&
+                      preLineChords.length > 0 &&
+                      preLineChords.map((chord, index) => {
+                        const chordMetric = chordMetrics.find(
+                          (metric) => metric.text === chord.text
+                        );
+
+                        // Calculate position based on accumulated widths
+                        let xOffset = 0;
+                        for (let i = 0; i < index; i++) {
+                          const prevChordMetric = chordMetrics.find(
+                            (metric) => metric.text === preLineChords[i].text
+                          );
+                          if (prevChordMetric) {
+                            xOffset +=
+                              prevChordMetric.width + GAP_BETWEEN_CHORDS;
+                          }
+                        }
+
+                        return (
+                          <View
+                            key={`preline-marker-${index}`}
+                            style={[
+                              styles.chordPositionMarker,
+                              {
+                                left: xOffset,
+                                top: -10,
+                                backgroundColor: "#60A5FA", // Different color for pre-line chords
+                              },
+                            ]}
+                          />
+                        );
+                      })}
 
                     {/* Debug: Chord position markers for this line */}
                     {showDebug &&
@@ -484,6 +668,15 @@ const ChordVisualizer = () => {
 
                     {/* Lyrics for this line */}
                     <View style={styles.lineWordsContainer}>
+                      {/* First line spacer for inset */}
+                      {line.lineIndex === 0 && (
+                        <View
+                          style={[
+                            styles.firstLineSpacer,
+                            { width: dynamicFirstLineInset },
+                          ]}
+                        />
+                      )}
                       {wordsForLine.map((wordData, wordIndex) => (
                         <View
                           key={`line-${line.lineIndex}-word-${wordIndex}`}
@@ -537,10 +730,48 @@ const ChordVisualizer = () => {
             </View>
           )}
 
-          {/* Pre-line chords displayed as sequence */}
-          {preLineChords.length > 0 && (
+          {/* Pre-line chords positioned above first line */}
+          {preLineChords.length > 0 && measurementComplete && (
             <View style={styles.preLineContainer}>
-              <Text style={styles.preLineLabel}>Pre-line chords:</Text>
+              <Text style={styles.preLineLabel}>
+                Pre-line chords (positioned):
+              </Text>
+              <View style={styles.preLinePositionedWrapper}>
+                {preLineChords.map((chord, index) => {
+                  const chordMetric = chordMetrics.find(
+                    (metric) => metric.text === chord.text
+                  );
+
+                  // Calculate position based on accumulated widths
+                  let xOffset = 0;
+                  for (let i = 0; i < index; i++) {
+                    const prevChordMetric = chordMetrics.find(
+                      (metric) => metric.text === preLineChords[i].text
+                    );
+                    if (prevChordMetric) {
+                      xOffset += prevChordMetric.width + GAP_BETWEEN_CHORDS;
+                    }
+                  }
+
+                  return (
+                    <View
+                      key={`preline-positioned-${index}`}
+                      style={[styles.preLineChordPositioned, { left: xOffset }]}
+                    >
+                      <Text style={styles.preLineChordText}>{chord.text}</Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+
+          {/* Pre-line chords displayed as sequence (debug) */}
+          {preLineChords.length > 0 && showDebug && (
+            <View style={styles.preLineContainer}>
+              <Text style={styles.preLineLabel}>
+                Pre-line chords (sequence):
+              </Text>
               <View style={styles.preLineChords}>
                 {preLineChords.map((chord, index) => (
                   <View key={`preline-${index}`} style={styles.preLineChord}>
@@ -578,6 +809,8 @@ const SPACING_ABOVE_CHORD = 5;
 const CHORD_VERTICAL_PADDING = 2;
 const CHORD_HORIZONTAL_PADDING = 6;
 const CHORD_CONTAINER_RADIUS = 4;
+const GAP_BETWEEN_CHORDS = 8;
+const PRE_LINE_CHORDS_RIGHT_MARGIN = 8;
 
 // Calculate derived constants
 const CHORD_CONTAINER_HEIGHT = CHORD_FONT_SIZE + CHORD_VERTICAL_PADDING * 2;
@@ -616,6 +849,30 @@ const styles = StyleSheet.create({
   },
 
   // ======================= Measurement & Layout =======================
+  chordMeasurementContainer: {
+    marginBottom: 20,
+    padding: 12,
+    backgroundColor: "rgba(248, 113, 113, 0.1)",
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#F87171",
+  },
+  chordMeasurementWrapper: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  chordMeasureContainer: {
+    backgroundColor: "rgba(248, 113, 113, 0.2)",
+    paddingHorizontal: CHORD_HORIZONTAL_PADDING,
+    paddingVertical: CHORD_VERTICAL_PADDING,
+    borderRadius: CHORD_CONTAINER_RADIUS,
+    alignItems: "center",
+  },
+  chordMeasureText: {
+    color: "#F87171",
+    fontWeight: "bold",
+    fontSize: CHORD_FONT_SIZE,
+  },
   measurementContainer: {
     marginBottom: 20,
     padding: 12,
@@ -662,6 +919,10 @@ const styles = StyleSheet.create({
     position: "relative",
     flexWrap: "wrap",
   },
+  firstLineSpacer: {
+    height: 1,
+    // Width is set dynamically in render
+  },
   wordContainer: {
     // Container for each word - no extra styling needed, just for layout measurement
   },
@@ -706,6 +967,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     marginBottom: 8,
+  },
+  preLinePositionedWrapper: {
+    position: "relative",
+    height: 25,
+  },
+  preLineChordPositioned: {
+    position: "absolute",
+    top: 0,
+    backgroundColor: "rgba(59, 130, 246, 0.2)",
+    paddingHorizontal: CHORD_HORIZONTAL_PADDING,
+    paddingVertical: CHORD_VERTICAL_PADDING,
+    borderRadius: CHORD_CONTAINER_RADIUS,
+    borderWidth: 1,
+    borderColor: "#60A5FA",
   },
   preLineChords: {
     flexDirection: "row",
