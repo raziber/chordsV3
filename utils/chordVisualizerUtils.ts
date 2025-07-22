@@ -154,3 +154,114 @@ export const calculateExpectedCharCount = (
 ): number => {
   return wordsWithSpaces.reduce((total, word) => total + word.word.length, 0);
 };
+
+/**
+ * Represents a single line of wrapped chords
+ */
+export interface ChordLine {
+  chords: Array<{
+    chord: ChordData;
+    xPosition: number;
+    chordIndex: number; // Original index in the chord array
+  }>;
+  lineWidth: number;
+}
+
+/**
+ * Wraps chords into multiple lines based on available width
+ */
+export const wrapChords = (
+  chords: ChordData[],
+  chordMetrics: Array<{ text: string; width: number; height: number }>,
+  availableWidth: number,
+  gapBetweenChords: number
+): ChordLine[] => {
+  if (chords.length === 0) return [];
+
+  console.log(`🎵 === CHORD WRAPPING DEBUG ===`);
+  console.log(
+    `🎵 Available width: ${availableWidth}px, Gap: ${gapBetweenChords}px`
+  );
+  console.log(`🎵 Chords to wrap: ${chords.map((c) => c.text).join(", ")}`);
+  console.log(
+    `🎵 Chord metrics: ${chordMetrics
+      .map((m) => `${m.text}:${m.width}px`)
+      .join(", ")}`
+  );
+
+  const lines: ChordLine[] = [];
+  let currentLine: ChordLine = { chords: [], lineWidth: 0 };
+
+  chords.forEach((chord, index) => {
+    const chordMetric = chordMetrics.find(
+      (metric) => metric.text === chord.text
+    );
+
+    if (!chordMetric) {
+      console.log(`⚠️ No metric found for chord: ${chord.text}`);
+      return;
+    }
+
+    const chordWidth = chordMetric.width;
+    const gapWidth = currentLine.chords.length > 0 ? gapBetweenChords : 0;
+    const totalWidthNeeded = currentLine.lineWidth + gapWidth + chordWidth;
+
+    // If this chord would exceed available width and we have chords in current line, start new line
+    if (totalWidthNeeded > availableWidth && currentLine.chords.length > 0) {
+      console.log(
+        `🔄 WRAPPING! Line ${lines.length} complete with ${currentLine.chords.length} chords (width: ${currentLine.lineWidth}px)`
+      );
+      lines.push(currentLine);
+      currentLine = { chords: [], lineWidth: 0 };
+    }
+
+    // Add chord to current line (recalculate position for new line)
+    const xPosition =
+      currentLine.lineWidth +
+      (currentLine.chords.length > 0 ? gapBetweenChords : 0);
+    currentLine.chords.push({
+      chord,
+      xPosition,
+      chordIndex: index,
+    });
+    currentLine.lineWidth = xPosition + chordWidth;
+  });
+
+  // Add the last line if it has chords
+  if (currentLine.chords.length > 0) {
+    console.log(
+      `🔄 Final line ${lines.length} with ${currentLine.chords.length} chords (total width: ${currentLine.lineWidth}px)`
+    );
+    lines.push(currentLine);
+  }
+
+  console.log(`🎵 === WRAPPING COMPLETE ===`);
+  console.log(`🎵 Created ${lines.length} lines total`);
+  lines.forEach((line, index) => {
+    console.log(
+      `🎵 Line ${index}: [${line.chords
+        .map((c) => c.chord.text)
+        .join(", ")}] width: ${line.lineWidth}px`
+    );
+  });
+  console.log(`🎵 === END DEBUG ===`);
+
+  return lines;
+};
+
+/**
+ * Calculates total height needed for wrapped chord lines
+ */
+export const calculateWrappedChordsHeight = (
+  chordLines: ChordLine[],
+  chordContainerHeight: number,
+  chordLineVerticalSpacing: number
+): number => {
+  if (chordLines.length === 0) return 0;
+
+  // First line height + (additional lines * (height + spacing))
+  return (
+    chordContainerHeight +
+    (chordLines.length - 1) * (chordContainerHeight + chordLineVerticalSpacing)
+  );
+};
