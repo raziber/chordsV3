@@ -55,12 +55,6 @@ export const useChordWrapping = (
     const contentWidth = screenWidth - CONTENT_HORIZONTAL_PADDING * 2;
     const calculated = contentWidth - EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
 
-    console.log(
-      `📐 Available width calculation: ${screenWidth}px screen - ${
-        CONTENT_HORIZONTAL_PADDING * 2
-      }px padding - ${EXTERNAL_CHORDS_HORIZONTAL_MARGIN}px margin = ${calculated}px`
-    );
-
     return calculated;
   }, [screenWidth]);
 
@@ -108,14 +102,6 @@ export const useChordWrapping = (
     // Get the last line (closest to lyrics) - this has the highest index
     const lastLine = preLineChordLines[preLineChordLines.length - 1];
     const lastLineWidth = lastLine.lineWidth;
-
-    console.log(
-      `🎵 Dynamic inset calculation: ${
-        preLineChordLines.length
-      } lines, using line ${
-        preLineChordLines.length - 1
-      } width: ${lastLineWidth}px + gap: ${PRE_LINE_CHORDS_TO_LYRICS_GAP}px`
-    );
 
     return (
       lastLineWidth +

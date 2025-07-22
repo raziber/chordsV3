@@ -25,6 +25,7 @@ import {
   LINE_TOP_PADDING,
   CHORD_LINE_VERTICAL_SPACING,
   PRE_LINE_CHORDS_TO_LYRICS_GAP,
+  CONTENT_HORIZONTAL_PADDING,
   COLORS,
 } from "@/constants/chordVisualizerConstants";
 import {
@@ -72,8 +73,8 @@ const ChordVisualizer = () => {
     { text: "Bb13", position: 0 },
     { text: "Dm7add11", position: 0.5 },
     { text: "Dm7add11", position: 0.5 },
-    { text: "Dm7add11", position: 0.5 },
-    { text: "Dm7add11", position: 0.5 },
+    { text: "Bb13", position: 0 },
+    { text: "Bb13", position: 0 },
     { text: "C6/9", position: 1.0 },
     // Positioned chords (within lyrics)
     { text: "C", position: 0.5 + PRE_LINE_SPACES },
@@ -202,383 +203,6 @@ const ChordVisualizer = () => {
       const duration = startTime ? endTime - startTime : 0;
       setCompletionTime(duration);
       setMeasurementComplete(true);
-
-      // Debug vertical positioning
-      console.log("=== VERTICAL POSITION DEBUGGING ===");
-      console.log("Constants:");
-      console.log("  CHORD_CONTAINER_HEIGHT:", CHORD_CONTAINER_HEIGHT);
-      console.log(
-        "  CHORD_TO_LYRICS_TOP_SPACING:",
-        CHORD_TO_LYRICS_TOP_SPACING
-      );
-      console.log("  LINE_TOP_PADDING:", LINE_TOP_PADDING);
-      console.log("  SPACING_ABOVE_CHORD:", SPACING_ABOVE_CHORD);
-      console.log(
-        "  CHORD_LINE_VERTICAL_SPACING:",
-        CHORD_LINE_VERTICAL_SPACING
-      );
-      console.log("Pre-line chord lines:", preLineChordLines.length);
-
-      // Detailed step-by-step positioning calculation
-      console.log("\n🎯 STEP-BY-STEP POSITIONING CALCULATIONS:");
-
-      // 1. Base line container positioning
-      const baseLineContainerTop = SPACING_ABOVE_CHORD + LINE_TOP_PADDING;
-      console.log("1. Base line container position:");
-      console.log(
-        `   SPACING_ABOVE_CHORD (${SPACING_ABOVE_CHORD}) + LINE_TOP_PADDING (${LINE_TOP_PADDING}) = ${baseLineContainerTop}px`
-      );
-
-      // 2. Regular chord positioning
-      const regularChordRelative =
-        -CHORD_CONTAINER_HEIGHT - CHORD_TO_LYRICS_TOP_SPACING;
-      const regularChordAbsolute = baseLineContainerTop + regularChordRelative;
-      console.log("2. Regular chord positioning:");
-      console.log(`   Relative to line container: ${regularChordRelative}px`);
-      console.log(
-        `   Absolute from page top: ${baseLineContainerTop} + (${regularChordRelative}) = ${regularChordAbsolute}px`
-      );
-      console.log(
-        `   ✅ FIXED: Chord TOP now aligns with lyrics TOP (with ${CHORD_TO_LYRICS_TOP_SPACING}px spacing)`
-      );
-
-      // 3. Calculate and log pre-line chord positions with detailed breakdown
-      if (preLineChordLines.length > 0) {
-        console.log("3. Pre-line chord positioning (detailed):");
-        preLineChordLines.forEach((chordLine, lineIndex) => {
-          // Base calculation: -CHORD_CONTAINER_HEIGHT - (lines_above * spacing)
-          const linesAbove = preLineChordLines.length - 1 - lineIndex;
-          const spacingFromLinesAbove =
-            linesAbove * (CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING);
-          const relativeTop =
-            -CHORD_CONTAINER_HEIGHT -
-            CHORD_TO_LYRICS_TOP_SPACING -
-            spacingFromLinesAbove;
-          const absoluteTop = baseLineContainerTop + relativeTop;
-
-          console.log(`   Line ${lineIndex}:`);
-          console.log(`     Lines above this line: ${linesAbove}`);
-          console.log(
-            `     Spacing from lines above: ${linesAbove} * (${CHORD_CONTAINER_HEIGHT} + ${CHORD_LINE_VERTICAL_SPACING}) = ${spacingFromLinesAbove}px`
-          );
-          console.log(
-            `     Relative position: -${CHORD_CONTAINER_HEIGHT} - ${spacingFromLinesAbove} = ${relativeTop}px`
-          );
-          console.log(
-            `     Absolute position: ${baseLineContainerTop} + (${relativeTop}) = ${absoluteTop}px`
-          );
-
-          if (lineIndex === preLineChordLines.length - 1) {
-            console.log(
-              `     ⭐ This is the LAST pre-line chord line - should align with regular chords`
-            );
-            console.log(
-              `     Expected alignment: Regular chords at ${regularChordAbsolute}px, this line at ${absoluteTop}px`
-            );
-            console.log(
-              `     Alignment check: ${
-                absoluteTop === regularChordAbsolute
-                  ? "✅ ALIGNED"
-                  : "❌ NOT ALIGNED"
-              }`
-            );
-          }
-        });
-      }
-
-      // 4. First line lyrics positioning when pre-line chords wrap
-      if (preLineChordLines.length > 1) {
-        const firstLineLyricsTop = SPACING_ABOVE_CHORD + LINE_TOP_PADDING;
-
-        console.log(
-          "4. First line lyrics positioning (with wrapped pre-line chords):"
-        );
-        console.log(
-          `   First line lyrics stay at standard position: ${SPACING_ABOVE_CHORD} + ${LINE_TOP_PADDING} = ${firstLineLyricsTop}px`
-        );
-        console.log(
-          `   ✅ FIXED: No extra spacing added to first line - maintains consistent chord-to-lyrics distance`
-        );
-
-        // Distance from last pre-line chord to first lyrics
-        const lastPreLineChordTop =
-          baseLineContainerTop +
-          -CHORD_CONTAINER_HEIGHT -
-          CHORD_TO_LYRICS_TOP_SPACING;
-        const distanceToFirstLyrics = firstLineLyricsTop - lastPreLineChordTop;
-        console.log(
-          `   Distance from last pre-line chord (${lastPreLineChordTop}px) to first lyrics (${firstLineLyricsTop}px): ${distanceToFirstLyrics}px`
-        );
-      }
-
-      // 5. Subsequent lyrics lines positioning
-      console.log("5. Subsequent lyrics lines positioning:");
-      const subsequentLyricsTop = baseLineContainerTop;
-      console.log(
-        `   Lines 1, 2, 3, etc: ${subsequentLyricsTop}px from page top`
-      );
-      console.log(
-        `   Distance from regular chords (${regularChordAbsolute}px) to subsequent lyrics (${subsequentLyricsTop}px): ${
-          subsequentLyricsTop - regularChordAbsolute
-        }px`
-      );
-
-      console.log("\n🎯 SUMMARY - EXPECTED DISTANCES:");
-      console.log(
-        "✅ All regular chords to their lyrics: 20px (chord top to lyrics top)"
-      );
-      if (preLineChordLines.length > 0) {
-        const lastPreLineChordTop =
-          baseLineContainerTop +
-          -CHORD_CONTAINER_HEIGHT -
-          CHORD_TO_LYRICS_TOP_SPACING;
-        if (preLineChordLines.length > 1) {
-          const firstLineLyricsTop = SPACING_ABOVE_CHORD + LINE_TOP_PADDING;
-          const preLineToFirstLyricsDistance =
-            firstLineLyricsTop - lastPreLineChordTop;
-          console.log(
-            `✅ Last pre-line chord to first lyrics: ${preLineToFirstLyricsDistance}px (should match 20px)`
-          );
-        } else {
-          console.log(
-            `✅ Pre-line chord to first lyrics: ${
-              subsequentLyricsTop - lastPreLineChordTop
-            }px`
-          );
-        }
-      }
-      console.log("=== END VERTICAL POSITION DEBUGGING ===\n");
-
-      // Detailed chord container and spacing analysis
-      console.log("=== 🔍 CHORD CONTAINER & SPACING ANALYSIS ===");
-
-      // 1. Chord container dimensions
-      console.log("1. Chord Container Dimensions:");
-      console.log(`   CHORD_FONT_SIZE: ${CHORD_FONT_SIZE}px`);
-      console.log(
-        `   CHORD_VERTICAL_PADDING: ${CHORD_VERTICAL_PADDING}px (top + bottom = ${
-          CHORD_VERTICAL_PADDING * 2
-        }px total)`
-      );
-      console.log(
-        `   CHORD_CONTAINER_HEIGHT: ${CHORD_CONTAINER_HEIGHT}px (calculated: ${CHORD_FONT_SIZE} + ${
-          CHORD_VERTICAL_PADDING * 2
-        })`
-      );
-
-      // 2. Line container analysis
-      console.log("2. Line Container Analysis:");
-      console.log(
-        `   Base marginTop (SPACING_ABOVE_CHORD): ${SPACING_ABOVE_CHORD}px`
-      );
-      console.log(
-        `   Base paddingTop (LINE_TOP_PADDING): ${LINE_TOP_PADDING}px`
-      );
-      console.log(
-        `   LINE_TOP_PADDING breakdown: CHORD_CONTAINER_HEIGHT (${CHORD_CONTAINER_HEIGHT}) + CHORD_TO_LYRICS_TOP_SPACING (${CHORD_TO_LYRICS_TOP_SPACING}) = ${LINE_TOP_PADDING}px`
-      );
-
-      // 3. First line special spacing analysis
-      if (preLineChordLines.length > 1) {
-        const extraSpacing =
-          (preLineChordLines.length - 1) *
-          (CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING);
-        console.log(
-          "3. First Line Special Spacing (when pre-line chords wrap):"
-        );
-        console.log(
-          `   Number of pre-line chord lines: ${preLineChordLines.length}`
-        );
-        console.log(`   Extra lines above: ${preLineChordLines.length - 1}`);
-        console.log(
-          `   Spacing per extra line: CHORD_CONTAINER_HEIGHT (${CHORD_CONTAINER_HEIGHT}) + CHORD_LINE_VERTICAL_SPACING (${CHORD_LINE_VERTICAL_SPACING}) = ${
-            CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING
-          }px`
-        );
-        console.log(
-          `   Total extra spacing needed above pre-line chords: ${
-            preLineChordLines.length - 1
-          } × ${
-            CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING
-          } = ${extraSpacing}px`
-        );
-        console.log(
-          `   ✅ This extra spacing is applied to pre-line chord positioning, NOT to first line lyrics`
-        );
-        console.log(
-          `   ✅ First line lyrics remain at standard position for consistent chord-to-lyrics spacing`
-        );
-      }
-
-      // 4. Visual spacing analysis
-      console.log("4. Visual Spacing Analysis:");
-
-      // Regular chord spacing
-      console.log("   Regular Chords:");
-      console.log(
-        `     Chord bottom edge: ${
-          regularChordAbsolute + CHORD_CONTAINER_HEIGHT
-        }px`
-      );
-      console.log(`     Lyrics top edge: ${subsequentLyricsTop}px`);
-      console.log(
-        `     Gap between chord bottom and lyrics top: ${
-          subsequentLyricsTop - (regularChordAbsolute + CHORD_CONTAINER_HEIGHT)
-        }px`
-      );
-
-      // Pre-line chord spacing (if wrapped)
-      if (preLineChordLines.length > 0) {
-        const lastPreLineChordTop =
-          baseLineContainerTop +
-          -CHORD_CONTAINER_HEIGHT -
-          CHORD_TO_LYRICS_TOP_SPACING;
-        const lastPreLineChordBottom =
-          lastPreLineChordTop + CHORD_CONTAINER_HEIGHT;
-
-        if (preLineChordLines.length > 1) {
-          const firstLineLyricsTop = SPACING_ABOVE_CHORD + LINE_TOP_PADDING;
-
-          console.log("   Last Pre-line Chord to First Lyrics:");
-          console.log(`     Last pre-line chord top: ${lastPreLineChordTop}px`);
-          console.log(
-            `     Last pre-line chord bottom: ${lastPreLineChordBottom}px`
-          );
-          console.log(`     First lyrics top: ${firstLineLyricsTop}px`);
-          console.log(
-            `     Gap between pre-line chord bottom and first lyrics top: ${
-              firstLineLyricsTop - lastPreLineChordBottom
-            }px`
-          );
-          console.log(
-            `     ✅ FIXED: This gap (${
-              firstLineLyricsTop - lastPreLineChordBottom
-            }px) should now match regular gap (${
-              subsequentLyricsTop -
-              (regularChordAbsolute + CHORD_CONTAINER_HEIGHT)
-            }px)`
-          );
-        } else {
-          console.log("   Single Pre-line Chord to First Lyrics:");
-          console.log(
-            `     Pre-line chord bottom: ${lastPreLineChordBottom}px`
-          );
-          console.log(`     First lyrics top: ${subsequentLyricsTop}px`);
-          console.log(
-            `     Gap: ${subsequentLyricsTop - lastPreLineChordBottom}px`
-          );
-        }
-      }
-
-      // 5. Chord overlaps analysis
-      console.log("5. Chord Overlap Analysis:");
-      if (preLineChordLines.length > 1) {
-        preLineChordLines.forEach((chordLine, lineIndex) => {
-          const linesAbove = preLineChordLines.length - 1 - lineIndex;
-          const spacingFromLinesAbove =
-            linesAbove * (CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING);
-          const thisLineTop =
-            baseLineContainerTop +
-            (-CHORD_CONTAINER_HEIGHT - spacingFromLinesAbove);
-          const thisLineBottom = thisLineTop + CHORD_CONTAINER_HEIGHT;
-
-          console.log(`   Pre-line Line ${lineIndex}:`);
-          console.log(
-            `     Top: ${thisLineTop}px, Bottom: ${thisLineBottom}px`
-          );
-
-          if (lineIndex < preLineChordLines.length - 1) {
-            // Check gap to next line
-            const nextLineIndex = lineIndex + 1;
-            const nextLinesAbove = preLineChordLines.length - 1 - nextLineIndex;
-            const nextSpacingFromLinesAbove =
-              nextLinesAbove *
-              (CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING);
-            const nextLineTop =
-              baseLineContainerTop +
-              (-CHORD_CONTAINER_HEIGHT - nextSpacingFromLinesAbove);
-
-            const gapToNextLine = nextLineTop - thisLineBottom;
-            console.log(
-              `     Gap to next pre-line chord line: ${gapToNextLine}px (should be ${CHORD_LINE_VERTICAL_SPACING}px)`
-            );
-            console.log(
-              `     Gap check: ${
-                gapToNextLine === CHORD_LINE_VERTICAL_SPACING
-                  ? "✅ CORRECT"
-                  : "❌ INCORRECT"
-              }`
-            );
-          }
-        });
-      }
-
-      console.log("=== END CHORD CONTAINER & SPACING ANALYSIS ===\n");
-
-      // Additional overlap analysis
-      console.log("=== 🔧 OVERLAP ISSUE DIAGNOSIS ===");
-      if (preLineChordLines.length > 1) {
-        console.log("Pre-line chord absolute positions from page top:");
-        preLineChordLines.forEach((chordLine, lineIndex) => {
-          const linesAbove = preLineChordLines.length - 1 - lineIndex;
-          const spacingFromLinesAbove =
-            linesAbove * (CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING);
-          const thisLineTop =
-            baseLineContainerTop +
-            (-CHORD_CONTAINER_HEIGHT -
-              CHORD_TO_LYRICS_TOP_SPACING -
-              spacingFromLinesAbove);
-          const thisLineBottom = thisLineTop + CHORD_CONTAINER_HEIGHT;
-
-          // Calculate absolute position from first line container
-          const firstLineContainerTop =
-            SPACING_ABOVE_CHORD +
-            (preLineChordLines.length - 1) *
-              (CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING);
-          const relativeToFirstLineContainer =
-            -CHORD_CONTAINER_HEIGHT -
-            CHORD_TO_LYRICS_TOP_SPACING -
-            spacingFromLinesAbove;
-          const absoluteFromFirstLineContainer =
-            firstLineContainerTop + relativeToFirstLineContainer;
-
-          console.log(
-            `   Line ${lineIndex}: top=${thisLineTop}px, bottom=${thisLineBottom}px`
-          );
-          console.log(
-            `     Relative to first line container: ${relativeToFirstLineContainer}px`
-          );
-          console.log(
-            `     Absolute from first line container: ${absoluteFromFirstLineContainer}px`
-          );
-
-          if (lineIndex > 0) {
-            const prevLineIndex = lineIndex - 1;
-            const prevLinesAbove = preLineChordLines.length - 1 - prevLineIndex;
-            const prevSpacingFromLinesAbove =
-              prevLinesAbove *
-              (CHORD_CONTAINER_HEIGHT + CHORD_LINE_VERTICAL_SPACING);
-            const prevLineBottom =
-              baseLineContainerTop +
-              (-CHORD_CONTAINER_HEIGHT -
-                CHORD_TO_LYRICS_TOP_SPACING -
-                prevSpacingFromLinesAbove) +
-              CHORD_CONTAINER_HEIGHT;
-            const gapFromPrevLine = thisLineTop - prevLineBottom;
-            console.log(
-              `     Gap from previous line: ${gapFromPrevLine}px (expected: ${CHORD_LINE_VERTICAL_SPACING}px)`
-            );
-            if (gapFromPrevLine < 0) {
-              console.log(
-                `     ❌ OVERLAP DETECTED: ${Math.abs(
-                  gapFromPrevLine
-                )}px overlap!`
-              );
-            }
-          }
-        });
-      }
-      console.log("=== END OVERLAP DIAGNOSIS ===\n");
     }
   }, [
     wordMetrics,
@@ -645,6 +269,96 @@ const ChordVisualizer = () => {
     });
   }, [lineCharMetrics, lineBreaks]);
 
+  // ======================= Re-wrap Overflow Chords with Correct Available Width =======================
+  const correctedOverflowChordLines = useMemo(() => {
+    if (overflowChords.length === 0 || lineEndPositions.length === 0) {
+      return overflowChordLines; // Return original if no corrections needed
+    }
+
+    // Get the last line end position
+    const lastLineIndex = lineBreaks.length - 1;
+    const lastLineEndPosition = lineEndPositions.find(
+      (pos) => pos.lineIndex === lastLineIndex
+    );
+
+    if (!lastLineEndPosition) {
+      return overflowChordLines; // Return original if no line end position found
+    }
+
+    // Calculate available width for first overflow line (after lyrics)
+    const firstLineAvailableWidth = Math.max(
+      0,
+      screenWidth -
+        CONTENT_HORIZONTAL_PADDING -
+        (lastLineEndPosition.endX + EXTERNAL_CHORDS_HORIZONTAL_MARGIN)
+    );
+
+    // Calculate available width for subsequent overflow lines (from left margin)
+    const subsequentLineAvailableWidth =
+      screenWidth -
+      CONTENT_HORIZONTAL_PADDING -
+      EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
+
+    // Re-wrap overflow chords with correct constraints
+    const correctedLines: ChordLine[] = [];
+    let currentLine: ChordLine = { chords: [], lineWidth: 0 };
+    let isFirstLine = true;
+
+    overflowChords.forEach((chord, index) => {
+      const chordMetric = overflowChordMetrics.find(
+        (metric) => metric.text === chord.text
+      );
+
+      if (!chordMetric) {
+        return;
+      }
+
+      const chordWidth = chordMetric.width;
+      const gapWidth = currentLine.chords.length > 0 ? GAP_BETWEEN_CHORDS : 0;
+      const totalWidthNeeded = currentLine.lineWidth + gapWidth + chordWidth;
+
+      // Determine available width based on current line
+      const currentAvailableWidth = isFirstLine
+        ? firstLineAvailableWidth
+        : subsequentLineAvailableWidth;
+
+      // Check if we need to wrap to next line
+      if (
+        totalWidthNeeded > currentAvailableWidth &&
+        currentLine.chords.length > 0
+      ) {
+        correctedLines.push(currentLine);
+        currentLine = { chords: [], lineWidth: 0 };
+        isFirstLine = false; // After first wrap, all subsequent lines start from left margin
+      }
+
+      // Add chord to current line
+      const xPosition =
+        currentLine.lineWidth +
+        (currentLine.chords.length > 0 ? GAP_BETWEEN_CHORDS : 0);
+      currentLine.chords.push({
+        chord,
+        xPosition,
+        chordIndex: index,
+      });
+      currentLine.lineWidth = xPosition + chordWidth;
+    });
+
+    // Add the last line if it has chords
+    if (currentLine.chords.length > 0) {
+      correctedLines.push(currentLine);
+    }
+
+    return correctedLines;
+  }, [
+    overflowChords,
+    overflowChordMetrics,
+    lineEndPositions,
+    lineBreaks,
+    screenWidth,
+    overflowChordLines,
+  ]);
+
   // ======================= Render =======================
   return (
     <SafeAreaView style={styles.container}>
@@ -670,16 +384,7 @@ const ChordVisualizer = () => {
               value={showDebug}
             />
             <Text style={styles.debugLabel}>
-              Debug Mode {showDebug ? "ON" : "OFF"} - Screen: {screenWidth}px,
-              Available: {availableWidth}px, Chords: {chordMetrics.length} (
-              Complete: {chordMeasurementComplete ? "YES" : "NO"}), Overflow:{" "}
-              {overflowChordMetrics.length} (Complete:{" "}
-              {overflowChordMeasurementComplete ? "YES" : "NO"}), Words:{" "}
-              {wordMetrics.length}, Chars: {lineCharMetrics.length} (Rel:{" "}
-              {relativeCharMetrics.size}), Lines: {lineBreaks.length}, Inset:{" "}
-              {dynamicFirstLineInset}px, Pre-line Lines:{" "}
-              {preLineChordLines.length}, Overflow Lines:{" "}
-              {overflowChordLines.length}, Complete:{" "}
+              Debug Mode {showDebug ? "ON" : "OFF"} | Complete:{" "}
               {measurementComplete ? "YES" : "NO"}
               {completionTime && (
                 <Text style={{ color: "#10B981", fontWeight: "600" }}>
@@ -771,21 +476,7 @@ const ChordVisualizer = () => {
                     style={styles.chordMeasureContainer}
                     onLayout={(event) => {
                       const { width, height } = event.nativeEvent.layout;
-                      console.log("🎵 CHORD CONTAINER HEIGHT DEBUG:");
-                      console.log(
-                        `   Expected height: ${CHORD_CONTAINER_HEIGHT}px`
-                      );
-                      console.log(`   Actual measured height: ${height}px`);
-                      console.log(
-                        `   Difference: ${height - CHORD_CONTAINER_HEIGHT}px`
-                      );
-                      console.log(`   Font size setting: ${CHORD_FONT_SIZE}px`);
-                      console.log(
-                        `   Vertical padding: ${CHORD_VERTICAL_PADDING}px × 2 = ${
-                          CHORD_VERTICAL_PADDING * 2
-                        }px`
-                      );
-                      console.log(`   Width: ${width}px`);
+                      // Simplified debug - just track completion
                     }}
                   >
                     <Text style={styles.chordMeasureText}>Am7</Text>
@@ -797,9 +488,7 @@ const ChordVisualizer = () => {
                     ]}
                     onLayout={(event) => {
                       const { width, height } = event.nativeEvent.layout;
-                      console.log("🎵 CHORD CONTAINER WITH BORDER DEBUG:");
-                      console.log(`   Height with border: ${height}px`);
-                      console.log(`   Width with border: ${width}px`);
+                      // Border debug container
                     }}
                   >
                     <Text style={styles.chordMeasureText}>Cmaj7</Text>
@@ -921,9 +610,9 @@ const ChordVisualizer = () => {
                           },
                         // Additional bottom padding for last line when overflow chords are wrapped
                         isLastLine &&
-                          overflowChordLines.length > 1 && {
+                          correctedOverflowChordLines.length > 1 && {
                             paddingBottom:
-                              (overflowChordLines.length - 1) *
+                              (correctedOverflowChordLines.length - 1) *
                               (CHORD_CONTAINER_HEIGHT +
                                 CHORD_LINE_VERTICAL_SPACING),
                           },
@@ -978,44 +667,60 @@ const ChordVisualizer = () => {
 
                       {/* Overflow chords for last line */}
                       {isLastLine &&
-                        overflowChordLines.length > 0 &&
+                        correctedOverflowChordLines.length > 0 &&
                         lineEndPosition &&
-                        overflowChordLines.map((chordLine, lineIndex) => (
-                          <View
-                            key={`overflow-line-${lineIndex}`}
-                            style={{
-                              position: "absolute",
-                              top:
-                                lineIndex *
-                                (CHORD_CONTAINER_HEIGHT +
-                                  CHORD_LINE_VERTICAL_SPACING),
-                              left:
-                                lineIndex === 0
-                                  ? lineEndPosition.endX +
-                                    EXTERNAL_CHORDS_HORIZONTAL_MARGIN
-                                  : EXTERNAL_CHORDS_HORIZONTAL_MARGIN,
-                              width: "100%",
-                            }}
-                          >
-                            {chordLine.chords.map((chordItem, chordIndex) => (
+                        correctedOverflowChordLines.map(
+                          (chordLine, lineIndex) => {
+                            // Calculate available width for overflow chords
+                            const containerLeft =
+                              lineIndex === 0
+                                ? lineEndPosition.endX +
+                                  EXTERNAL_CHORDS_HORIZONTAL_MARGIN
+                                : EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
+
+                            // Calculate remaining width from container start to screen edge
+                            const remainingWidth =
+                              screenWidth -
+                              CONTENT_HORIZONTAL_PADDING -
+                              containerLeft;
+                            const containerWidth = Math.max(0, remainingWidth);
+
+                            return (
                               <View
-                                key={`overflow-chord-${lineIndex}-${chordIndex}`}
-                                style={[
-                                  styles.chord,
-                                  {
-                                    left: chordItem.xPosition,
-                                    top: 0,
-                                    transform: [{ translateX: "0%" }], // Override the -50% transform for overflow chords
-                                  },
-                                ]}
+                                key={`overflow-line-${lineIndex}`}
+                                style={{
+                                  position: "absolute",
+                                  top:
+                                    lineIndex *
+                                    (CHORD_CONTAINER_HEIGHT +
+                                      CHORD_LINE_VERTICAL_SPACING),
+                                  left: containerLeft,
+                                  width: containerWidth,
+                                }}
                               >
-                                <Text style={styles.chordText}>
-                                  {chordItem.chord.text}
-                                </Text>
+                                {chordLine.chords.map(
+                                  (chordItem, chordIndex) => (
+                                    <View
+                                      key={`overflow-chord-${lineIndex}-${chordIndex}`}
+                                      style={[
+                                        styles.chord,
+                                        {
+                                          left: chordItem.xPosition,
+                                          top: 0,
+                                          transform: [{ translateX: "0%" }], // Override the -50% transform for overflow chords
+                                        },
+                                      ]}
+                                    >
+                                      <Text style={styles.chordText}>
+                                        {chordItem.chord.text}
+                                      </Text>
+                                    </View>
+                                  )
+                                )}
                               </View>
-                            ))}
-                          </View>
-                        ))}
+                            );
+                          }
+                        )}
 
                       {/* Debug: Pre-line chord position markers */}
                       {line.lineIndex === 0 &&
@@ -1106,59 +811,60 @@ const ChordVisualizer = () => {
                       {/* Debug: Overflow chord position markers for last line */}
                       {isLastLine &&
                         showDebug &&
-                        overflowChordLines.length > 0 &&
+                        correctedOverflowChordLines.length > 0 &&
                         lineEndPosition &&
-                        overflowChordLines.map((chordLine, lineIndex) =>
-                          chordLine.chords.map((chordItem, chordIndex) => (
-                            <React.Fragment
-                              key={`overflow-markers-${lineIndex}-${chordIndex}`}
-                            >
-                              {/* Chord start marker */}
-                              <View
-                                style={[
-                                  styles.chordPositionMarker,
-                                  {
-                                    left:
-                                      (lineIndex === 0
-                                        ? lineEndPosition.endX +
-                                          EXTERNAL_CHORDS_HORIZONTAL_MARGIN
-                                        : EXTERNAL_CHORDS_HORIZONTAL_MARGIN) +
-                                      chordItem.xPosition,
-                                    top:
-                                      lineIndex *
-                                        (CHORD_CONTAINER_HEIGHT +
-                                          CHORD_LINE_VERTICAL_SPACING) -
-                                      10,
-                                    backgroundColor: "#D1D5DB", // Different color for overflow chords
-                                  },
-                                ]}
-                              />
-                              {/* Chord end marker */}
-                              <View
-                                style={[
-                                  styles.chordPositionMarker,
-                                  {
-                                    left:
-                                      (lineIndex === 0
-                                        ? lineEndPosition.endX +
-                                          EXTERNAL_CHORDS_HORIZONTAL_MARGIN
-                                        : EXTERNAL_CHORDS_HORIZONTAL_MARGIN) +
-                                      chordItem.xPosition +
-                                      (overflowChordMetrics.find(
-                                        (m) => m.text === chordItem.chord.text
-                                      )?.width || 0),
-                                    top:
-                                      lineIndex *
-                                        (CHORD_CONTAINER_HEIGHT +
-                                          CHORD_LINE_VERTICAL_SPACING) -
-                                      10,
-                                    backgroundColor: "#34D399", // Green for end markers
-                                    width: 1,
-                                  },
-                                ]}
-                              />
-                            </React.Fragment>
-                          ))
+                        correctedOverflowChordLines.map(
+                          (chordLine, lineIndex) =>
+                            chordLine.chords.map((chordItem, chordIndex) => (
+                              <React.Fragment
+                                key={`overflow-markers-${lineIndex}-${chordIndex}`}
+                              >
+                                {/* Chord start marker */}
+                                <View
+                                  style={[
+                                    styles.chordPositionMarker,
+                                    {
+                                      left:
+                                        (lineIndex === 0
+                                          ? lineEndPosition.endX +
+                                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN
+                                          : EXTERNAL_CHORDS_HORIZONTAL_MARGIN) +
+                                        chordItem.xPosition,
+                                      top:
+                                        lineIndex *
+                                          (CHORD_CONTAINER_HEIGHT +
+                                            CHORD_LINE_VERTICAL_SPACING) -
+                                        10,
+                                      backgroundColor: "#D1D5DB", // Different color for overflow chords
+                                    },
+                                  ]}
+                                />
+                                {/* Chord end marker */}
+                                <View
+                                  style={[
+                                    styles.chordPositionMarker,
+                                    {
+                                      left:
+                                        (lineIndex === 0
+                                          ? lineEndPosition.endX +
+                                            EXTERNAL_CHORDS_HORIZONTAL_MARGIN
+                                          : EXTERNAL_CHORDS_HORIZONTAL_MARGIN) +
+                                        chordItem.xPosition +
+                                        (overflowChordMetrics.find(
+                                          (m) => m.text === chordItem.chord.text
+                                        )?.width || 0),
+                                      top:
+                                        lineIndex *
+                                          (CHORD_CONTAINER_HEIGHT +
+                                            CHORD_LINE_VERTICAL_SPACING) -
+                                        10,
+                                      backgroundColor: "#34D399", // Green for end markers
+                                      width: 1,
+                                    },
+                                  ]}
+                                />
+                              </React.Fragment>
+                            ))
                         )}
 
                       {/* Lyrics for this line */}

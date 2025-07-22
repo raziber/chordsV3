@@ -178,17 +178,6 @@ export const wrapChords = (
 ): ChordLine[] => {
   if (chords.length === 0) return [];
 
-  console.log(`🎵 === CHORD WRAPPING DEBUG ===`);
-  console.log(
-    `🎵 Available width: ${availableWidth}px, Gap: ${gapBetweenChords}px`
-  );
-  console.log(`🎵 Chords to wrap: ${chords.map((c) => c.text).join(", ")}`);
-  console.log(
-    `🎵 Chord metrics: ${chordMetrics
-      .map((m) => `${m.text}:${m.width}px`)
-      .join(", ")}`
-  );
-
   const lines: ChordLine[] = [];
   let currentLine: ChordLine = { chords: [], lineWidth: 0 };
 
@@ -198,7 +187,6 @@ export const wrapChords = (
     );
 
     if (!chordMetric) {
-      console.log(`⚠️ No metric found for chord: ${chord.text}`);
       return;
     }
 
@@ -208,9 +196,6 @@ export const wrapChords = (
 
     // If this chord would exceed available width and we have chords in current line, start new line
     if (totalWidthNeeded > availableWidth && currentLine.chords.length > 0) {
-      console.log(
-        `🔄 WRAPPING! Line ${lines.length} complete with ${currentLine.chords.length} chords (width: ${currentLine.lineWidth}px)`
-      );
       lines.push(currentLine);
       currentLine = { chords: [], lineWidth: 0 };
     }
@@ -229,22 +214,8 @@ export const wrapChords = (
 
   // Add the last line if it has chords
   if (currentLine.chords.length > 0) {
-    console.log(
-      `🔄 Final line ${lines.length} with ${currentLine.chords.length} chords (total width: ${currentLine.lineWidth}px)`
-    );
     lines.push(currentLine);
   }
-
-  console.log(`🎵 === WRAPPING COMPLETE ===`);
-  console.log(`🎵 Created ${lines.length} lines total`);
-  lines.forEach((line, index) => {
-    console.log(
-      `🎵 Line ${index}: [${line.chords
-        .map((c) => c.chord.text)
-        .join(", ")}] width: ${line.lineWidth}px`
-    );
-  });
-  console.log(`🎵 === END DEBUG ===`);
 
   return lines;
 };
