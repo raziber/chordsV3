@@ -31,8 +31,6 @@ import {
 import {
   separateChords,
   splitLyricsIntoWords,
-  calculateChordOffset,
-  calculateDynamicFirstLineInset,
   calculateExpectedCharCount,
   ChordLine,
 } from "../../utils/chordVisualizerUtils";
@@ -157,7 +155,7 @@ const ChordVisualizer = () => {
     preLineChords,
     overflowChords,
     chordMetrics,
-    overflowChordMetrics
+    overflowChordMetrics,
   );
 
   // Start timer when component mounts
@@ -170,7 +168,7 @@ const ChordVisualizer = () => {
   const { lineBreaks, lineCharMetrics } = useLineProcessing(
     wordMetrics,
     relativeCharMetrics,
-    dynamicFirstLineInset
+    dynamicFirstLineInset,
   );
 
   // Update measurement completion based on word metrics and line detection
@@ -227,7 +225,7 @@ const ChordVisualizer = () => {
 
       // Find the character metric for this position
       const charMetric = lineCharMetrics.find(
-        (char) => char.charIndex === charIndex
+        (char) => char.charIndex === charIndex,
       );
 
       if (charMetric) {
@@ -278,7 +276,7 @@ const ChordVisualizer = () => {
     // Get the last line end position
     const lastLineIndex = lineBreaks.length - 1;
     const lastLineEndPosition = lineEndPositions.find(
-      (pos) => pos.lineIndex === lastLineIndex
+      (pos) => pos.lineIndex === lastLineIndex,
     );
 
     if (!lastLineEndPosition) {
@@ -290,7 +288,7 @@ const ChordVisualizer = () => {
       0,
       screenWidth -
         CONTENT_HORIZONTAL_PADDING -
-        (lastLineEndPosition.endX + EXTERNAL_CHORDS_HORIZONTAL_MARGIN)
+        (lastLineEndPosition.endX + EXTERNAL_CHORDS_HORIZONTAL_MARGIN),
     );
 
     // Calculate available width for subsequent overflow lines (from left margin)
@@ -306,7 +304,7 @@ const ChordVisualizer = () => {
 
     overflowChords.forEach((chord, index) => {
       const chordMetric = overflowChordMetrics.find(
-        (metric) => metric.text === chord.text
+        (metric) => metric.text === chord.text,
       );
 
       if (!chordMetric) {
@@ -416,7 +414,7 @@ const ChordVisualizer = () => {
                           index,
                           width,
                           height,
-                          chord.text
+                          chord.text,
                         );
                       }}
                     >
@@ -449,7 +447,7 @@ const ChordVisualizer = () => {
                           index,
                           width,
                           height,
-                          chord.text
+                          chord.text,
                         );
                       }}
                     >
@@ -574,19 +572,19 @@ const ChordVisualizer = () => {
                 {lineBreaks.map((line) => {
                   // Get chords for this line
                   const chordsForLine = positionedChords.filter(
-                    (chord) => chord.lineIndex === line.lineIndex
+                    (chord) => chord.lineIndex === line.lineIndex,
                   );
 
                   // Get words for this line
                   const wordsForLine = wordsWithSpaces.slice(
                     line.wordStartIndex,
-                    line.wordEndIndex + 1
+                    line.wordEndIndex + 1,
                   );
 
                   // Check if this is the last line for overflow chords
                   const isLastLine = line.lineIndex === lineBreaks.length - 1;
                   const lineEndPosition = lineEndPositions.find(
-                    (pos) => pos.lineIndex === line.lineIndex
+                    (pos) => pos.lineIndex === line.lineIndex,
                   );
 
                   return (
@@ -628,7 +626,8 @@ const ChordVisualizer = () => {
                               position: "absolute",
                               top:
                                 (lineIndex - preLineChordLines.length + 1) *
-                                CHORD_CONTAINER_HEIGHT,
+                                (CHORD_CONTAINER_HEIGHT +
+                                  CHORD_LINE_VERTICAL_SPACING),
                             }}
                           >
                             {chordLine.chords.map((chordItem, chordIndex) => (
@@ -638,7 +637,7 @@ const ChordVisualizer = () => {
                                   styles.chord,
                                   {
                                     left: chordItem.xPosition,
-                                    transform: [{ translateX: "0%" }], // Override the -50% transform for pre-line chords
+                                    transform: [{ translateX: 0 }], // Override the -50% transform for pre-line chords
                                   },
                                 ]}
                               >
@@ -707,7 +706,7 @@ const ChordVisualizer = () => {
                                         {
                                           left: chordItem.xPosition,
                                           top: 0,
-                                          transform: [{ translateX: "0%" }], // Override the -50% transform for overflow chords
+                                          transform: [{ translateX: 0 }], // Override the -50% transform for overflow chords
                                         },
                                       ]}
                                     >
@@ -715,11 +714,11 @@ const ChordVisualizer = () => {
                                         {chordItem.chord.text}
                                       </Text>
                                     </View>
-                                  )
+                                  ),
                                 )}
                               </View>
                             );
-                          }
+                          },
                         )}
 
                       {/* Debug: Pre-line chord position markers */}
@@ -760,7 +759,7 @@ const ChordVisualizer = () => {
                                       EXTERNAL_CHORDS_HORIZONTAL_MARGIN +
                                       chordItem.xPosition +
                                       (chordMetrics.find(
-                                        (m) => m.text === chordItem.chord.text
+                                        (m) => m.text === chordItem.chord.text,
                                       )?.width || 0),
                                     top:
                                       -CHORD_CONTAINER_HEIGHT -
@@ -776,7 +775,7 @@ const ChordVisualizer = () => {
                                 ]}
                               />
                             </React.Fragment>
-                          ))
+                          )),
                         )}
 
                       {/* Debug: Available width indicator line */}
@@ -851,7 +850,8 @@ const ChordVisualizer = () => {
                                           : EXTERNAL_CHORDS_HORIZONTAL_MARGIN) +
                                         chordItem.xPosition +
                                         (overflowChordMetrics.find(
-                                          (m) => m.text === chordItem.chord.text
+                                          (m) =>
+                                            m.text === chordItem.chord.text,
                                         )?.width || 0),
                                       top:
                                         lineIndex *
@@ -864,7 +864,7 @@ const ChordVisualizer = () => {
                                   ]}
                                 />
                               </React.Fragment>
-                            ))
+                            )),
                         )}
 
                       {/* Lyrics for this line */}
@@ -900,7 +900,7 @@ const ChordVisualizer = () => {
                         lineCharMetrics
                           .filter(
                             (charMetric) =>
-                              charMetric.lineIndex === line.lineIndex
+                              charMetric.lineIndex === line.lineIndex,
                           )
                           .map((charMetric) => (
                             <View
