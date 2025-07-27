@@ -173,6 +173,11 @@ const fetchSuggestionsFromAPI = async (term: string): Promise<Suggestion[]> => {
 
   const response = await fetch(url);
 
+  // Treat 404 as normal "no suggestions" case
+  if (response.status === 404) {
+    return [];
+  }
+
   if (!response.ok) {
     throw new Error(`Request failed with status ${response.status}`);
   }
@@ -207,6 +212,11 @@ const handleSuggestionsError = (
   if (statusCode === "403") {
     console.info(
       "⚠️ Search limit reached (403) - using filtered suggestions for:",
+      term
+    );
+  } else if (statusCode === "404") {
+    console.info(
+      "ℹ️ No suggestions found (404) for:",
       term
     );
   } else {
