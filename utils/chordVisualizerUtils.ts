@@ -182,6 +182,7 @@ export const wrapChords = (
   let currentLine: ChordLine = { chords: [], lineWidth: 0 };
 
   chords.forEach((chord, index) => {
+    // Find the metric for this chord
     const chordMetric = chordMetrics.find(
       (metric) => metric.text === chord.text
     );
@@ -190,6 +191,7 @@ export const wrapChords = (
       return;
     }
 
+    // Calculate total width needed for this chord
     const chordWidth = chordMetric.width;
     const gapWidth = currentLine.chords.length > 0 ? gapBetweenChords : 0;
     const totalWidthNeeded = currentLine.lineWidth + gapWidth + chordWidth;

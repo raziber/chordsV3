@@ -103,11 +103,7 @@ export const useChordWrapping = (
     const lastLine = preLineChordLines[preLineChordLines.length - 1];
     const lastLineWidth = lastLine.lineWidth;
 
-    return (
-      lastLineWidth +
-      EXTERNAL_CHORDS_HORIZONTAL_MARGIN +
-      PRE_LINE_CHORDS_TO_LYRICS_GAP
-    );
+    return lastLineWidth + PRE_LINE_CHORDS_TO_LYRICS_GAP;
   }, [preLineChordLines]);
 
   return {

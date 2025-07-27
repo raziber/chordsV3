@@ -18,11 +18,19 @@ interface ChordData {
 
 export const useChordMeasurement = (
   preLineChords: ChordData[],
+  positionedChords: ChordData[],
   overflowChords: ChordData[]
 ) => {
   const [chordMetrics, setChordMetrics] = useState<ChordMetrics[]>([]);
   const [chordMeasurementComplete, setChordMeasurementComplete] =
     useState(false);
+  const [positionedChordMetrics, setPositionedChordMetrics] = useState<
+    ChordMetrics[]
+  >([]);
+  const [
+    positionedChordMeasurementComplete,
+    setPositionedChordMeasurementComplete,
+  ] = useState(false);
   const [overflowChordMetrics, setOverflowChordMetrics] = useState<
     ChordMetrics[]
   >([]);
@@ -39,6 +47,15 @@ export const useChordMeasurement = (
       setChordMeasurementComplete(false);
     }
   }, [preLineChords.length]);
+
+  // Auto-complete positioned chord measurement if no positioned chords
+  useEffect(() => {
+    if (positionedChords.length === 0) {
+      setPositionedChordMeasurementComplete(true);
+    } else {
+      setPositionedChordMeasurementComplete(false);
+    }
+  }, [positionedChords.length]);
 
   // Auto-complete overflow chord measurement if no overflow chords
   useEffect(() => {
@@ -76,6 +93,33 @@ export const useChordMeasurement = (
     });
   };
 
+  const handlePositionedChordMeasurement = (
+    index: number,
+    width: number,
+    height: number,
+    text: string
+  ) => {
+    setPositionedChordMetrics((prev) => {
+      const newMetrics = [...prev];
+      newMetrics[index] = {
+        chordIndex: index,
+        text,
+        width,
+        height,
+      };
+
+      // Check if all positioned chords are measured
+      if (
+        newMetrics.length === positionedChords.length &&
+        newMetrics.every((m) => m.width !== undefined)
+      ) {
+        setPositionedChordMeasurementComplete(true);
+      }
+
+      return newMetrics;
+    });
+  };
+
   const handleOverflowChordMeasurement = (
     index: number,
     width: number,
@@ -106,9 +150,12 @@ export const useChordMeasurement = (
   return {
     chordMetrics,
     chordMeasurementComplete,
+    positionedChordMetrics,
+    positionedChordMeasurementComplete,
     overflowChordMetrics,
     overflowChordMeasurementComplete,
     handleChordMeasurement,
+    handlePositionedChordMeasurement,
     handleOverflowChordMeasurement,
   };
 };
