@@ -502,14 +502,12 @@ const ChordVisualizer = () => {
               <Text style={styles.measurementLabel}>
                 Measurement (with wrapping):
               </Text>
-              <View style={styles.lyricsContainer}>
-                {/* First line spacer for inset */}
-                <View
-                  style={[
-                    styles.firstLineSpacer,
-                    { width: dynamicFirstLineInset },
-                  ]}
-                />
+              <View
+                style={[
+                  styles.lyricsContainer,
+                  { paddingLeft: dynamicFirstLineInset },
+                ]}
+              >
                 {wordsWithSpaces.map((wordData, index) => (
                   <View
                     key={index}
