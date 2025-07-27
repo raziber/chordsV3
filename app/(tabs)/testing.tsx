@@ -171,6 +171,15 @@ const ChordVisualizer = () => {
     dynamicFirstLineInset,
   );
 
+  // Debug log for layout calculations
+  useEffect(() => {
+    if (showDebug) {
+      console.log('Inset', dynamicFirstLineInset);
+      console.log('Pre-line lines', preLineChordLines.length);
+      console.log('Line breaks', lineBreaks);
+    }
+  }, [showDebug, dynamicFirstLineInset, preLineChordLines, lineBreaks]);
+
   // Update measurement completion based on word metrics and line detection
   useEffect(() => {
     const wordsComplete =
@@ -622,6 +631,7 @@ const ChordVisualizer = () => {
                             key={`preline-line-${lineIndex}`}
                             style={{
                               position: "absolute",
+                              left: EXTERNAL_CHORDS_HORIZONTAL_MARGIN,
                               top:
                                 (lineIndex - preLineChordLines.length + 1) *
                                 (CHORD_CONTAINER_HEIGHT +
@@ -733,9 +743,7 @@ const ChordVisualizer = () => {
                                 style={[
                                   styles.chordPositionMarker,
                                   {
-                                    left:
-                                      EXTERNAL_CHORDS_HORIZONTAL_MARGIN +
-                                      chordItem.xPosition,
+                                    left: chordItem.xPosition,
                                     top:
                                       -CHORD_CONTAINER_HEIGHT -
                                       (preLineChordLines.length -
@@ -754,7 +762,6 @@ const ChordVisualizer = () => {
                                   styles.chordPositionMarker,
                                   {
                                     left:
-                                      EXTERNAL_CHORDS_HORIZONTAL_MARGIN +
                                       chordItem.xPosition +
                                       (chordMetrics.find(
                                         (m) => m.text === chordItem.chord.text,
