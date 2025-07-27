@@ -448,6 +448,7 @@ const fetchSuggestionsHandler = useCallback(
 - **Smart Caching**: Prevents duplicate API requests for the same term and caches results for one week
 - **Fallback Logic**: Uses cached suggestions when API is unavailable
 - **Rate Limit Handling**: Gracefully handles 403 errors from Ultimate Guitar
+- **404 Handling**: Treats 404 responses as normal "no suggestions" cases
 - **Multi-word Support**: Enhanced filtering for complex search terms
 - **Loading States**: Manages loading and error states for UI feedback
 
@@ -464,6 +465,7 @@ The service connects to Ultimate Guitar's suggestions endpoint:
 ```typescript
 // The service handles various error scenarios:
 // - 403 (Rate Limited): Falls back to cached suggestions
+// - 404 (Not Found): Treated as no suggestions
 // - Network errors: Uses previous valid suggestions
 // - Empty responses: Filters cached results
 // - Invalid terms: Returns empty array

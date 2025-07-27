@@ -115,14 +115,12 @@ const deduplicateBySongId = (searchResults: SearchResult[]): SearchResult[] => {
 // ======================= Transformation Operations =======================
 
 /**
- * Searches Ultimate Guitar for a single song without deduplication
+ * Fetches and filters a single search page
  */
-const searchSingleSongWithoutDeduplication = async (
-  songTitle: string,
-  artistName: string,
-  pageNumber: number
+const fetchFilteredPageResults = async (
+  searchTerm: string,
+  pageNumber: number,
 ): Promise<SearchResult[] | null> => {
-  const searchTerm = `${songTitle} ${artistName}`.trim();
   const htmlContent = await fetchSearchPageHtml(searchTerm, pageNumber);
 
   if (!htmlContent) {
@@ -135,11 +133,41 @@ const searchSingleSongWithoutDeduplication = async (
   }
 
   const filteredResults = filterSearchResults(searchResults);
-  if (!filteredResults.length) {
-    return null;
+  return filteredResults.length ? filteredResults : null;
+};
+
+
+/**
+ * Fetches multiple pages in batches with limited concurrency
+ */
+const fetchPagesParallel = async (
+  searchTerm: string,
+  maxPages: number,
+  maxConcurrentRequests: number,
+): Promise<SearchResult[]> => {
+  const allResults: SearchResult[] = [];
+
+  for (
+    let batchStart = 0;
+    batchStart < maxPages;
+    batchStart += maxConcurrentRequests
+  ) {
+    const batchEnd = Math.min(batchStart + maxConcurrentRequests, maxPages);
+    const batchPromises: Promise<SearchResult[] | null>[] = [];
+
+    for (let pageIndex = batchStart + 1; pageIndex <= batchEnd; pageIndex++) {
+      batchPromises.push(fetchFilteredPageResults(searchTerm, pageIndex));
+    }
+
+    const batchResults = await Promise.all(batchPromises);
+    const validResults = batchResults
+      .filter((r): r is SearchResult[] => r !== null)
+      .flat();
+
+    allResults.push(...validResults);
   }
 
-  return filteredResults;
+  return allResults;
 };
 
 /**
@@ -164,34 +192,14 @@ export const transformSongDataToUGResults = async (
     return cached;
   }
 
-  const allSearchResults: SearchResult[] = [];
+  const searchTerm = `${songTitle} ${artistName}`.trim();
 
-  // Process pages in batches to respect concurrency limits
-  for (
-    let batchStart = 0;
-    batchStart < maxPages;
-    batchStart += maxConcurrentRequests
-  ) {
-    const batchPromises: Promise<SearchResult[] | null>[] = [];
+  const allSearchResults = await fetchPagesParallel(
+    searchTerm,
+    maxPages,
+    maxConcurrentRequests,
+  );
 
-    // Create batch of page requests
-    const batchEnd = Math.min(batchStart + maxConcurrentRequests, maxPages);
-    for (let pageIndex = batchStart + 1; pageIndex <= batchEnd; pageIndex++) {
-      batchPromises.push(
-        searchSingleSongWithoutDeduplication(songTitle, artistName, pageIndex)
-      );
-    }
-
-    // Execute batch and collect results
-    const batchResults = await Promise.all(batchPromises);
-    const validBatchResults = batchResults
-      .filter((results): results is SearchResult[] => results !== null)
-      .flat();
-
-    allSearchResults.push(...validBatchResults);
-  }
-
-  // Return deduplicated results
   const deduped = deduplicateBySongId(allSearchResults);
   await CacheService.setItem(cacheKey, deduped, CACHE_TTL);
   return deduped;
@@ -211,59 +219,11 @@ export const searchMultiplePagesParallel = async (
     return [];
   }
 
-  const allSearchResults: SearchResult[] = [];
+  const allSearchResults = await fetchPagesParallel(
+    searchTerm.trim(),
+    maxPages,
+    maxConcurrentRequests,
+  );
 
-  // Process pages in batches to respect concurrency limits
-  for (
-    let batchStart = 0;
-    batchStart < maxPages;
-    batchStart += maxConcurrentRequests
-  ) {
-    const batchPromises: Promise<SearchResult[] | null>[] = [];
-
-    // Create batch of page requests
-    const batchEnd = Math.min(batchStart + maxConcurrentRequests, maxPages);
-    for (let pageIndex = batchStart + 1; pageIndex <= batchEnd; pageIndex++) {
-      batchPromises.push(
-        searchSinglePageWithoutDeduplication(searchTerm, pageIndex)
-      );
-    }
-
-    // Execute batch and collect results
-    const batchResults = await Promise.all(batchPromises);
-    const validBatchResults = batchResults
-      .filter((results): results is SearchResult[] => results !== null)
-      .flat();
-
-    allSearchResults.push(...validBatchResults);
-  }
-
-  // Return deduplicated results
   return deduplicateBySongId(allSearchResults);
-};
-
-/**
- * Searches Ultimate Guitar for a general search term without deduplication
- */
-const searchSinglePageWithoutDeduplication = async (
-  searchTerm: string,
-  pageNumber: number
-): Promise<SearchResult[] | null> => {
-  const htmlContent = await fetchSearchPageHtml(searchTerm, pageNumber);
-
-  if (!htmlContent) {
-    return null;
-  }
-
-  const searchResults = extractSearchResults(htmlContent, pageNumber);
-  if (!searchResults) {
-    return null;
-  }
-
-  const filteredResults = filterSearchResults(searchResults);
-  if (!filteredResults.length) {
-    return null;
-  }
-
-  return filteredResults;
 };
