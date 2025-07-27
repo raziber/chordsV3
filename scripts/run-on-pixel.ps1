@@ -2,13 +2,29 @@
 # ADB Wi-Fi Connect + Expo Run
 # =============================
 
-$ipOptions = @(
-    @{ Name = "Diranga 2 Wi-Fi"; IP = "192.168.1.159" }
-    @{ Name = "University Wi-Fi"; IP = "132.69.204.20" }
-    @{ Name = "Mom's Home Wi-Fi"; IP = "192.168.1.117" }
-    @{ Name = "Dad's Home Wi-Fi"; IP = "192.168.1.126" }
-    @{ Name = "May's Home Wi-Fi"; IP = "192.168.31.157" }
-)
+# get the IP addresses from the phone-ip.txt file
+# which are stored in the format:
+# Name = "Dad's Home Wi-Fi"; IP = "192.168.1.126"
+# Name = "May's Home Wi-Fi"; IP = "192.168.31.157"
+$ipFile = ".\scripts\phone-ip.txt"
+if (-not (Test-Path $ipFile)) {
+    Write-Host "IP file not found: $ipFile - exiting."; exit 1
+}
+$ipContent = Get-Content $ipFile
+if (-not $ipContent) {
+    Write-Host "IP file is empty: $ipFile - exiting."; exit 1
+}
+
+# Parse the IP addresses from the file
+$ipOptions = @()
+foreach ($line in $ipContent) {
+    if ($line -match 'Name\s*=\s*"([^"]+)";\s*IP\s*=\s*"(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})"') {
+        $ipOptions += @{ Name = $Matches[1]; IP = $Matches[2] }
+    }
+}
+if (-not $ipOptions) {
+    Write-Host "No valid IP addresses found in the file - exiting."; exit 1
+}
 
 Write-Host "`nSelect your Wi-Fi network:"
 for ($i = 0; $i -lt $ipOptions.Count; $i++) {
