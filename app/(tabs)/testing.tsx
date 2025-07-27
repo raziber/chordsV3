@@ -866,16 +866,14 @@ const ChordVisualizer = () => {
                         )}
 
                       {/* Lyrics for this line */}
-                      <View style={styles.lineWordsContainer}>
-                        {/* First line spacer for inset */}
-                        {line.lineIndex === 0 && (
-                          <View
-                            style={[
-                              styles.firstLineSpacer,
-                              { width: dynamicFirstLineInset },
-                            ]}
-                          />
-                        )}
+                      <View
+                        style={[
+                          styles.lineWordsContainer,
+                          line.lineIndex === 0 && {
+                            paddingLeft: dynamicFirstLineInset,
+                          },
+                        ]}
+                      >
                         {wordsForLine.map((wordData, wordIndex) => (
                           <View
                             key={`line-${line.lineIndex}-word-${wordIndex}`}
@@ -1059,10 +1057,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     position: "relative",
     flexWrap: "wrap",
-  },
-  firstLineSpacer: {
-    height: 1,
-    // Width is set dynamically in render
   },
   wordContainer: {
     // Container for each word - no extra styling needed, just for layout measurement
