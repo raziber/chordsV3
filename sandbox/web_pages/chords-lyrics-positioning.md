@@ -8,19 +8,25 @@ This document details the layout algorithm for positioning lyrics (blue boxes) a
 
 **Container**: The main responsive area where content is rendered. Its width is the primary constraint for line wrapping.
 
-**Line**: A virtual horizontal row within the container. A line contains one or more Groups. The height of a line is fixed.
+**Line**: A virtual horizontal row within the container. A line contains one or more Groups. The height of a line is fixed and consists of:
 
-**Word (Blue Box)**: Represents a single lyric. It has a measured width.
+- Red box height (top layer)
+- Vertical spacing
+- Blue box height (bottom layer)
 
-**Chord (Red Box)**: Represents a musical chord. It has its own width and is associated with a specific Word.
+**Word (Blue Box)**: Represents a single lyric. It has a measured width and is positioned on the bottom layer of each line.
+
+**Chord (Red Box)**: Represents a musical chord. It has its own width and is associated with a specific Word. Positioned on the top layer of each line with higher z-index.
 
 **Chord Offset (centerOffset)**: This crucial property defines the Chord's horizontal position relative to its associated Word. It represents the distance from the Word's left edge to the Chord's desired center point.
 
-**Group**: A Word and its associated Chord (if one exists). The layout logic often treats this pair as a single unit for initial placement and collision detection.
+**Group**: A Word and its associated Chord (if one exists). The layout logic treats this pair as a single unit for placement and collision detection.
+
+**Red-Only Groups**: Special groups that contain only a Chord with no visible Word. The Word width is set equal to the Chord width for layout calculations, and the centerOffset is set to half the width to center the Chord perfectly.
 
 ## Layout State Variables
 
-The algorithm relies on three key state variables that are updated as each Word is processed:
+The algorithm relies on three key state variables that are updated as each Group is processed:
 
 **currentX**: The horizontal starting position (x-coordinate) for the next Word to be placed on the current Line.
 
@@ -30,82 +36,120 @@ The algorithm relies on three key state variables that are updated as each Word 
 
 ## The Layout Algorithm: A Step-by-Step Breakdown
 
-The algorithm iterates through each Word one by one, calculating its position and the position of its associated Chord.
+The algorithm iterates through each Group one by one, calculating positions for both the Word and its associated Chord (if present).
 
-### Step 1: Tentative Word & Chord Placement
+### Step 1: Tentative Word Placement
 
-For each Word in the sequence:
+For each Group in the sequence:
 
 **Tentative Word Position**: The Word's initial potential x-coordinate (blueX_tentative) is set to the current value of currentX.
 
-**Ideal Chord Position**: If a Chord exists for this Word, its ideal starting x-coordinate (redX_ideal) is calculated to center it based on its centerOffset.
-
-```
-redX_ideal = blueX_tentative + chord.centerOffset - (chord.width / 2)
-```
-
-### Step 2: Applying Chord Constraints & Shifting the Group
-
-A Chord has two primary placement constraints that must be satisfied. If they are not met by its redX_ideal position, the entire Group (both Word and Chord) must be shifted horizontally to the right.
-
-**Constraint A: Left Boundary**: The Chord cannot be rendered outside the container's left edge (i.e., its x-coordinate cannot be less than 0).
-
-**Constraint B: Chord Collision**: The Chord cannot overlap the previous Chord on the same line.
-
-These two constraints are combined to find the absolute minimum allowed x-coordinate for the current Chord (minRedX):
-
-```
-minRedX = Math.max(0, lastRedBoxEndOnLine + BOX_MARGIN)
+```javascript
+let blueX_tentative = currentX;
+let finalBlueX = blueX_tentative;
 ```
 
-A shift value is then calculated. This is the distance the Group needs to move to the right to satisfy the constraints. If the Chord's ideal position is already valid, the shift will be 0.
+### Step 2: Chord Position Calculation & Group Shifting
 
-```
-shift = Math.max(0, minRedX - redX_ideal)
-```
+If a Chord exists for this Word, its position is calculated and constraints are applied:
 
-Finally, this shift is applied to get the final positions for the Word and Chord:
+**Ideal Chord Position**: The Chord's ideal starting x-coordinate (redX_ideal) is calculated to center it based on its centerOffset:
 
-```
-finalBlueX = blueX_tentative + shift
-finalRedX = redX_ideal + shift
+```javascript
+let redX_ideal = blueX_tentative + scaledRedOffset - scaledRedWidth / 2;
 ```
 
-This ensures the Word and Chord move as a single unit to respect the Chord's layout rules, preserving their relative alignment.
+**Constraint Application**: Two constraints must be satisfied:
 
-### Step 3: Line Wrapping
+- The Chord cannot be positioned before x=0 (left boundary)
+- The Chord cannot overlap the previous Chord on the same line
 
-After determining the final positions, the algorithm checks if the Group will fit on the current Line.
+These constraints are combined to find the minimum allowed x-coordinate:
 
-**Group Boundary Calculation**: The rightmost edge of the Group (groupEndPosition) is found by taking the maximum of the Word's right edge and the Chord's right edge.
-
+```javascript
+const minRedX = Math.max(0, lastRedBoxEndOnLine + BOX_MARGIN);
 ```
-groupEndPosition = Math.max(finalBlueX + word.width, finalRedX + chord.width)
+
+**Group Shifting**: If the ideal position violates constraints, the entire Group shifts right:
+
+```javascript
+const shift = Math.max(0, minRedX - redX_ideal);
+finalBlueX = blueX_tentative + shift;
+finalRedX = redX_ideal + shift;
 ```
 
-**Wrapping Condition**: If the groupEndPosition is greater than the container.width, a line wrap is triggered.
+### Step 3: Group Boundary Calculation
+
+The rightmost edge of the Group is calculated to determine if it fits on the current line:
+
+```javascript
+if (data.redInfo) {
+  groupEndPosition = Math.max(
+    finalBlueX + scaledBlueWidth,
+    finalRedX + scaledRedWidth
+  );
+} else {
+  groupEndPosition = finalBlueX + scaledBlueWidth;
+}
+```
+
+### Step 4: Line Wrapping Logic
+
+**Wrapping Condition**: If the Group extends beyond the container width AND the Word isn't at the start of the line:
+
+```javascript
+if (groupEndPosition > containerWidth && finalBlueX > 0) {
+  // Wrap to new line
+}
+```
 
 **Wrapping Action**:
 
-- currentY is incremented by the total height of a line plus the row margin.
-- currentX is reset to 0.
-- lastRedBoxEndOnLine is reset to -Infinity.
-- Crucially, Step 2 is re-executed for the current Group using the new currentX and lastRedBoxEndOnLine values. This correctly calculates its position at the start of the new line.
+1. Increment currentY by the total row height plus margin
+2. Reset currentX to 0
+3. Reset lastRedBoxEndOnLine to -Infinity
+4. Recalculate positions for the current Group on the new line
 
-### Step 4: Advancing to the Next Word (The Overlap Logic)
+### Step 5: State Updates for Next Iteration
 
-This is the key to allowing Chords to correctly overlap subsequent Words.
+After positioning the current Group:
 
-**Update Chord Collision Boundary**: If a Chord was placed in this iteration, lastRedBoxEndOnLine is updated to its right edge:
+**Update Chord Collision Boundary**: If a Chord was placed, update the collision boundary:
 
-```
-lastRedBoxEndOnLine = finalRedX + chord.width
-```
-
-**Update Next Word Position**: The starting position for the next Word (currentX) is determined exclusively by the position and width of the current Word (blue box). The Chord's position has no influence on this value.
-
-```
-currentX = finalBlueX + word.width + BOX_MARGIN
+```javascript
+if (data.redInfo) {
+  lastRedBoxEndOnLine = finalRedX + scaledRedWidth;
+}
 ```
 
-By setting currentX this way, the Word layout flows independently from the Chord layout. The Chords are essentially an overlay whose constraints can push Groups to the right, but whose own widths do not create extra space between Words. This is what produces the desired overlapping effect.
+**Update Next Word Position**: The starting position for the next Word is determined exclusively by the current Word's position and width:
+
+```javascript
+currentX = finalBlueX + scaledBlueWidth + BOX_MARGIN;
+```
+
+This separation ensures that Chords can overlap subsequent Words while Words maintain their natural flow.
+
+## Vertical Positioning
+
+**Chord Layer**: Chords are positioned on the top layer at y-coordinate = currentY
+
+**Word Layer**: Words are positioned on the bottom layer at y-coordinate = currentY + RED_BOX_HEIGHT + VERTICAL_SPACING
+
+**Layer Stacking**: Red boxes have a higher z-index (2) than blue boxes (z-index: 1), ensuring Chords always appear above Words when they overlap.
+
+## Key Implementation Details
+
+**Zoom Scaling**: All dimensions (widths, heights, margins, offsets) are scaled by the zoom level during rendering.
+
+**Red-Only Groups**: Some groups contain only Chords with no visible Words:
+
+- `isBlueVisible: false` flag prevents Word rendering
+- `blueWidth` is set equal to `redWidth` for layout calculations
+- `centerOffset` is set to `redWidth / 2` to center the Chord perfectly
+
+**Wrapping Prevention**: A Group will only wrap to a new line if its `finalBlueX > 0`, preventing infinite wrapping of oversized Groups.
+
+**Container Height**: The container height is dynamically calculated based on the lowest positioned Group plus its height.
+
+This algorithm ensures proper spacing, prevents overlaps between Chords, allows controlled overlap between Chords and subsequent Words, and handles responsive layout changes gracefully.

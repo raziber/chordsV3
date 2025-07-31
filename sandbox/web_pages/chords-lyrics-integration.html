@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Chord & Lyric Visualizer</title>
+    <link rel="icon" href="razi.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* --- Custom Properties for Theming --- */
+      :root {
+        --bg-color: #111827;
+        --panel-color: #1f2937;
+        --border-color: #374151;
+        --text-primary: #e5e7eb;
+        --text-secondary: #9ca3af;
+        --accent-blue: #3b82f6;
+        --accent-red: #ef4444;
+        --accent-yellow: #f59e0b;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+      }
+
+      /* --- Font styles for measurement and display --- */
+      .render-font {
+        font-family: "Inter", sans-serif;
+        font-size: 16px; /* Base font size for rendering */
+        font-weight: 500;
+      }
+
+      .input-font {
+        font-family: "Roboto Mono", monospace;
+        font-size: 16px;
+      }
+
+      /* --- Hidden containers for measuring element widths --- */
+      .measurement-container {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+        visibility: hidden;
+        white-space: pre; /* Preserve whitespace for accurate measurement */
+      }
+
+      /* --- Base style for all rendered boxes (chords/lyrics) --- */
+      .box {
+        position: absolute;
+        border-radius: 4px;
+        box-sizing: border-box;
+        transition: left 0.15s ease-out, top 0.15s ease-out, outline 0.1s linear;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 500;
+        cursor: pointer;
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        padding: 0 4px;
+      }
+      .box.selected {
+        outline-color: var(--accent-yellow);
+        z-index: 10;
+      }
+
+      /* --- Lyric (Blue) box specific styles --- */
+      .lyric-box {
+        background: linear-gradient(145deg, var(--accent-blue), #1d4ed8);
+        border: 1px solid #1e40af;
+        z-index: 1;
+      }
+
+      /* --- Chord (Red) box specific styles --- */
+      .chord-box {
+        background: linear-gradient(145deg, var(--accent-red), #b91c1c);
+        border: 1px solid #991b1b;
+        z-index: 2;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-white">
+          Chord & Lyric Visualizer
+        </h1>
+        <p class="text-gray-400 mt-2">
+          Enter chords and lyrics, then process to see them arranged. Click any
+          element to edit.
+        </p>
+      </div>
+
+      <!-- Input Section -->
+      <div
+        class="flex flex-col gap-6 mb-6 bg-gray-800 p-6 rounded-lg shadow-lg"
+      >
+        <div>
+          <label
+            for="chords-input"
+            class="block text-sm font-medium text-gray-300 mb-2"
+            >Chords (Monospaced)</label
+          >
+          <textarea
+            id="chords-input"
+            rows="2"
+            class="input-font w-full bg-gray-700 border border-gray-600 rounded-lg p-3 focus:ring-2 focus:ring-amber-500 transition"
+          >
+  Am     C G Am F</textarea
+          >
+        </div>
+        <div>
+          <label
+            for="lyrics-input"
+            class="block text-sm font-medium text-gray-300 mb-2"
+            >Lyrics</label
+          >
+          <textarea
+            id="lyrics-input"
+            rows="2"
+            class="input-font w-full bg-gray-700 border border-gray-600 rounded-lg p-3 focus:ring-2 focus:ring-amber-500 transition"
+          >
+This is a sample sentence.</textarea
+          >
+        </div>
+        <div class="flex justify-center">
+          <button
+            id="process-btn"
+            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-transform transform hover:scale-105"
+          >
+            Process & Render
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Panel (hidden by default) -->
+      <div
+        id="editor-panel"
+        class="hidden flex-wrap gap-x-6 gap-y-2 items-center bg-gray-800 p-3 rounded-lg shadow-lg mb-6"
+      >
+        <div class="flex items-center gap-2">
+          <label class="text-sm font-medium text-gray-400">Selected:</label>
+          <span
+            id="selected-id-text"
+            class="font-bold text-base text-amber-400"
+          ></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="lyric-width-input" class="text-xs text-gray-400"
+            >Lyric W:</label
+          >
+          <input
+            type="number"
+            id="lyric-width-input"
+            class="bg-gray-700 border border-gray-600 rounded p-1 w-20 text-sm"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="chord-width-input" class="text-xs text-gray-400"
+            >Chord W:</label
+          >
+          <input
+            type="number"
+            id="chord-width-input"
+            class="bg-gray-700 border border-gray-600 rounded p-1 w-20 text-sm"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="chord-offset-input" class="text-xs text-gray-400"
+            >Offset:</label
+          >
+          <input
+            type="number"
+            id="chord-offset-input"
+            class="bg-gray-700 border border-gray-600 rounded p-1 w-20 text-sm"
+          />
+        </div>
+        <button
+          id="deselect-btn"
+          class="ml-auto bg-red-600 hover:bg-red-700 text-white font-bold py-1 px-3 rounded-md text-sm"
+        >
+          Close
+        </button>
+      </div>
+
+      <!-- Controls & Render Area -->
+      <div class="bg-gray-800 p-4 md:p-6 rounded-lg shadow-lg">
+        <!-- Zoom Controls -->
+        <div class="flex justify-center items-center gap-4 mb-4">
+          <label for="zoom-slider" class="text-sm font-medium text-gray-300"
+            >Zoom</label
+          >
+          <input
+            type="range"
+            id="zoom-slider"
+            min="0.5"
+            max="2.5"
+            step="0.01"
+            value="1"
+            class="w-48"
+          />
+          <span id="zoom-value" class="text-sm text-gray-400 w-12 text-center"
+            >100%</span
+          >
+        </div>
+        <!-- Render Container -->
+        <div
+          id="render-container-wrapper"
+          class="bg-gray-900 p-2 rounded-md border border-gray-700"
+        >
+          <div
+            id="render-container"
+            class="relative w-full min-h-[200px] overflow-hidden resize-x border-2 border-dashed border-gray-600 rounded-md"
+          >
+            <!-- Dynamic content will be rendered here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Measurement Containers (hidden from view) -->
+    <div
+      id="chord-measurement-container"
+      class="measurement-container input-font"
+    ></div>
+    <div
+      id="lyric-measurement-container"
+      class="measurement-container render-font"
+    ></div>
+
+    <script>
+      // --- DOM ELEMENT REFERENCES ---
+      const chordsInput = document.getElementById("chords-input");
+      const lyricsInput = document.getElementById("lyrics-input");
+      const processBtn = document.getElementById("process-btn");
+      const renderContainer = document.getElementById("render-container");
+      const chordMeasurementContainer = document.getElementById(
+        "chord-measurement-container"
+      );
+      const lyricMeasurementContainer = document.getElementById(
+        "lyric-measurement-container"
+      );
+      const editorPanel = document.getElementById("editor-panel");
+      const selectedIdText = document.getElementById("selected-id-text");
+      const lyricWidthInput = document.getElementById("lyric-width-input");
+      const chordWidthInput = document.getElementById("chord-width-input");
+      const chordOffsetInput = document.getElementById("chord-offset-input");
+      const deselectBtn = document.getElementById("deselect-btn");
+      const zoomSlider = document.getElementById("zoom-slider");
+      const zoomValue = document.getElementById("zoom-value");
+
+      // --- STATE MANAGEMENT ---
+      let songData = [];
+      let selectedGroupId = null;
+      let zoomLevel = 1.0;
+
+      // --- CONFIGURATION CONSTANTS ---
+      const BASE_LYRIC_BOX_HEIGHT = 22;
+      const BASE_CHORD_BOX_HEIGHT = 18;
+      const BASE_VERTICAL_SPACING = 4;
+      const BASE_BOX_MARGIN = 5;
+      const BASE_ROW_MARGIN = 8;
+      const BASE_FONT_SIZE = 14;
+
+      /**
+       * Measures the pixel width of a given text string in a specific font.
+       * @param {string} text - The text to measure.
+       * @param {HTMLElement} container - The hidden container with the correct font style.
+       * @returns {number} The width of the text in pixels.
+       */
+      function getTextWidth(text, container) {
+        container.textContent = text;
+        return container.getBoundingClientRect().width;
+      }
+
+      /**
+       * Main processing function to analyze inputs and build the data structure.
+       */
+      function processInputs() {
+        const chordsText = chordsInput.value;
+        const lyricsText = lyricsInput.value;
+
+        // 1. Measure Lyric Words
+        const lyricWords = lyricsText.match(/\S+|\s+/g) || [];
+        lyricMeasurementContainer.innerHTML = "";
+        const lyricSpans = lyricWords.map((word) => {
+          const span = document.createElement("span");
+          span.textContent = word;
+          lyricMeasurementContainer.appendChild(span);
+          return span;
+        });
+
+        const lyricWordData = lyricSpans
+          .map((span) => {
+            if (/^\s+$/.test(span.textContent)) return null; // Ignore whitespace spans
+            const rect = span.getBoundingClientRect();
+            return {
+              text: span.textContent,
+              width: rect.width,
+              startPx: span.offsetLeft,
+              endPx: span.offsetLeft + rect.width,
+            };
+          })
+          .filter(Boolean); // Remove nulls
+
+        // 2. Measure Chord Positions
+        const chordMatches = [...chordsText.matchAll(/\S+/g)];
+        chordMeasurementContainer.innerHTML = ""; // Clear previous
+        let tempHtml = chordsText.replace(/\S+/g, "<span>$&</span>");
+        chordMeasurementContainer.innerHTML = tempHtml;
+        const chordSpans = Array.from(
+          chordMeasurementContainer.querySelectorAll("span")
+        );
+
+        const chordData = chordMatches
+          .map((match, i) => {
+            const chordText = match[0];
+            const span = chordSpans[i];
+            if (!span) return null;
+
+            const centerPx =
+              span.offsetLeft + span.getBoundingClientRect().width / 2;
+            return { text: chordText, centerPx, originalIndex: i }; // Use original index for a stable ID
+          })
+          .filter(Boolean);
+
+        // 3. Combine Data: Assign chords to lyric words and handle unassigned ones
+        let groupIdCounter = 0;
+        const assignedChords = new Set();
+
+        // Create groups for lyrics and assign chords that fall within their boundaries
+        const mainGroups = lyricWordData.map((lyric) => {
+          const group = {
+            id: groupIdCounter++,
+            lyric: lyric.text,
+            lyricWidth: lyric.width,
+            chords: [],
+            isLyricVisible: true,
+            calculatedPos: { x: 0, y: 0 },
+          };
+
+          chordData.forEach((chord) => {
+            if (
+              chord.centerPx >= lyric.startPx &&
+              chord.centerPx < lyric.endPx
+            ) {
+              group.chords.push({
+                id: `c${chord.originalIndex}`,
+                text: chord.text,
+                width: getTextWidth(chord.text, lyricMeasurementContainer),
+                centerOffset: chord.centerPx - lyric.startPx,
+              });
+              assignedChords.add(chord.originalIndex);
+            }
+          });
+          return group;
+        });
+
+        // Handle all unassigned chords by categorizing them as leading or trailing
+        const unassignedChordData = chordData.filter(
+          (chord) => !assignedChords.has(chord.originalIndex)
+        );
+        const leadingRedOnlyGroups = [];
+        const trailingRedOnlyGroups = [];
+
+        // Determine the start boundary of the first lyric word
+        const firstWordStartPx =
+          lyricWordData.length > 0 ? lyricWordData[0].startPx : Infinity;
+
+        unassignedChordData.forEach((chord) => {
+          const chordWidth = getTextWidth(
+            chord.text,
+            lyricMeasurementContainer
+          );
+          const group = {
+            id: groupIdCounter++,
+            lyric: "",
+            lyricWidth: chordWidth, // For layout, its width is the chord's width
+            chords: [
+              {
+                id: `c${chord.originalIndex}`,
+                text: chord.text,
+                width: chordWidth,
+                centerOffset: chordWidth / 2, // Center on itself
+              },
+            ],
+            isLyricVisible: false, // This is a "Red-Only" group
+            calculatedPos: { x: 0, y: 0 },
+          };
+
+          // If a chord's center is before the first word, it's a leading chord. Otherwise, it's trailing.
+          if (chord.centerPx < firstWordStartPx) {
+            leadingRedOnlyGroups.push(group);
+          } else {
+            trailingRedOnlyGroups.push(group);
+          }
+        });
+
+        // Combine all groups in the correct order: leading, main lyrics, then trailing
+        songData = [
+          ...leadingRedOnlyGroups,
+          ...mainGroups,
+          ...trailingRedOnlyGroups,
+        ];
+
+        deselectGroup();
+        render();
+      }
+
+      /**
+       * Core rendering function. Calculates positions and updates the DOM.
+       */
+      function render() {
+        const containerWidth = renderContainer.clientWidth;
+        if (containerWidth === 0 || songData.length === 0) {
+          renderContainer.innerHTML =
+            '<div class="absolute inset-0 flex items-center justify-center text-gray-500">Process input to render content.</div>';
+          return;
+        }
+
+        // --- Scaled values based on zoom level ---
+        const LYRIC_BOX_HEIGHT = BASE_LYRIC_BOX_HEIGHT * zoomLevel;
+        const CHORD_BOX_HEIGHT = BASE_CHORD_BOX_HEIGHT * zoomLevel;
+        const VERTICAL_SPACING = BASE_VERTICAL_SPACING * zoomLevel;
+        const BOX_MARGIN = BASE_BOX_MARGIN * zoomLevel;
+        const ROW_MARGIN = BASE_ROW_MARGIN * zoomLevel;
+        const FONT_SIZE = BASE_FONT_SIZE * zoomLevel;
+
+        const totalRowHeight =
+          CHORD_BOX_HEIGHT + VERTICAL_SPACING + LYRIC_BOX_HEIGHT;
+        let currentX = 0;
+        let currentY = 0;
+        let lastChordEndOnLine = -Infinity;
+
+        // --- Calculation Loop ---
+        songData.forEach((group) => {
+          const scaledLyricWidth = group.lyricWidth * zoomLevel;
+
+          let finalLyricX = currentX;
+
+          let groupEndPosition = finalLyricX + scaledLyricWidth;
+          let maxChordEnd = 0;
+
+          // Determine the rightmost boundary of all chords in this group to predict wrapping
+          if (group.chords.length > 0) {
+            group.chords.forEach((chord) => {
+              const scaledChordWidth = chord.width * zoomLevel;
+              const scaledChordOffset = chord.centerOffset * zoomLevel;
+              let chordX_ideal =
+                finalLyricX + scaledChordOffset - scaledChordWidth / 2;
+              maxChordEnd = Math.max(
+                maxChordEnd,
+                chordX_ideal + scaledChordWidth
+              );
+            });
+            groupEndPosition = Math.max(groupEndPosition, maxChordEnd);
+          }
+
+          // --- Line Wrap Logic ---
+          if (groupEndPosition > containerWidth && finalLyricX > 0) {
+            currentY += totalRowHeight + ROW_MARGIN;
+            currentX = 0;
+            lastChordEndOnLine = -Infinity;
+            finalLyricX = currentX;
+          }
+
+          // --- Collision Avoidance Logic ---
+          // Only groups with chords need to check for collision and be shifted.
+          if (group.chords.length > 0) {
+            let firstChord = group.chords[0]; // Check collision based on the first chord
+            const scaledChordWidth = firstChord.width * zoomLevel;
+            const scaledChordOffset = firstChord.centerOffset * zoomLevel;
+            let chordX_ideal =
+              finalLyricX + scaledChordOffset - scaledChordWidth / 2;
+
+            const minChordX = Math.max(0, lastChordEndOnLine + BOX_MARGIN);
+            const shift = Math.max(0, minChordX - chordX_ideal);
+            finalLyricX += shift;
+          }
+
+          group.calculatedPos = { x: finalLyricX, y: currentY };
+
+          // Update the state for the next group.
+          // The next lyric starts after the current lyric.
+          currentX = finalLyricX + scaledLyricWidth + BOX_MARGIN;
+
+          // If this group had chords, update the collision boundary for the next group that has chords.
+          if (group.chords.length > 0) {
+            let currentGroupLastChordEnd = 0;
+            group.chords.forEach((chord) => {
+              const scaledChordWidth = chord.width * zoomLevel;
+              const scaledChordOffset = chord.centerOffset * zoomLevel;
+              const chordX =
+                group.calculatedPos.x +
+                scaledChordOffset -
+                scaledChordWidth / 2;
+              currentGroupLastChordEnd = Math.max(
+                currentGroupLastChordEnd,
+                chordX + scaledChordWidth
+              );
+            });
+            lastChordEndOnLine = currentGroupLastChordEnd;
+          }
+        });
+
+        // --- DOM Update Loop ---
+        renderContainer.innerHTML = "";
+        let totalHeight = 0;
+        songData.forEach((group) => {
+          const isSelected = group.id === selectedGroupId;
+
+          // Render lyric box
+          if (group.isLyricVisible) {
+            const scaledLyricWidth = group.lyricWidth * zoomLevel;
+            const lyricBox = document.createElement("div");
+            lyricBox.className = "box lyric-box render-font";
+            if (isSelected) lyricBox.classList.add("selected");
+            lyricBox.style.height = `${LYRIC_BOX_HEIGHT}px`;
+            lyricBox.style.width = `${scaledLyricWidth}px`;
+            lyricBox.style.left = `${group.calculatedPos.x}px`;
+            lyricBox.style.top = `${
+              group.calculatedPos.y + CHORD_BOX_HEIGHT + VERTICAL_SPACING
+            }px`;
+            lyricBox.style.fontSize = `${FONT_SIZE}px`;
+            lyricBox.textContent = group.lyric;
+            lyricBox.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectGroup(group.id);
+            });
+            renderContainer.appendChild(lyricBox);
+          }
+
+          // Render chord boxes
+          group.chords.forEach((chord) => {
+            const scaledChordWidth = chord.width * zoomLevel;
+            const scaledChordOffset = chord.centerOffset * zoomLevel;
+            const chordBox = document.createElement("div");
+            chordBox.className = "box chord-box render-font";
+            if (isSelected) chordBox.classList.add("selected");
+            chordBox.style.height = `${CHORD_BOX_HEIGHT}px`;
+            chordBox.style.width = `${scaledChordWidth}px`;
+            chordBox.style.left = `${
+              group.calculatedPos.x + scaledChordOffset - scaledChordWidth / 2
+            }px`;
+            chordBox.style.top = `${group.calculatedPos.y}px`;
+            chordBox.style.fontSize = `${FONT_SIZE * 0.9}px`;
+            chordBox.textContent = chord.text;
+            chordBox.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectGroup(group.id);
+            });
+            renderContainer.appendChild(chordBox);
+          });
+
+          totalHeight = Math.max(
+            totalHeight,
+            group.calculatedPos.y + totalRowHeight
+          );
+        });
+        renderContainer.style.height = `${totalHeight}px`;
+      }
+
+      /**
+       * Handles selecting a group.
+       * @param {number} id The ID of the group to select.
+       */
+      function selectGroup(id) {
+        selectedGroupId = id;
+        updateEditorPanel();
+        render(); // Re-render to show the .selected class
+      }
+
+      /**
+       * Deselects any currently selected group.
+       */
+      function deselectGroup() {
+        selectedGroupId = null;
+        editorPanel.classList.add("hidden");
+        if (songData.length > 0) render(); // Re-render to remove the .selected class
+      }
+
+      /**
+       * Updates the editor panel with the data of the currently selected group.
+       */
+      function updateEditorPanel() {
+        if (selectedGroupId === null) {
+          editorPanel.classList.add("hidden");
+          return;
+        }
+        const group = songData.find((g) => g.id === selectedGroupId);
+        if (!group) return;
+
+        editorPanel.classList.remove("hidden");
+        selectedIdText.textContent = `Group #${group.id}`;
+
+        lyricWidthInput.value = group.lyricWidth.toFixed(2);
+        lyricWidthInput.disabled = !group.isLyricVisible;
+
+        if (group.chords.length > 0) {
+          // For simplicity, we edit the first chord of the group
+          const firstChord = group.chords[0];
+          chordWidthInput.value = firstChord.width.toFixed(2);
+          chordOffsetInput.value = firstChord.centerOffset.toFixed(2);
+          chordWidthInput.disabled = false;
+          chordOffsetInput.disabled = false;
+        } else {
+          chordWidthInput.value = "";
+          chordOffsetInput.value = "";
+          chordWidthInput.disabled = true;
+          chordOffsetInput.disabled = true;
+        }
+      }
+
+      // --- EVENT LISTENERS ---
+      processBtn.addEventListener("click", processInputs);
+
+      zoomSlider.addEventListener("input", (e) => {
+        zoomLevel = parseFloat(e.target.value);
+        zoomValue.textContent = `${Math.round(zoomLevel * 100)}%`;
+        window.requestAnimationFrame(render);
+      });
+
+      // Editor input changes
+      lyricWidthInput.addEventListener("input", () => {
+        if (selectedGroupId === null) return;
+        const group = songData.find((g) => g.id === selectedGroupId);
+        if (group) group.lyricWidth = parseFloat(lyricWidthInput.value) || 0;
+        render();
+      });
+
+      chordWidthInput.addEventListener("input", () => {
+        if (selectedGroupId === null) return;
+        const group = songData.find((g) => g.id === selectedGroupId);
+        if (group && group.chords.length > 0) {
+          group.chords[0].width = parseFloat(chordWidthInput.value) || 0;
+          render();
+        }
+      });
+
+      chordOffsetInput.addEventListener("input", () => {
+        if (selectedGroupId === null) return;
+        const group = songData.find((g) => g.id === selectedGroupId);
+        if (group && group.chords.length > 0) {
+          group.chords[0].centerOffset =
+            parseFloat(chordOffsetInput.value) || 0;
+          render();
+        }
+      });
+
+      deselectBtn.addEventListener("click", deselectGroup);
+      renderContainer.addEventListener("click", deselectGroup);
+
+      // Resize observer for the render container
+      const resizeObserver = new ResizeObserver(() =>
+        window.requestAnimationFrame(render)
+      );
+      resizeObserver.observe(renderContainer);
+
+      // Initial call
+      window.addEventListener("load", processInputs);
+    </script>
+  </body>
+</html>
