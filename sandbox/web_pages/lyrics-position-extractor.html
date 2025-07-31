@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Text Position Visualizer</title>
+    <link rel="icon" href="razi.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Custom styles for the application */
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      /* The font for the text being measured and displayed must be identical */
+      .text-display,
+      #measurement-container {
+        font-family: "Inter", sans-serif;
+        font-size: 2.5rem; /* Using rems for scalability */
+        letter-spacing: 0.02em;
+        line-height: 1.5;
+        white-space: pre; /* Preserve spaces and prevent wrapping */
+        visibility: visible;
+      }
+      /* The measurement container is hidden from the user but accessible for JS */
+      #measurement-container {
+        position: absolute;
+        top: -9999px;
+        left: -9999px;
+        visibility: hidden;
+      }
+      /* Style for the position indicator */
+      #indicator {
+        position: absolute;
+        top: 5%;
+        bottom: 5%;
+        width: 3px; /* The width of the indicator */
+        background-color: #f59e0b; /* Amber-500 */
+        border-radius: 9999px;
+        transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        box-shadow: 0 0 15px 1px rgba(245, 158, 11, 0.7);
+        /* Using transform for positioning to center the element */
+        left: 0;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-900 text-gray-100 flex items-center justify-center min-h-screen p-4"
+  >
+    <div class="w-full max-w-4xl mx-auto">
+      <div class="bg-gray-800 shadow-2xl rounded-2xl p-6 md:p-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+          <h1 class="text-3xl md:text-4xl font-bold text-white">
+            Text Position Visualizer
+          </h1>
+          <p class="text-gray-400 mt-2">
+            Enter text and a fractional position to see the exact location.
+          </p>
+        </div>
+
+        <!-- Input Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+          <div class="md:col-span-3">
+            <label
+              for="text-input"
+              class="block text-sm font-medium text-gray-300 mb-2"
+              >Text</label
+            >
+            <input
+              type="text"
+              id="text-input"
+              value="   beware  of this thing   "
+              class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+            />
+          </div>
+          <div class="md:col-span-2">
+            <label
+              for="position-input"
+              class="block text-sm font-medium text-gray-300 mb-2"
+              >Position (e.g., 1.5)</label
+            >
+            <input
+              type="number"
+              id="position-input"
+              value="11.2"
+              step="0.1"
+              class="w-full bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Visualization Area -->
+        <div
+          class="bg-gray-900/50 rounded-lg p-6 min-h-[150px] flex items-center justify-start overflow-x-auto"
+        >
+          <div id="display-wrapper" class="relative w-full">
+            <div id="indicator"></div>
+            <div
+              id="text-display-output"
+              class="text-display text-amber-300"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Explanation Boxes -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            id="explanation"
+            class="text-center text-gray-400 bg-gray-700/50 p-4 rounded-lg"
+          >
+            <!-- Character explanation text will be injected by JavaScript -->
+          </div>
+          <div
+            id="word-output"
+            class="text-center text-gray-400 bg-gray-700/50 p-4 rounded-lg"
+          >
+            <!-- Word position output will be injected by JavaScript -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- This container is used only for measuring character widths and is not visible to the user -->
+    <div id="measurement-container"></div>
+
+    <script>
+      // --- DOM Element References ---
+      const textInput = document.getElementById("text-input");
+      const positionInput = document.getElementById("position-input");
+      const measurementContainer = document.getElementById(
+        "measurement-container"
+      );
+      const textDisplayOutput = document.getElementById("text-display-output");
+      const indicator = document.getElementById("indicator");
+      const explanationDiv = document.getElementById("explanation");
+      const wordOutputDiv = document.getElementById("word-output");
+
+      /**
+       * Main function to update the visualization.
+       */
+      function updateVisualization() {
+        const text = textInput.value;
+        const position = parseFloat(positionInput.value) || 0;
+
+        if (text.length === 0) {
+          textDisplayOutput.textContent = "";
+          measurementContainer.innerHTML = "";
+          indicator.style.transform = `translateX(0px)`;
+          explanationDiv.innerHTML =
+            "Character Position: <br>Enter some text to begin.";
+          wordOutputDiv.innerHTML =
+            "Word Position: <br>Enter some text to begin.";
+          return;
+        }
+
+        measurementContainer.innerHTML = "";
+        text.split("").forEach((char) => {
+          const span = document.createElement("span");
+          span.textContent = char;
+          measurementContainer.appendChild(span);
+        });
+        textDisplayOutput.textContent = text;
+
+        const charSpans = measurementContainer.querySelectorAll("span");
+        const containerRect = measurementContainer.getBoundingClientRect();
+        const clampedPosition = Math.max(0, Math.min(position, text.length));
+        const charIndex = Math.floor(clampedPosition);
+        const percentage = clampedPosition - charIndex;
+
+        let offsetX = 0;
+        if (charIndex >= text.length) {
+          const lastSpanRect =
+            charSpans[charSpans.length - 1].getBoundingClientRect();
+          offsetX = lastSpanRect.right - containerRect.left;
+        } else {
+          const targetSpanRect = charSpans[charIndex].getBoundingClientRect();
+          const startOfChar = targetSpanRect.left - containerRect.left;
+          const widthOfChar = targetSpanRect.width;
+          offsetX = startOfChar + widthOfChar * percentage;
+        }
+
+        indicator.style.transform = `translateX(${offsetX - 1.5}px)`;
+
+        updateCharacterExplanation(
+          text,
+          clampedPosition,
+          charIndex,
+          percentage
+        );
+        updateWordExplanation(text, charSpans, containerRect, offsetX);
+      }
+
+      /**
+       * Updates the character-based explanation text.
+       */
+      function updateCharacterExplanation(
+        text,
+        position,
+        charIndex,
+        percentage
+      ) {
+        let explanation = "Character Position: <br>";
+        if (charIndex >= text.length) {
+          explanation += `Position <code class="text-amber-300">${position.toFixed(
+            2
+          )}</code> is at the end of the text.`;
+        } else {
+          const char =
+            text[charIndex] === " " ? "'space'" : `'${text[charIndex]}'`;
+          const percentString = (percentage * 100).toFixed(0);
+          explanation += `Position <code class="text-amber-300">${position.toFixed(
+            2
+          )}</code> is <strong class="text-white">${percentString}%</strong> through char ${char}.`;
+        }
+        explanationDiv.innerHTML = explanation;
+      }
+
+      /**
+       * REVISED: Updates the word-based explanation text.
+       * A word's width now includes only a single trailing whitespace character.
+       */
+      function updateWordExplanation(text, charSpans, containerRect, offsetX) {
+        let output = "Word Position: <br>";
+        const segmentsRaw = text.match(/\S+|\s+/g) || [];
+
+        if (segmentsRaw.length === 0) {
+          wordOutputDiv.innerHTML = output + "No words to measure.";
+          return;
+        }
+
+        // 1. Build an array of "word blocks". Each block includes the word and AT MOST one trailing space.
+        const wordBlocks = [];
+        let charCursor = 0;
+        let wordCounter = 0;
+        for (let i = 0; i < segmentsRaw.length; i++) {
+          const segmentText = segmentsRaw[i];
+          if (!/^\s+$/.test(segmentText)) {
+            // If it's a word...
+            const firstCharSpan = charSpans[charCursor];
+            let lastCharSpanIndex = charCursor + segmentText.length - 1;
+
+            // Check if the next segment is whitespace, and if so, include just ONE space in this block.
+            if (
+              i + 1 < segmentsRaw.length &&
+              /^\s+$/.test(segmentsRaw[i + 1])
+            ) {
+              lastCharSpanIndex += 1; // Only add one space to the block's character count
+            }
+
+            const lastCharSpan = charSpans[lastCharSpanIndex];
+
+            wordBlocks.push({
+              startPx:
+                firstCharSpan.getBoundingClientRect().left - containerRect.left,
+              endPx:
+                lastCharSpan.getBoundingClientRect().right - containerRect.left,
+              wordIndex: wordCounter,
+            });
+            wordCounter++;
+          }
+          charCursor += segmentText.length;
+        }
+
+        if (wordBlocks.length === 0) {
+          wordOutputDiv.innerHTML = output + "In whitespace.";
+          return;
+        }
+
+        // 2. Find which word block the indicator lies in.
+        let found = false;
+        for (let i = 0; i < wordBlocks.length; i++) {
+          const block = wordBlocks[i];
+          const isLastBlock = i === wordBlocks.length - 1;
+
+          // A position is in a block if it's between the start and end.
+          // For all but the last block, the end boundary is exclusive (a position
+          // exactly at the end belongs to the following whitespace).
+          // For the last block, the end boundary is inclusive.
+          const inBlock =
+            offsetX >= block.startPx &&
+            (offsetX < block.endPx || (isLastBlock && offsetX <= block.endPx));
+
+          if (inBlock) {
+            const widthPx = block.endPx - block.startPx;
+            const offsetInBlock = offsetX - block.startPx;
+
+            const positionInBlock = widthPx > 0 ? offsetInBlock / widthPx : 0;
+            const finalPosition = Math.min(positionInBlock, 1);
+
+            output += `In word <strong class="text-white">${
+              block.wordIndex
+            }</strong> at position <code class="text-amber-300">${finalPosition.toFixed(
+              3
+            )}</code>.`;
+            found = true;
+            break;
+          }
+        }
+
+        // Handle cases where the indicator is outside of any word block.
+        if (!found) {
+          const lastBlock = wordBlocks[wordBlocks.length - 1];
+          if (offsetX < wordBlocks[0].startPx) {
+            output += "In leading whitespace.";
+          } else if (offsetX > lastBlock.endPx) {
+            output += "In trailing spaces.";
+          } else {
+            // This handles any gaps between word blocks.
+            output += "In middle spaces.";
+          }
+        }
+
+        wordOutputDiv.innerHTML = output;
+      }
+
+      // --- Event Listeners ---
+      textInput.addEventListener("input", updateVisualization);
+      positionInput.addEventListener("input", updateVisualization);
+
+      // --- Initial Call ---
+      window.addEventListener("load", updateVisualization);
+      window.addEventListener("resize", updateVisualization);
+    </script>
+  </body>
+</html>

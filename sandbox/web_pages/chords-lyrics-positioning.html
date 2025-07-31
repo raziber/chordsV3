@@ -352,27 +352,52 @@
       let zoomLevel = 1.0;
 
       /**
-       * Generates random data for the rectangles.
+       * Generates random data for the rectangles, including red-only groups at the start and end.
        */
       function generateData() {
-        NUM_BOXES = parseInt(numItemsInput.value, 10) || 400;
+        NUM_BOXES = parseInt(numItemsInput.value, 10) || 40;
         rectData = [];
+
+        // Determine how many red-only boxes to add at the start and end
+        const startRedOnlyCount = Math.floor(Math.random() * 4) + 2; // 2 to 5
+        const endRedOnlyCount = Math.floor(Math.random() * 4) + 2; // 2 to 5
+
         for (let i = 0; i < NUM_BOXES; i++) {
-          const blueWidth = Math.floor(Math.random() * 60) + 20;
-          let redInfo = null;
-          if (Math.random() > 0.4) {
-            const redWidth = Math.floor(Math.random() * 30) + 12;
-            const centerRelativePosition = Math.floor(
-              Math.random() * blueWidth
-            );
-            redInfo = { width: redWidth, centerOffset: centerRelativePosition };
+          const isStartRedOnly = i < startRedOnlyCount;
+          const isEndRedOnly = i >= NUM_BOXES - endRedOnlyCount;
+
+          if (isStartRedOnly || isEndRedOnly) {
+            // This is a red-only box
+            const redWidth = Math.floor(Math.random() * 40) + 20;
+            rectData.push({
+              id: i,
+              blueWidth: redWidth, // Match blue width to red width for layout calculation
+              redInfo: { width: redWidth, centerOffset: redWidth / 2 }, // Center it perfectly
+              isBlueVisible: false, // Flag to not render the blue box
+              calculatedPos: { x: 0, y: 0, redX: 0 },
+            });
+          } else {
+            // This is a normal box (could have red, could be blue-only)
+            const blueWidth = Math.floor(Math.random() * 60) + 20;
+            let redInfo = null;
+            if (Math.random() > 0.4) {
+              const redWidth = Math.floor(Math.random() * 30) + 12;
+              const centerRelativePosition = Math.floor(
+                Math.random() * blueWidth
+              );
+              redInfo = {
+                width: redWidth,
+                centerOffset: centerRelativePosition,
+              };
+            }
+            rectData.push({
+              id: i,
+              blueWidth: blueWidth,
+              redInfo: redInfo,
+              isBlueVisible: true, // Blue box is visible by default
+              calculatedPos: { x: 0, y: 0, redX: 0 },
+            });
           }
-          rectData.push({
-            id: i,
-            blueWidth: blueWidth,
-            redInfo: redInfo,
-            calculatedPos: { x: 0, y: 0, redX: 0 },
-          });
         }
       }
 
@@ -412,7 +437,6 @@
           let blueX_tentative = currentX;
           let finalBlueX = blueX_tentative;
           let finalRedX = 0;
-
           let groupEndPosition;
 
           if (data.redInfo) {
@@ -420,10 +444,8 @@
               blueX_tentative + scaledRedOffset - scaledRedWidth / 2;
             const minRedX = Math.max(0, lastRedBoxEndOnLine + BOX_MARGIN);
             const shift = Math.max(0, minRedX - redX_ideal);
-
             finalBlueX = blueX_tentative + shift;
             finalRedX = redX_ideal + shift;
-
             groupEndPosition = Math.max(
               finalBlueX + scaledBlueWidth,
               finalRedX + scaledRedWidth
@@ -458,7 +480,6 @@
           if (data.redInfo) {
             lastRedBoxEndOnLine = finalRedX + scaledRedWidth;
           }
-
           currentX = finalBlueX + scaledBlueWidth + BOX_MARGIN;
         }
 
@@ -466,24 +487,26 @@
         container.innerHTML = "";
         let totalHeight = 0;
         rectData.forEach((data) => {
-          const scaledBlueWidth = data.blueWidth * zoomLevel;
-
-          const blueBox = document.createElement("div");
-          blueBox.className = "box blue-box";
-          if (data.id === selectedBoxId) blueBox.classList.add("selected");
-          blueBox.style.height = `${BLUE_BOX_HEIGHT}px`;
-          blueBox.style.width = `${scaledBlueWidth}px`;
-          blueBox.style.left = `${data.calculatedPos.x}px`;
-          blueBox.style.top = `${
-            data.calculatedPos.y + RED_BOX_HEIGHT + VERTICAL_SPACING
-          }px`;
-          blueBox.style.fontSize = `${FONT_SIZE}px`;
-          blueBox.textContent = `B${data.id}`;
-          blueBox.addEventListener("click", (e) => {
-            e.stopPropagation();
-            selectBox(data.id);
-          });
-          container.appendChild(blueBox);
+          // Only render the blue box if it's supposed to be visible
+          if (data.isBlueVisible !== false) {
+            const scaledBlueWidth = data.blueWidth * zoomLevel;
+            const blueBox = document.createElement("div");
+            blueBox.className = "box blue-box";
+            if (data.id === selectedBoxId) blueBox.classList.add("selected");
+            blueBox.style.height = `${BLUE_BOX_HEIGHT}px`;
+            blueBox.style.width = `${scaledBlueWidth}px`;
+            blueBox.style.left = `${data.calculatedPos.x}px`;
+            blueBox.style.top = `${
+              data.calculatedPos.y + RED_BOX_HEIGHT + VERTICAL_SPACING
+            }px`;
+            blueBox.style.fontSize = `${FONT_SIZE}px`;
+            blueBox.textContent = `B${data.id}`;
+            blueBox.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectBox(data.id);
+            });
+            container.appendChild(blueBox);
+          }
 
           if (data.redInfo) {
             const scaledRedWidth = data.redInfo.width * zoomLevel;
@@ -502,6 +525,7 @@
             });
             container.appendChild(redBox);
           }
+
           const currentGroupHeight = data.redInfo
             ? totalRowHeight
             : BLUE_BOX_HEIGHT;
@@ -546,12 +570,15 @@
         editorPanel.classList.add("visible");
         selectedIdText.textContent = `#${data.id}`;
         blueWidthInput.value = data.blueWidth;
+        // For red-only boxes, the blue width is tied to the red width, so disable it.
+        blueWidthInput.disabled = data.isBlueVisible === false;
 
         if (data.redInfo) {
           redWidthInput.value = data.redInfo.width;
           redOffsetInput.value = data.redInfo.centerOffset;
           redWidthInput.disabled = false;
-          redOffsetInput.disabled = false;
+          // For red-only boxes, offset is fixed at center, so disable it.
+          redOffsetInput.disabled = data.isBlueVisible === false;
         } else {
           redWidthInput.value = "";
           redOffsetInput.value = "";
@@ -580,7 +607,16 @@
         if (selectedBoxId === null) return;
         const data = rectData.find((d) => d.id === selectedBoxId);
         if (data && data.redInfo) {
-          data.redInfo.width = parseInt(redWidthInput.value, 10) || 0;
+          const newWidth = parseInt(redWidthInput.value, 10) || 0;
+          data.redInfo.width = newWidth;
+          // If it's a red-only box, update blueWidth and offset to match
+          if (data.isBlueVisible === false) {
+            data.blueWidth = newWidth;
+            data.redInfo.centerOffset = newWidth / 2;
+            // Update the editor panel display as well
+            blueWidthInput.value = newWidth;
+            redOffsetInput.value = newWidth / 2;
+          }
           render();
         }
       });
