@@ -5,7 +5,9 @@
 
 // ======================= Style Constants =======================
 export const CHORD_FONT_SIZE = 14;
+export const CHORD_FONT_WEIGHT = "bold" as const;
 export const LYRICS_FONT_SIZE = 22;
+export const LYRICS_FONT_WEIGHT = "normal" as const;
 export const CHORD_TO_LYRICS_TOP_SPACING = 2;
 export const SPACING_ABOVE_CHORD = 5;
 export const CHORD_VERTICAL_PADDING = 2;

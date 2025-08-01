@@ -1,17 +1,18 @@
 /**
- * ChordMeasurementComponent - Handles measurement of chord dimensions
+ * ChordMeasurementComponent - Handles measurement of unique chord dimensions
  *
- * This component measures the dimensions of pre-line and overflow chords
- * and provides callbacks for measurement completion.
- * It does this by rendering the chords in a hidden view
- * and measuring their layout when the view is rendered.
+ * This component takes all chords (pre-line, positioned, and overflow),
+ * extracts unique chord texts, and measures their dimensions in a single location.
+ * It renders unique chords in a hidden view and measures their layout
+ * when the view is rendered, providing callbacks for measurement completion.
  *
  * Author: Razi Berg
  */
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import {
   CHORD_FONT_SIZE,
+  CHORD_FONT_WEIGHT,
   CHORD_VERTICAL_PADDING,
   CHORD_HORIZONTAL_PADDING,
   CHORD_CONTAINER_RADIUS,
@@ -19,6 +20,7 @@ import {
   COLORS,
 } from "@/constants/chordVisualizerConstants";
 import { ChordData } from "@/types/chordVisualizer.types";
+import { getUniqueChordTexts } from "@/utils/chordVisualizerUtils";
 
 // ======================= Types =======================
 interface ChordMeasurementComponentProps {
@@ -27,22 +29,9 @@ interface ChordMeasurementComponentProps {
   overflowChords: ChordData[];
   showDebug: boolean;
   onChordMeasurement: (
-    index: number,
+    chordText: string,
     width: number,
-    height: number,
-    text: string
-  ) => void;
-  onPositionedChordMeasurement: (
-    index: number,
-    width: number,
-    height: number,
-    text: string
-  ) => void;
-  onOverflowChordMeasurement: (
-    index: number,
-    width: number,
-    height: number,
-    text: string
+    height: number
   ) => void;
 }
 
@@ -53,17 +42,21 @@ export function ChordMeasurementComponent({
   overflowChords,
   showDebug,
   onChordMeasurement,
-  onPositionedChordMeasurement,
-  onOverflowChordMeasurement,
 }: ChordMeasurementComponentProps) {
   // ======================= State =======================
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
 
+  // ======================= Logic =======================
+  // Get unique chord texts from all chord arrays
+  const uniqueChords = useMemo(() => {
+    return getUniqueChordTexts(preLineChords, positionedChords, overflowChords);
+  }, [preLineChords, positionedChords, overflowChords]);
+
   // ======================= Render =======================
   return (
     <>
-      {/* Pre-line chord measurement */}
-      {preLineChords.length > 0 && (
+      {/* Unique chord measurement */}
+      {uniqueChords.length > 0 && (
         <View
           style={[
             styles.chordMeasurementContainer,
@@ -71,128 +64,21 @@ export function ChordMeasurementComponent({
           ]}
         >
           <Text style={styles.measurementLabel}>
-            Pre-line Chord Measurement:
+            Unique Chord Measurement ({uniqueChords.length} chords):
           </Text>
           <View style={styles.chordMeasurementWrapper}>
-            {preLineChords.map((chord, index) => (
+            {uniqueChords.map((chordText, index) => (
               <View
-                key={`chord-measure-${index}`}
+                key={`unique-chord-measure-${index}`}
                 style={styles.chordMeasureContainer}
                 onLayout={(event) => {
                   const { width, height } = event.nativeEvent.layout;
-                  onChordMeasurement(index, width, height, chord.text);
+                  onChordMeasurement(chordText, width, height);
                 }}
               >
-                <Text style={styles.chordMeasureText}>{chord.text}</Text>
+                <Text style={styles.chordMeasureText}>{chordText}</Text>
               </View>
             ))}
-          </View>
-        </View>
-      )}
-
-      {/* Positioned chord measurement */}
-      {positionedChords.length > 0 && (
-        <View
-          style={[
-            styles.chordMeasurementContainer,
-            !showDebug && styles.hidden,
-          ]}
-        >
-          <Text style={styles.measurementLabel}>
-            Positioned Chord Measurement:
-          </Text>
-          <View style={styles.chordMeasurementWrapper}>
-            {positionedChords.map((chord, index) => (
-              <View
-                key={`positioned-chord-measure-${index}`}
-                style={styles.chordMeasureContainer}
-                onLayout={(event) => {
-                  const { width, height } = event.nativeEvent.layout;
-                  onPositionedChordMeasurement(
-                    index,
-                    width,
-                    height,
-                    chord.text
-                  );
-                }}
-              >
-                <Text style={styles.chordMeasureText}>{chord.text}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
-
-      {/* Overflow chord measurement */}
-      {overflowChords.length > 0 && (
-        <View
-          style={[
-            styles.chordMeasurementContainer,
-            !showDebug && styles.hidden,
-          ]}
-        >
-          <Text style={styles.measurementLabel}>
-            Overflow Chord Measurement:
-          </Text>
-          <View style={styles.chordMeasurementWrapper}>
-            {overflowChords.map((chord, index) => (
-              <View
-                key={`overflow-chord-measure-${index}`}
-                style={styles.chordMeasureContainer}
-                onLayout={(event) => {
-                  const { width, height } = event.nativeEvent.layout;
-                  onOverflowChordMeasurement(index, width, height, chord.text);
-                }}
-              >
-                <Text style={styles.chordMeasureText}>{chord.text}</Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
-
-      {/* Debug: Chord Container Height Testing */}
-      {showDebug && (
-        <View style={styles.chordMeasurementContainer}>
-          <Text style={styles.measurementLabel}>
-            Chord Container Height Debug:
-          </Text>
-          <Text style={styles.measurementLabel}>
-            Expected: {CHORD_CONTAINER_HEIGHT}px | Measured:{" "}
-            {measuredHeight ? measuredHeight.toFixed(1) : "..."}px
-          </Text>
-          <View style={styles.debugWrapper}>
-            {/* Expected height chord */}
-            <View style={styles.debugContainer}>
-              <Text style={styles.debugLabel}>
-                Expected ({CHORD_CONTAINER_HEIGHT}px)
-              </Text>
-              <View
-                style={[
-                  styles.chordMeasureContainer,
-                  { height: CHORD_CONTAINER_HEIGHT },
-                ]}
-              >
-                <Text style={styles.chordMeasureText}>Am7</Text>
-              </View>
-            </View>
-
-            {/* Measured height chord */}
-            <View style={styles.debugContainer}>
-              <Text style={styles.debugLabel}>
-                Measured ({measuredHeight ? measuredHeight.toFixed(1) : "..."}
-                px)
-              </Text>
-              <View
-                style={styles.chordMeasureContainer}
-                onLayout={(event) => {
-                  const { height } = event.nativeEvent.layout;
-                  setMeasuredHeight(height);
-                }}
-              >
-                <Text style={styles.chordMeasureText}>Am7</Text>
-              </View>
-            </View>
           </View>
         </View>
       )}
@@ -223,7 +109,7 @@ const styles = StyleSheet.create({
   },
   chordMeasureText: {
     color: COLORS.chord,
-    fontWeight: "bold",
+    fontWeight: CHORD_FONT_WEIGHT,
     fontSize: CHORD_FONT_SIZE,
   },
   hidden: {

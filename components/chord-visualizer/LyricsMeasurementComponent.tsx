@@ -4,7 +4,11 @@
  */
 import React, { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { LYRICS_FONT_SIZE, COLORS } from "@/constants/chordVisualizerConstants";
+import {
+  LYRICS_FONT_SIZE,
+  LYRICS_FONT_WEIGHT,
+  COLORS,
+} from "@/constants/chordVisualizerConstants";
 import {
   WordWithSpaces,
   WordMetrics,
@@ -168,6 +172,7 @@ const styles = StyleSheet.create({
   lyricsChar: {
     color: COLORS.lyrics,
     fontSize: LYRICS_FONT_SIZE,
+    fontWeight: LYRICS_FONT_WEIGHT,
     letterSpacing: 1,
   },
   wordWidthDebug: {

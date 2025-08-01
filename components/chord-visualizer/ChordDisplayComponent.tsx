@@ -6,6 +6,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import {
   CHORD_FONT_SIZE,
+  CHORD_FONT_WEIGHT,
   CHORD_VERTICAL_PADDING,
   CHORD_HORIZONTAL_PADDING,
   CHORD_CONTAINER_RADIUS,
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   },
   chordText: {
     color: COLORS.chord,
-    fontWeight: "bold",
+    fontWeight: CHORD_FONT_WEIGHT,
     fontSize: CHORD_FONT_SIZE,
   },
   chordPositionMarker: {

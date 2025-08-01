@@ -13,7 +13,9 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import {
   LYRICS_FONT_SIZE,
+  LYRICS_FONT_WEIGHT,
   CHORD_FONT_SIZE,
+  CHORD_FONT_WEIGHT,
   CHORD_VERTICAL_PADDING,
   CHORD_HORIZONTAL_PADDING,
   CHORD_CONTAINER_RADIUS,
@@ -185,7 +187,7 @@ const styles = StyleSheet.create({
   },
   chordText: {
     color: COLORS.chord,
-    fontWeight: "bold",
+    fontWeight: CHORD_FONT_WEIGHT,
     fontSize: CHORD_FONT_SIZE,
   },
   lyricsContainer: {
@@ -197,6 +199,7 @@ const styles = StyleSheet.create({
   lyricsText: {
     color: COLORS.lyrics,
     fontSize: LYRICS_FONT_SIZE,
+    fontWeight: LYRICS_FONT_WEIGHT,
     letterSpacing: 1,
     lineHeight: LYRICS_FONT_SIZE * 1.2,
   },

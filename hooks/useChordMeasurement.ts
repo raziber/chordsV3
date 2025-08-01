@@ -1,11 +1,11 @@
 /**
- * Custom hook for chord measurement logic
+ * Custom hook for unique chord measurement logic
  * Author: Razi Berg
  */
 import { useState, useEffect, useMemo } from "react";
+import { getUniqueChordTexts } from "@/utils/chordVisualizerUtils";
 
 interface ChordMetrics {
-  chordIndex: number;
   text: string;
   width: number;
   height: number;
@@ -21,141 +21,82 @@ export const useChordMeasurement = (
   positionedChords: ChordData[],
   overflowChords: ChordData[]
 ) => {
-  const [chordMetrics, setChordMetrics] = useState<ChordMetrics[]>([]);
+  const [chordMetrics, setChordMetrics] = useState<Map<string, ChordMetrics>>(
+    new Map()
+  );
   const [chordMeasurementComplete, setChordMeasurementComplete] =
     useState(false);
-  const [positionedChordMetrics, setPositionedChordMetrics] = useState<
-    ChordMetrics[]
-  >([]);
-  const [
-    positionedChordMeasurementComplete,
-    setPositionedChordMeasurementComplete,
-  ] = useState(false);
-  const [overflowChordMetrics, setOverflowChordMetrics] = useState<
-    ChordMetrics[]
-  >([]);
-  const [
-    overflowChordMeasurementComplete,
-    setOverflowChordMeasurementComplete,
-  ] = useState(false);
 
-  // Auto-complete chord measurement if no pre-line chords
+  // Get unique chord texts from all chord arrays
+  const uniqueChords = useMemo(() => {
+    return getUniqueChordTexts(preLineChords, positionedChords, overflowChords);
+  }, [preLineChords, positionedChords, overflowChords]);
+
+  // Auto-complete chord measurement if no chords
   useEffect(() => {
-    if (preLineChords.length === 0) {
+    if (uniqueChords.length === 0) {
       setChordMeasurementComplete(true);
     } else {
       setChordMeasurementComplete(false);
     }
-  }, [preLineChords.length]);
-
-  // Auto-complete positioned chord measurement if no positioned chords
-  useEffect(() => {
-    if (positionedChords.length === 0) {
-      setPositionedChordMeasurementComplete(true);
-    } else {
-      setPositionedChordMeasurementComplete(false);
-    }
-  }, [positionedChords.length]);
-
-  // Auto-complete overflow chord measurement if no overflow chords
-  useEffect(() => {
-    if (overflowChords.length === 0) {
-      setOverflowChordMeasurementComplete(true);
-    } else {
-      setOverflowChordMeasurementComplete(false);
-    }
-  }, [overflowChords.length]);
+  }, [uniqueChords.length]);
 
   const handleChordMeasurement = (
-    index: number,
+    chordText: string,
     width: number,
-    height: number,
-    text: string
+    height: number
   ) => {
     setChordMetrics((prev) => {
-      const newMetrics = [...prev];
-      newMetrics[index] = {
-        chordIndex: index,
-        text,
+      const newMap = new Map(prev);
+      newMap.set(chordText, {
+        text: chordText,
         width,
         height,
-      };
+      });
 
-      // Check if all chords are measured
-      if (
-        newMetrics.length === preLineChords.length &&
-        newMetrics.every((m) => m.width !== undefined)
-      ) {
+      // Check if all unique chords are measured
+      if (newMap.size === uniqueChords.length) {
         setChordMeasurementComplete(true);
       }
 
-      return newMetrics;
+      return newMap;
     });
   };
 
-  const handlePositionedChordMeasurement = (
-    index: number,
-    width: number,
-    height: number,
-    text: string
-  ) => {
-    setPositionedChordMetrics((prev) => {
-      const newMetrics = [...prev];
-      newMetrics[index] = {
-        chordIndex: index,
-        text,
-        width,
-        height,
-      };
+  // Helper functions to get metrics for specific chord categories
+  const getPreLineChordMetrics = useMemo(() => {
+    return preLineChords
+      .map((chord) => chordMetrics.get(chord.text))
+      .filter(Boolean) as ChordMetrics[];
+  }, [preLineChords, chordMetrics]);
 
-      // Check if all positioned chords are measured
-      if (
-        newMetrics.length === positionedChords.length &&
-        newMetrics.every((m) => m.width !== undefined)
-      ) {
-        setPositionedChordMeasurementComplete(true);
-      }
+  const getPositionedChordMetrics = useMemo(() => {
+    return positionedChords
+      .map((chord) => chordMetrics.get(chord.text))
+      .filter(Boolean) as ChordMetrics[];
+  }, [positionedChords, chordMetrics]);
 
-      return newMetrics;
-    });
-  };
-
-  const handleOverflowChordMeasurement = (
-    index: number,
-    width: number,
-    height: number,
-    text: string
-  ) => {
-    setOverflowChordMetrics((prev) => {
-      const newMetrics = [...prev];
-      newMetrics[index] = {
-        chordIndex: index,
-        text,
-        width,
-        height,
-      };
-
-      // Check if all overflow chords are measured
-      if (
-        newMetrics.length === overflowChords.length &&
-        newMetrics.every((m) => m.width !== undefined)
-      ) {
-        setOverflowChordMeasurementComplete(true);
-      }
-
-      return newMetrics;
-    });
-  };
+  const getOverflowChordMetrics = useMemo(() => {
+    return overflowChords
+      .map((chord) => chordMetrics.get(chord.text))
+      .filter(Boolean) as ChordMetrics[];
+  }, [overflowChords, chordMetrics]);
 
   return {
-    chordMetrics,
+    // Main metrics map
+    chordMetricsMap: chordMetrics,
     chordMeasurementComplete,
-    positionedChordMetrics,
-    positionedChordMeasurementComplete,
-    overflowChordMetrics,
-    overflowChordMeasurementComplete,
+
+    // Legacy compatibility - specific metrics arrays for each category
+    chordMetrics: getPreLineChordMetrics,
+    positionedChordMetrics: getPositionedChordMetrics,
+    overflowChordMetrics: getOverflowChordMetrics,
+
+    // Legacy compatibility - completion flags
+    positionedChordMeasurementComplete: chordMeasurementComplete,
+    overflowChordMeasurementComplete: chordMeasurementComplete,
+
+    // Handler
     handleChordMeasurement,
-    handlePositionedChordMeasurement,
-    handleOverflowChordMeasurement,
   };
 };

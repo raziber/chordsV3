@@ -44,6 +44,7 @@ export const separateChords = (
       };
 
       const trimmedLength = trimmedLyrics.length - leadingWhitespaceCount;
+
       if (adjustedChord.position < trimmedLength) {
         positioned.push(adjustedChord);
       } else {
@@ -56,6 +57,10 @@ export const separateChords = (
   preLine.sort((a, b) => a.position - b.position);
   positioned.sort((a, b) => a.position - b.position);
   overflow.sort((a, b) => a.position - b.position);
+
+  console.log(
+    `🔧 Separated chords: ${preLine.length} pre-line, ${positioned.length} positioned, ${overflow.length} overflow`
+  );
 
   return {
     preLineChords: preLine,
@@ -237,4 +242,37 @@ export const calculateWrappedChordsHeight = (
     chordContainerHeight +
     (chordLines.length - 1) * (chordContainerHeight + chordLineVerticalSpacing)
   );
+};
+
+/**
+ * Extracts unique chord texts from multiple chord arrays
+ */
+export const getUniqueChordTexts = (
+  preLineChords: ChordData[],
+  positionedChords: ChordData[],
+  overflowChords: ChordData[]
+): string[] => {
+  const allChords = [...preLineChords, ...positionedChords, ...overflowChords];
+  const uniqueTexts = Array.from(new Set(allChords.map((chord) => chord.text)));
+  return uniqueTexts;
+};
+
+/**
+ * Extracts unique words from text with proper spacing preservation
+ */
+export const getUniqueWordsFromText = (text: string): string[] => {
+  // This uses a regex to match words and their trailing spaces.
+  // text.trimStart() removes leading spaces.
+  // matchAll(/\S+(?:\s+)?/g) captures words with their trailing spaces (if any).
+  // .map(...) normalizes any trailing spaces to a single space using .replace(/\s+$/, ' ').
+  const wordsWithSpaces = Array.from(
+    text.trimStart().matchAll(/\S+(?:\s+)?/g)
+  ).map((match) => {
+    const word = match[0];
+    return word.endsWith(" ") ? word.replace(/\s+$/, " ") : word;
+  });
+
+  // Get unique words only
+  const uniqueTexts = Array.from(new Set(wordsWithSpaces));
+  return uniqueTexts;
 };
