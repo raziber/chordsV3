@@ -109,7 +109,7 @@ export function useGroupPositioning(
       ...(preLineChords || []),
       ...chordsToPosition,
       ...(overflowChords || []),
-    ]; // No sorting - preserve original order
+    ].sort((a, b) => a.position - b.position); // Sort chords by position
 
     // Create a set of CHORD OBJECTS that are covered by analysis groups
     // We need to check the actual chord object, not just position
@@ -332,7 +332,8 @@ export function useGroupPositioning(
     overflowChords?.length,
   ]);
 
-  return processedGroups;
+  // Sort groups by their start position to ensure proper order
+  return processedGroups.sort((a, b) => a.start - b.start);
 }
 
 /**

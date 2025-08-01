@@ -2,17 +2,15 @@
  * Testing Screen - Simple chord visualizer with lyrics (Refactored)
  *
  * Components structure:
- * - ChordMeasurementComponent: Measures unique chords from all categories (pre-line, positioned, overflow)
- * - LyricsMeasurementComponent: Measures lyrics and word positions
+ * - ChordMeasurementComponent: Measures all chords directly
+ * - WordMeasurementComponent: Measures lyrics and word positions
  * - DebugControlsComponent: Debug toggle and timing controls
- * - LyricsChordDisplay: Integrated display with both lyrics and chords per line
- *   - LyricsChordLine: Individual line with lyrics and positioned chords
- * - PreLineChordSequenceComponent: Shows pre-line chord sequence
+ * - GroupVisualizationComponent: Displays chord/word groups with positioning
  *
- * Chord Measurement Flow:
- * 1. Pre-line chords (before lyrics start) - measured
- * 2. Positioned chords (above lyrics) - measured
- * 3. Overflow chords (after lyrics end) - measured
+ * Chord Processing Flow:
+ * 1. All chords in chordData are treated as positioned chords (no separation)
+ * 2. Chord-word relative positions are calculated for precise positioning
+ * 3. Groups are processed and visualized with correct positioning
  *
  * Author: Razi Berg
  */
@@ -30,7 +28,6 @@ import {
   COLORS,
 } from "@/constants/chordVisualizerConstants";
 import {
-  separateChords,
   splitLyricsIntoWords,
   calculateExpectedCharCount,
 } from "../../utils/chordVisualizerUtils";
@@ -94,7 +91,7 @@ const ChordVisualizer = () => {
     { text: "G", position: 180.0 },
     { text: "D", position: 190.0 },
     { text: "E", position: 200.0 },
-  ];
+  ].sort((a, b) => a.position - b.position); // Ensure chords are sorted by position
 
   // ======================= Lyrics Processing =======================
   const trimmedLyrics = originalLyrics.trimEnd();
@@ -103,15 +100,7 @@ const ChordVisualizer = () => {
     ? leadingWhitespaceMatch[1].length
     : 0;
 
-  // Separate chords into pre-line, positioned, and overflow categories
-  const {
-    preLineChords,
-    positionedChords: chordsToPosition,
-    overflowChords,
-  } = useMemo(() => {
-    return separateChords(chordData, leadingWhitespaceCount, trimmedLyrics);
-  }, [leadingWhitespaceCount, trimmedLyrics.length]);
-
+  // Use all chords directly (no separation needed)
   const finalLyrics = trimmedLyrics.trim();
 
   // Split lyrics into words while preserving spaces
@@ -145,10 +134,8 @@ const ChordVisualizer = () => {
     chordMeasurementComplete,
     positionedChordMetrics,
     positionedChordMeasurementComplete,
-    overflowChordMetrics,
-    overflowChordMeasurementComplete,
     handleChordMeasurement,
-  } = useChordMeasurement(preLineChords, chordsToPosition, overflowChords);
+  } = useChordMeasurement([], chordData, []); // Only positioned chords
 
   const {
     uniqueWords,
@@ -157,20 +144,13 @@ const ChordVisualizer = () => {
     handleWordMeasurement: handleWordMeasurementFromHook,
   } = useWordMeasurement(trimmedLyrics);
 
-  const {
-    screenWidth,
-    availableWidth,
-    preLineChordLines,
-    overflowChordLines,
-    preLineWrappedHeight,
-    overflowWrappedHeight,
-    dynamicFirstLineInset,
-  } = useChordWrapping(
-    preLineChords,
-    overflowChords,
-    chordMetrics,
-    overflowChordMetrics
-  );
+  const { screenWidth, availableWidth, dynamicFirstLineInset } =
+    useChordWrapping(
+      [], // No pre-line chords
+      [], // No overflow chords
+      chordMetrics,
+      [] // No overflow chord metrics
+    );
 
   const { lineBreaks, lineCharMetrics } = useLineProcessing(
     wordMetrics,
@@ -183,7 +163,7 @@ const ChordVisualizer = () => {
     chordMeasurementComplete,
     wordMeasurementComplete,
     originalLyrics,
-    chordsToPosition,
+    chordData,
     chordMetricsMap, // From useChordMeasurement
     wordMetricsMap // From useWordMeasurement
   );
@@ -204,11 +184,11 @@ const ChordVisualizer = () => {
   }, [analysisResult]);
 
   const chordPositions = useMemo(() => {
-    return chordsToPosition.map((chord) => ({
+    return chordData.map((chord) => ({
       chordText: chord.text,
       position: chord.position,
     }));
-  }, [chordsToPosition]);
+  }, [chordData]);
 
   // Convert charWidthMap to charWidthsArray format
   const charWidthsArray = useMemo(() => {
@@ -269,34 +249,32 @@ const ChordVisualizer = () => {
   const processedGroups = useGroupPositioning(
     // Only run when both analysis is complete AND we have chord-word positions (or no chords to position)
     (analysisResult?.analysisComplete || false) &&
-      (chordsToPosition.length === 0 ||
-        finalChordWordRelativePositions.length > 0),
+      (chordData.length === 0 || finalChordWordRelativePositions.length > 0),
     analysisResult,
-    chordsToPosition,
+    chordData,
     chordMetricsMap,
     wordMetricsMap,
     relativeCharMetrics,
     finalChordWordRelativePositions || [],
-    preLineChords
+    [] // No pre-line chords
   );
 
   // Debug: Log processed groups status
   useEffect(() => {
     console.log(`🔧 Processed Groups Status:`, {
       analysisComplete: analysisResult?.analysisComplete || false,
-      chordsToPosition: chordsToPosition.length,
+      chordData: chordData.length,
       chordWordRelativePositions: chordWordRelativePositions.length,
       savedChordWordRelativePositions: savedChordWordRelativePositions.length,
       finalChordWordRelativePositions: finalChordWordRelativePositions.length,
       processedGroupsLength: processedGroups.length,
       conditionMet:
         (analysisResult?.analysisComplete || false) &&
-        (chordsToPosition.length === 0 ||
-          finalChordWordRelativePositions.length > 0),
+        (chordData.length === 0 || finalChordWordRelativePositions.length > 0),
     });
   }, [
     analysisResult?.analysisComplete,
-    chordsToPosition.length,
+    chordData.length,
     chordWordRelativePositions.length,
     savedChordWordRelativePositions.length,
     finalChordWordRelativePositions.length,
@@ -315,19 +293,13 @@ const ChordVisualizer = () => {
     // For GroupVisualization independence, we only need these measurements
     const expectedCharCount = calculateExpectedCharCount(wordsWithSpaces);
     const charsComplete = relativeCharMetrics.size >= expectedCharCount;
-    const chordsComplete =
-      preLineChords.length === 0 || chordMeasurementComplete;
     const positionedChordsComplete =
-      chordsToPosition.length === 0 || positionedChordMeasurementComplete;
-    const overflowChordsComplete =
-      overflowChords.length === 0 || overflowChordMeasurementComplete;
+      chordData.length === 0 || positionedChordMeasurementComplete;
     const uniqueWordsComplete = wordMeasurementComplete;
 
     if (
       charsComplete &&
-      chordsComplete &&
       positionedChordsComplete &&
-      overflowChordsComplete &&
       uniqueWordsComplete &&
       !measurementComplete
     ) {
@@ -340,13 +312,9 @@ const ChordVisualizer = () => {
     relativeCharMetrics,
     wordsWithSpaces,
     measurementComplete,
-    chordMeasurementComplete,
     positionedChordMeasurementComplete,
-    overflowChordMeasurementComplete,
     wordMeasurementComplete,
-    preLineChords.length,
-    chordsToPosition.length,
-    overflowChords.length,
+    chordData.length,
     startTime,
   ]);
 
@@ -366,7 +334,7 @@ const ChordVisualizer = () => {
   const positionedChords: PositionedChord[] = useMemo(() => {
     if (lineCharMetrics.length === 0) return [];
 
-    return chordsToPosition.map((chord) => {
+    return chordData.map((chord) => {
       const pos = chord.position;
       const charIndex = Math.floor(pos);
       const charMetric = lineCharMetrics.find(
@@ -383,7 +351,7 @@ const ChordVisualizer = () => {
       }
       return { text: chord.text, lineIndex: 0, x: 0 };
     });
-  }, [lineCharMetrics, chordsToPosition]);
+  }, [lineCharMetrics, chordData]);
 
   // Calculate line end positions
   const lineEndPositions: LineEndPosition[] = useMemo(() => {
@@ -401,76 +369,6 @@ const ChordVisualizer = () => {
       return { lineIndex: line.lineIndex, endX: 0 };
     });
   }, [lineCharMetrics, lineBreaks]);
-
-  // Re-wrap overflow chords with correct available width
-  const correctedOverflowChordLines = useMemo(() => {
-    if (overflowChords.length === 0 || lineEndPositions.length === 0) {
-      return overflowChordLines;
-    }
-
-    const lastLineIndex = lineBreaks.length - 1;
-    const lastLineEndPosition = lineEndPositions.find(
-      (pos) => pos.lineIndex === lastLineIndex
-    );
-
-    if (!lastLineEndPosition) {
-      return overflowChordLines;
-    }
-
-    // Calculate available widths
-    const firstLineAvailableWidth = Math.max(
-      0,
-      screenWidth - CONTENT_HORIZONTAL_PADDING - (lastLineEndPosition.endX + 16) // 16 = EXTERNAL_CHORDS_HORIZONTAL_MARGIN
-    );
-    const subsequentLineAvailableWidth =
-      screenWidth - CONTENT_HORIZONTAL_PADDING - 16;
-
-    // Re-wrap overflow chords
-    const correctedLines: any[] = [];
-    let currentLine: any = { chords: [], lineWidth: 0 };
-    let isFirstLine = true;
-
-    overflowChords.forEach((chord, index) => {
-      const chordMetric = overflowChordMetrics.find(
-        (metric) => metric.text === chord.text
-      );
-      if (!chordMetric) return;
-
-      const chordWidth = chordMetric.width;
-      const gapWidth = currentLine.chords.length > 0 ? 8 : 0; // 8 = GAP_BETWEEN_CHORDS
-      const totalWidthNeeded = currentLine.lineWidth + gapWidth + chordWidth;
-      const currentAvailableWidth = isFirstLine
-        ? firstLineAvailableWidth
-        : subsequentLineAvailableWidth;
-
-      if (
-        totalWidthNeeded > currentAvailableWidth &&
-        currentLine.chords.length > 0
-      ) {
-        correctedLines.push(currentLine);
-        currentLine = { chords: [], lineWidth: 0 };
-        isFirstLine = false;
-      }
-
-      const xPosition =
-        currentLine.lineWidth + (currentLine.chords.length > 0 ? 8 : 0);
-      currentLine.chords.push({ chord, xPosition, chordIndex: index });
-      currentLine.lineWidth = xPosition + chordWidth;
-    });
-
-    if (currentLine.chords.length > 0) {
-      correctedLines.push(currentLine);
-    }
-
-    return correctedLines;
-  }, [
-    overflowChords,
-    overflowChordMetrics,
-    lineEndPositions,
-    lineBreaks,
-    screenWidth,
-    overflowChordLines,
-  ]);
 
   // ======================= Handlers =======================
   const handleWordMetrics = (index: number, metrics: WordMetrics) => {
@@ -642,9 +540,9 @@ const ChordVisualizer = () => {
           <View style={styles.visualization}>
             {/* Chord Measurement */}
             <ChordMeasurementComponent
-              preLineChords={preLineChords}
-              positionedChords={chordsToPosition}
-              overflowChords={overflowChords}
+              preLineChords={[]}
+              positionedChords={chordData}
+              overflowChords={[]}
               showDebug={showDebug}
               onChordMeasurement={handleChordMeasurement}
             />
