@@ -69,24 +69,60 @@ if (-not $deviceAlreadyConnected) {
 
     $debugPort = Get-DebugPort $deviceIP
     if (-not $debugPort) {
-        $debugPort = Read-Host "Couldn't auto-detect debug port - enter it manually (5555 works after usb-tcpip)"
+        Write-Host "`nFor most reliable connection:"
+        Write-Host "1. Connect phone via USB"
+        Write-Host "2. Run: adb tcpip 5555"
+        Write-Host "3. Use port 5555"
+        Write-Host ""
+        $debugPort = Read-Host "Couldn't auto-detect debug port - enter it manually"
     }
 
     $target = "${deviceIP}:${debugPort}"
     Write-Host "`nConnecting to $target ..."
-    & $adb connect $target | Out-Null
+    
+    # Disconnect any existing connections to avoid conflicts
+    & $adb disconnect | Out-Null
     Start-Sleep 1
-
-    $deviceRegex = [regex]'^([^\s]+)\s+device$'
-    & $adb devices | ForEach-Object {
-        if ($deviceRegex.IsMatch($_) -and ($_ -notmatch $target) -and ($_ -notmatch '_adb-tls-connect\._tcp')) {
-            $id = $deviceRegex.Match($_).Groups[1].Value
-            & $adb disconnect $id | Out-Null
+    
+    # Connect to the device
+    $connectResult = & $adb connect $target 2>&1
+    Write-Host "Connection result: $connectResult"
+    Start-Sleep 2
+    
+    # Verify connection with retry logic
+    $maxRetries = 3
+    $retryCount = 0
+    $connected = $false
+    
+    while ($retryCount -lt $maxRetries -and -not $connected) {
+        $deviceList = & $adb devices 2>&1
+        Write-Host "Current devices: $deviceList"
+        
+        foreach ($line in $deviceList) {
+            if ($line -match "$target\s+device$") {
+                $connected = $true
+                break
+            }
         }
+        
+        if (-not $connected) {
+            $retryCount++
+            Write-Host "Connection attempt $retryCount failed, retrying..."
+            & $adb disconnect | Out-Null
+            Start-Sleep 1
+            & $adb connect $target | Out-Null
+            Start-Sleep 2
+        }
+    }
+    
+    if (-not $connected) {
+        Write-Host "Failed to establish stable connection after $maxRetries attempts."
+        Write-Host "Try connecting via USB first with 'adb tcpip 5555' then use port 5555"
+        exit 1
     }
 }
 
-$deviceList = & $adb devices
+$deviceList = & $adb devices 2>&1
 $deviceFound = $false
 foreach ($line in $deviceList) {
     if ($line -match '^\S+\s+device$') {
@@ -98,7 +134,10 @@ foreach ($line in $deviceList) {
 if ($deviceFound) {
     Write-Host "Successfully connected (device state detected)."
 } else {
-    Write-Host "Failed to get device state - exiting."; exit 1
+    Write-Host "Failed to get device state. Device list:"
+    Write-Host $deviceList
+    Write-Host "Exiting - try reconnecting via USB first."
+    exit 1
 }
 
 Write-Host "`nLaunching Expo ..."
