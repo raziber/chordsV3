@@ -1,6 +1,6 @@
 # To Do List
 
-## testing-refactored.tsx
+## testing.tsx
 
 - ✅ test word only lines
 - ✅ test chords only lines
@@ -16,3 +16,13 @@
 - measure all chars once and save the data somewhere
 - place the scale settings in settings with an example so to see changes live
 - add settings -> scaling menu to each song in the context menu
+- sometimes there are wrapping issues where a word wraps in its container
+
+## songDetailModal.tsx
+
+- sometimes the start of the previous song renderes instead of the start of the current song
+
+## tabResultItem.tsx
+
+- playback should work at all times anywhere
+- cover photos should work at all times anywhere
