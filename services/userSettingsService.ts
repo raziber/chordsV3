@@ -1,8 +1,7 @@
 /**
  * User Settings Service
  *
- * Manages user preferences and settings in Firebase Firestore.
- * Handles scale settings for chord visualization and other user preferences.
+ * Simple service for managing user scale settings in Firebase.
  *
  * Author: Razi Berg
  */
@@ -13,7 +12,6 @@ import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
   serverTimestamp,
 } from "@react-native-firebase/firestore";
 
@@ -35,98 +33,61 @@ const DEFAULT_SCALE_SETTINGS: ScaleSettings = {
   chordScale: 1.0,
 };
 
-// ======================= Service Class =======================
-export class UserSettingsService {
-  private static db = getFirestore();
+// ======================= Service Functions =======================
+const db = getFirestore();
 
-  /**
-   * Gets user settings from Firestore
-   */
-  static async getUserSettings(userId: string): Promise<UserSettings> {
-    try {
-      // Store settings in the user document: /users/{userId}
-      const userRef = doc(this.db, USERS_COLLECTION, userId);
-      const docSnap = await getDoc(userRef);
+/**
+ * Gets user scale settings from Firestore
+ */
+export const getScaleSettings = async (
+  userId: string
+): Promise<ScaleSettings> => {
+  try {
+    const userRef = doc(db, USERS_COLLECTION, userId);
+    const docSnap = await getDoc(userRef);
 
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        if (data && data.settings) {
-          return {
-            scaleSettings:
-              data.settings.scaleSettings || DEFAULT_SCALE_SETTINGS,
-            updatedAt: data.settings.updatedAt?.toDate() || new Date(),
-          };
-        }
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+      if (data?.settings?.scaleSettings) {
+        return data.settings.scaleSettings;
       }
-
-      // Return default settings if no document exists or no settings field
-      return {
-        scaleSettings: DEFAULT_SCALE_SETTINGS,
-        updatedAt: new Date(),
-      };
-    } catch (error) {
-      throw new Error(
-        `getUserSettings failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
     }
+
+    return DEFAULT_SCALE_SETTINGS;
+  } catch (error) {
+    throw new Error(
+      `getScaleSettings failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
   }
+};
 
-  /**
-   * Updates user scale settings in Firestore
-   */
-  static async updateScaleSettings(
-    userId: string,
-    scaleSettings: ScaleSettings
-  ): Promise<void> {
-    try {
-      // Store settings in the user document: /users/{userId}
-      const userRef = doc(this.db, USERS_COLLECTION, userId);
+/**
+ * Updates user scale settings in Firestore
+ */
+export const updateScaleSettings = async (
+  userId: string,
+  scaleSettings: ScaleSettings
+): Promise<void> => {
+  try {
+    const userRef = doc(db, USERS_COLLECTION, userId);
 
-      // Use merge to only update the settings field, not overwrite the entire document
-      await setDoc(
-        userRef,
-        {
-          settings: {
-            scaleSettings,
-            updatedAt: serverTimestamp(),
-          },
+    await setDoc(
+      userRef,
+      {
+        settings: {
+          scaleSettings,
+          updatedAt: serverTimestamp(),
         },
-        { merge: true }
-      );
-    } catch (error) {
-      throw new Error(
-        `updateScaleSettings failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
-    }
+      },
+      { merge: true }
+    );
+  } catch (error) {
+    throw new Error(
+      `updateScaleSettings failed: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
   }
-
-  /**
-   * Gets only scale settings from Firestore
-   */
-  static async getScaleSettings(userId: string): Promise<ScaleSettings> {
-    try {
-      const userSettings = await this.getUserSettings(userId);
-      return userSettings.scaleSettings;
-    } catch (error) {
-      throw new Error(
-        `getScaleSettings failed: ${
-          error instanceof Error ? error.message : String(error)
-        }`
-      );
-    }
-  }
-}
-
-// ======================= Function Exports (for backward compatibility) =======================
-export const getUserSettings =
-  UserSettingsService.getUserSettings.bind(UserSettingsService);
-export const updateScaleSettings =
-  UserSettingsService.updateScaleSettings.bind(UserSettingsService);
-export const getScaleSettings =
-  UserSettingsService.getScaleSettings.bind(UserSettingsService);
-
-export default UserSettingsService;
+};

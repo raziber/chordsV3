@@ -155,11 +155,11 @@ const ChordVisualizer = () => {
   const {
     textScale: scale,
     chordScale,
-    isLoading: scaleSettingsLoading,
+    loading: scaleSettingsLoading,
     error: scaleSettingsError,
     setTextScale: setScale,
     setChordScale,
-  } = useScaleSettings({ userId: user?.id || null });
+  } = useScaleSettings();
 
   // Track if we've already calculated chord positions to prevent double calculation
   const chordPositionsCalculated = useRef(false);
@@ -536,95 +536,98 @@ const ChordVisualizer = () => {
             <Text style={styles.scaleTitle}>📏 Scale Controls</Text>
 
             {scaleSettingsError && (
-              <Text style={styles.errorText}>
-                Settings error: {scaleSettingsError}
-              </Text>
+              <Text style={styles.errorText}>⚠️ {scaleSettingsError}</Text>
             )}
 
             {scaleSettingsLoading ? (
-              <Text style={styles.loadingText}>Loading scale settings...</Text>
+              <Text style={styles.loadingText}>Loading...</Text>
             ) : (
               <>
-                {/* Word Scale Controls */}
                 <View style={styles.scaleControls}>
                   <Text style={styles.scaleLabel}>
-                    Words & Spacing: {scale.toFixed(1)}x
+                    Words & Spacing: {scale.toFixed(2)}x
                   </Text>
                   <Slider
                     style={styles.slider}
-                    minimumValue={0.6}
+                    minimumValue={0.65}
                     maximumValue={2.0}
                     value={scale}
                     onValueChange={setScale}
-                    step={0.1}
+                    step={0.05}
                     minimumTrackTintColor="#3b82f6"
                     maximumTrackTintColor="#374151"
                     thumbTintColor="#ffffff"
                   />
-                  <View style={styles.scaleButtons}>
+                  <View style={styles.presetButtons}>
                     <TouchableOpacity
-                      style={styles.scaleButton}
+                      style={styles.presetButton}
                       onPress={() => setScale(0.8)}
                     >
-                      <Text style={styles.scaleButtonText}>Small</Text>
+                      <Text style={styles.presetButtonText}>0.8x</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={styles.scaleButton}
+                      style={styles.presetButton}
                       onPress={() => setScale(1.0)}
                     >
-                      <Text style={styles.scaleButtonText}>Normal</Text>
+                      <Text style={styles.presetButtonText}>1.0x</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={styles.scaleButton}
-                      onPress={() => setScale(1.4)}
+                      style={styles.presetButton}
+                      onPress={() => setScale(1.2)}
                     >
-                      <Text style={styles.scaleButtonText}>Large</Text>
+                      <Text style={styles.presetButtonText}>1.2x</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.presetButton}
+                      onPress={() => setScale(1.5)}
+                    >
+                      <Text style={styles.presetButtonText}>1.5x</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
 
-                {/* Chord Scale Controls */}
                 <View style={styles.scaleControls}>
                   <Text style={styles.scaleLabel}>
-                    Chords: {chordScale.toFixed(1)}x
+                    Chords: {chordScale.toFixed(2)}x
                   </Text>
                   <Slider
                     style={styles.slider}
-                    minimumValue={0.6}
+                    minimumValue={0.65}
                     maximumValue={2.0}
                     value={chordScale}
                     onValueChange={setChordScale}
-                    step={0.1}
+                    step={0.05}
                     minimumTrackTintColor="#3b82f6"
                     maximumTrackTintColor="#374151"
                     thumbTintColor="#ffffff"
                   />
-                  <View style={styles.scaleButtons}>
+                  <View style={styles.presetButtons}>
                     <TouchableOpacity
-                      style={styles.scaleButton}
+                      style={styles.presetButton}
                       onPress={() => setChordScale(0.8)}
                     >
-                      <Text style={styles.scaleButtonText}>Small</Text>
+                      <Text style={styles.presetButtonText}>0.8x</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={styles.scaleButton}
+                      style={styles.presetButton}
                       onPress={() => setChordScale(1.0)}
                     >
-                      <Text style={styles.scaleButtonText}>Normal</Text>
+                      <Text style={styles.presetButtonText}>1.0x</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={styles.scaleButton}
-                      onPress={() => setChordScale(1.4)}
+                      style={styles.presetButton}
+                      onPress={() => setChordScale(1.2)}
                     >
-                      <Text style={styles.scaleButtonText}>Large</Text>
+                      <Text style={styles.presetButtonText}>1.2x</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.presetButton}
+                      onPress={() => setChordScale(1.5)}
+                    >
+                      <Text style={styles.presetButtonText}>1.5x</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
-
-                <Text style={styles.scaleDescription}>
-                  Control words/spacing and chords independently for optimal
-                  readability.
-                </Text>
               </>
             )}
           </View>
@@ -888,7 +891,7 @@ const styles = StyleSheet.create({
   },
   scaleControls: {
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 16,
   },
   scaleLabel: {
     fontSize: 16,
@@ -896,47 +899,42 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     fontWeight: "600",
   },
-  scaleButtons: {
-    flexDirection: "row",
-    gap: 12,
-    marginTop: 12,
-  },
-  scaleButton: {
-    backgroundColor: "#374151",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: "#4b5563",
-  },
-  scaleButtonText: {
-    color: "#f3f4f6",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  scaleDescription: {
-    fontSize: 12,
-    color: "#9ca3af",
-    textAlign: "center",
-    fontStyle: "italic",
-  },
   slider: {
     width: 200,
     height: 40,
+  },
+  presetButtons: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 8,
+  },
+  presetButton: {
+    backgroundColor: "#374151",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "#4b5563",
+    minWidth: 32,
+  },
+  presetButtonText: {
+    color: "#e5e7eb",
+    fontSize: 11,
+    fontWeight: "500",
+    textAlign: "center",
   },
   errorText: {
     fontSize: 12,
     color: "#ef4444",
     textAlign: "center",
     marginBottom: 8,
-    fontStyle: "italic",
   },
   loadingText: {
     fontSize: 12,
     color: "#9ca3af",
     textAlign: "center",
     marginBottom: 8,
-    fontStyle: "italic",
   },
 });
 

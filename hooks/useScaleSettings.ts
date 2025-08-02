@@ -1,172 +1,114 @@
 /**
- * Scale Settings Hook
- *
- * Manages user scale settings with automatic Firebase persistence and debouncing.
- * Loads settings on mount and saves changes with debounce to prevent excessive writes.
- *
+ * Hook for managing scale settings with Firebase persistence
  * Author: Razi Berg
  */
 
 // ======================= Imports =======================
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { ScaleSettings } from "@/services/userSettingsService";
 import {
-  ScaleSettings,
   getScaleSettings,
   updateScaleSettings,
 } from "@/services/userSettingsService";
 
 // ======================= Types =======================
-interface UseScaleSettingsParams {
-  userId: string | null;
-  debounceMs?: number;
-}
-
 interface UseScaleSettingsReturn {
   textScale: number;
   chordScale: number;
-  isLoading: boolean;
+  loading: boolean;
   error: string | null;
   setTextScale: (scale: number) => void;
   setChordScale: (scale: number) => void;
 }
 
-// ======================= Constants =======================
-const DEFAULT_DEBOUNCE_MS = 1000;
-const DEFAULT_TEXT_SCALE = 1.0;
-const DEFAULT_CHORD_SCALE = 1.0;
-
 // ======================= Hook =======================
-export function useScaleSettings({
-  userId,
-  debounceMs = DEFAULT_DEBOUNCE_MS,
-}: UseScaleSettingsParams): UseScaleSettingsReturn {
-  const [textScale, setTextScaleState] = useState(DEFAULT_TEXT_SCALE);
-  const [chordScale, setChordScaleState] = useState(DEFAULT_CHORD_SCALE);
-  const [isLoading, setIsLoading] = useState(true);
+export const useScaleSettings = (): UseScaleSettingsReturn => {
+  // ======================= State =======================
+  const { user } = useAuth();
+  const [textScale, setTextScaleState] = useState(1.0);
+  const [chordScale, setChordScaleState] = useState(1.0);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Refs for debouncing
-  const textScaleTimeoutRef = useRef<number | null>(null);
-  const chordScaleTimeoutRef = useRef<number | null>(null);
-  const pendingSettingsRef = useRef<ScaleSettings | null>(null);
+  // ======================= Refs =======================
+  const saveTimeoutRef = useRef<number | null>(null);
 
-  // Load settings on mount or when userId changes
+  // ======================= Effects =======================
   useEffect(() => {
     const loadSettings = async () => {
-      if (!userId) {
-        setIsLoading(false);
+      if (!user?.id) {
+        setLoading(false);
         return;
       }
 
       try {
-        setIsLoading(true);
-        setError(null);
-        const settings = await getScaleSettings(userId);
+        const settings = await getScaleSettings(user.id);
         setTextScaleState(settings.textScale);
         setChordScaleState(settings.chordScale);
+        setError(null);
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load settings"
-        );
+        setError("Failed to load scale settings");
       } finally {
-        setIsLoading(false);
+        setLoading(false);
       }
     };
 
     loadSettings();
-  }, [userId]);
+  }, [user?.id]);
 
-  // Debounced save function
-  const saveSettings = useCallback(
-    async (settings: ScaleSettings) => {
-      if (!userId) return;
+  // ======================= Handlers =======================
+  const saveSettings = async (newTextScale: number, newChordScale: number) => {
+    if (!user?.id) return;
 
-      try {
-        await updateScaleSettings(userId, settings);
-        setError(null);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to save settings"
-        );
-      }
-    },
-    [userId]
-  );
-
-  // Text scale setter with debouncing
-  const setTextScale = useCallback(
-    (scale: number) => {
-      setTextScaleState(scale);
-
-      if (!userId) return;
-
-      // Clear existing timeout
-      if (textScaleTimeoutRef.current) {
-        clearTimeout(textScaleTimeoutRef.current);
-      }
-
-      // Update pending settings
-      pendingSettingsRef.current = {
-        textScale: scale,
-        chordScale: chordScale,
+    try {
+      const settings: ScaleSettings = {
+        textScale: newTextScale,
+        chordScale: newChordScale,
       };
+      await updateScaleSettings(user.id, settings);
+      setError(null);
+    } catch (err) {
+      setError("Failed to save scale settings");
+    }
+  };
 
-      // Set new timeout
-      textScaleTimeoutRef.current = setTimeout(() => {
-        if (pendingSettingsRef.current) {
-          saveSettings(pendingSettingsRef.current);
-        }
-      }, debounceMs);
-    },
-    [userId, chordScale, debounceMs, saveSettings]
-  );
+  const debouncedSave = (newTextScale: number, newChordScale: number) => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
 
-  // Chord scale setter with debouncing
-  const setChordScale = useCallback(
-    (scale: number) => {
-      setChordScaleState(scale);
+    saveTimeoutRef.current = setTimeout(() => {
+      saveSettings(newTextScale, newChordScale);
+    }, 1000) as unknown as number;
+  };
 
-      if (!userId) return;
+  const setTextScale = (scale: number) => {
+    setTextScaleState(scale);
+    debouncedSave(scale, chordScale);
+  };
 
-      // Clear existing timeout
-      if (chordScaleTimeoutRef.current) {
-        clearTimeout(chordScaleTimeoutRef.current);
-      }
+  const setChordScale = (scale: number) => {
+    setChordScaleState(scale);
+    debouncedSave(textScale, scale);
+  };
 
-      // Update pending settings
-      pendingSettingsRef.current = {
-        textScale: textScale,
-        chordScale: scale,
-      };
-
-      // Set new timeout
-      chordScaleTimeoutRef.current = setTimeout(() => {
-        if (pendingSettingsRef.current) {
-          saveSettings(pendingSettingsRef.current);
-        }
-      }, debounceMs);
-    },
-    [userId, textScale, debounceMs, saveSettings]
-  );
-
-  // Cleanup timeouts on unmount
+  // ======================= Cleanup =======================
   useEffect(() => {
     return () => {
-      if (textScaleTimeoutRef.current) {
-        clearTimeout(textScaleTimeoutRef.current);
-      }
-      if (chordScaleTimeoutRef.current) {
-        clearTimeout(chordScaleTimeoutRef.current);
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
       }
     };
   }, []);
 
+  // ======================= Return =======================
   return {
     textScale,
     chordScale,
-    isLoading,
+    loading,
     error,
     setTextScale,
     setChordScale,
   };
-}
+};
