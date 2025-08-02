@@ -553,7 +553,7 @@ const ChordVisualizer = () => {
                     maximumValue={2.0}
                     value={scale}
                     onValueChange={setScale}
-                    step={0.05}
+                    step={0.01}
                     minimumTrackTintColor="#3b82f6"
                     maximumTrackTintColor="#374151"
                     thumbTintColor="#ffffff"
@@ -596,7 +596,7 @@ const ChordVisualizer = () => {
                     maximumValue={2.0}
                     value={chordScale}
                     onValueChange={setChordScale}
-                    step={0.05}
+                    step={0.01}
                     minimumTrackTintColor="#3b82f6"
                     maximumTrackTintColor="#374151"
                     thumbTintColor="#ffffff"
