@@ -119,13 +119,10 @@ const ChordVisualizer = () => {
   // ======================= Lyrics Processing =======================
   const trimmedLyrics = originalLyrics.trimEnd();
 
-  // Use all chords directly (no separation needed)
-  const finalLyrics = trimmedLyrics.trim();
-
   // Split lyrics into words while preserving spaces
   const wordsWithSpaces = useMemo(
-    () => splitLyricsIntoWords(finalLyrics),
-    [finalLyrics]
+    () => splitLyricsIntoWords(trimmedLyrics),
+    [trimmedLyrics]
   );
 
   // ======================= State =======================
