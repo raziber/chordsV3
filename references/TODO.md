@@ -12,7 +12,7 @@
 - ✅ make it all a single component
 - ✅ create an interface that is clean and simple for this entire thing
 - ✅ render a few of these one after the other like in a song (for testing)
+- ✅ integrate the new rendering method to the actual app
 - measure all chars once and save the data somewhere
 - place the scale settings in settings with an example so to see changes live
 - add settings -> scaling menu to each song in the context menu
-- integrate the new rendering method to the actual app
