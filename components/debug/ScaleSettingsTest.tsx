@@ -19,11 +19,11 @@ export const ScaleSettingsTest: React.FC = () => {
   const {
     textScale,
     chordScale,
-    isLoading,
+    loading: isLoading,
     error,
     setTextScale,
     setChordScale,
-  } = useScaleSettings({ userId: user?.id || null });
+  } = useScaleSettings();
 
   if (!user) {
     return (
