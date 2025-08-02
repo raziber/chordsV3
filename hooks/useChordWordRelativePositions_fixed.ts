@@ -47,9 +47,6 @@ export function useChordWordRelativePositions(
       );
 
       if (!word) {
-        console.log(
-          `⚠️ Chord "${chordText}" at position ${chordPosition} doesn't match any word`
-        );
         continue;
       }
 

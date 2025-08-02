@@ -4,9 +4,9 @@
  * Based on the chord-lyrics-positioning.html logic.
  * Author: Razi Berg
  */
-import { useMemo, useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
-interface ProcessedGroup {
+export interface ProcessedGroup {
   id: number;
   type: "word only" | "chord only" | "word-chord" | "multi-chord";
   // Word properties (blue box equivalent)
@@ -65,17 +65,27 @@ export function useGroupPositioning(
   preLineChords?: Array<{ text: string; position: number }>,
   overflowChords?: Array<{ text: string; position: number }>
 ): ProcessedGroup[] {
-  const processedGroups = useMemo(() => {
-    if (!analysisComplete || !analysisResult?.groups) return [];
+  const [processedGroups, setProcessedGroups] = useState<ProcessedGroup[]>([]);
 
-    // Debug log the input data
-    console.log(
-      `🔧 useGroupPositioning: Processing ${analysisResult.groups.length} groups`
-    );
-    console.log(
-      `🔧 chordWordRelativePositions available:`,
-      chordWordRelativePositions.length
-    );
+  // Track the last processed state to prevent re-processing with same data
+  const lastProcessedKey = useRef<string>("");
+
+  useEffect(() => {
+    // Create a stable key for the current state
+    const currentKey = `${analysisComplete}-${
+      analysisResult?.groups?.length || 0
+    }-${chordWordRelativePositions.length}-${chordMetricsMap.size}-${
+      wordMetricsMap.size
+    }-${relativeCharMetrics.size}`;
+
+    // Only process if conditions are met and we haven't processed this exact state before
+    if (
+      !analysisComplete ||
+      !analysisResult?.groups ||
+      currentKey === lastProcessedKey.current
+    ) {
+      return;
+    }
 
     // If we have positioned chords but no relative positions yet, skip processing
     const hasPositionedChords = analysisResult.groups.some(
@@ -84,24 +94,19 @@ export function useGroupPositioning(
     );
 
     if (hasPositionedChords && chordWordRelativePositions.length === 0) {
-      console.log(
-        "🔧 Waiting for chord-word relative positions to be calculated..."
-      );
-      return [];
+      return;
     }
 
-    if (chordWordRelativePositions.length > 0) {
-      console.log("🔧 Available chord-word positions:");
-      chordWordRelativePositions.forEach((pos, i) => {
-        console.log(
-          `  ${i}: ${pos.chordText} [${pos.charStart}-${pos.charEnd}] @ ${(
-            pos.positionInWord * 100
-          ).toFixed(1)}%`
-        );
-      });
-    }
+    // Debug log the input data - only log when actually processing
+    console.log(
+      `🔧 useGroupPositioning: Processing ${analysisResult.groups.length} groups`
+    );
+    console.log(
+      `🔧 chordWordRelativePositions available:`,
+      chordWordRelativePositions.length
+    );
 
-    const processedGroups: ProcessedGroup[] = [];
+    const processedGroupsArray: ProcessedGroup[] = [];
     let currentId = 0;
 
     // Combine all chords in original order: pre-line + positioned + overflow
@@ -152,7 +157,7 @@ export function useGroupPositioning(
           },
         };
 
-        processedGroups.push(processed);
+        processedGroupsArray.push(processed);
       }
     });
 
@@ -225,13 +230,6 @@ export function useGroupPositioning(
               // Use corrected relative position: positionInWord is 0-1, multiply by word width
               centerOffset =
                 wordRelativePosition.positionInWord * processed.wordWidth;
-              console.log(
-                `✅ Using corrected position for chord "${chordText}": ${(
-                  wordRelativePosition.positionInWord * 100
-                ).toFixed(1)}% * ${processed.wordWidth.toFixed(
-                  1
-                )}px = ${centerOffset.toFixed(1)}px`
-              );
             } else {
               console.warn(
                 `⚠️ No word-relative position found for chord "${chordText}" in range ${group.start}-${group.end}, using center position`
@@ -284,21 +282,22 @@ export function useGroupPositioning(
           break;
       }
 
-      processedGroups.push(processed);
+      processedGroupsArray.push(processed);
     });
 
-    // No sorting - maintain original order from chordData array
-    return processedGroups;
+    // Sort groups by their start position to ensure proper order
+    const sortedGroups = processedGroupsArray.sort((a, b) => a.start - b.start);
+    setProcessedGroups(sortedGroups);
+
+    // Mark this state as processed
+    lastProcessedKey.current = currentKey;
   }, [
     analysisComplete,
-    analysisResult,
-    chordsToPosition,
-    chordMetricsMap,
-    wordMetricsMap,
-    relativeCharMetrics,
-    chordWordRelativePositions,
-    preLineChords,
-    overflowChords,
+    analysisResult?.groups?.length,
+    chordWordRelativePositions.length,
+    chordMetricsMap.size,
+    wordMetricsMap.size,
+    relativeCharMetrics.size,
   ]);
 
   // Only log when processing is complete for the first time
@@ -332,8 +331,7 @@ export function useGroupPositioning(
     overflowChords?.length,
   ]);
 
-  // Sort groups by their start position to ensure proper order
-  return processedGroups.sort((a, b) => a.start - b.start);
+  return processedGroups;
 }
 
 /**

@@ -52,7 +52,10 @@ import { WordMeasurementComponent } from "@/components/chord-visualizer/WordMeas
 import { useWordMeasurement } from "@/hooks/useWordMeasurement";
 import { useChordLyricsAnalysis } from "@/hooks/useChordLyricsAnalysis";
 import { useChordWordRelativePositions } from "@/hooks/useChordWordRelativePositions";
-import { useGroupPositioning } from "@/hooks/useGroupPositioning";
+import {
+  useGroupPositioning,
+  ProcessedGroup,
+} from "@/hooks/useGroupPositioning";
 import { GroupVisualizationComponent } from "@/components/chord-visualizer/GroupVisualizationComponent";
 
 // ======================= Component =======================
@@ -239,11 +242,12 @@ const ChordVisualizer = () => {
     }
   }, [measurementComplete, chordWordRelativePositions]);
 
-  // Use saved positions if available, otherwise use current calculation
-  const finalChordWordRelativePositions =
-    savedChordWordRelativePositions.length > 0
+  // Use saved positions if available, otherwise use current calculation - memoize to prevent infinite loops
+  const finalChordWordRelativePositions = useMemo(() => {
+    return savedChordWordRelativePositions.length > 0
       ? savedChordWordRelativePositions
       : chordWordRelativePositions;
+  }, [savedChordWordRelativePositions, chordWordRelativePositions]);
 
   // ======================= Group Positioning Hook =======================
   const processedGroups = useGroupPositioning(
@@ -258,28 +262,6 @@ const ChordVisualizer = () => {
     finalChordWordRelativePositions || [],
     [] // No pre-line chords
   );
-
-  // Debug: Log processed groups status
-  useEffect(() => {
-    console.log(`🔧 Processed Groups Status:`, {
-      analysisComplete: analysisResult?.analysisComplete || false,
-      chordData: chordData.length,
-      chordWordRelativePositions: chordWordRelativePositions.length,
-      savedChordWordRelativePositions: savedChordWordRelativePositions.length,
-      finalChordWordRelativePositions: finalChordWordRelativePositions.length,
-      processedGroupsLength: processedGroups.length,
-      conditionMet:
-        (analysisResult?.analysisComplete || false) &&
-        (chordData.length === 0 || finalChordWordRelativePositions.length > 0),
-    });
-  }, [
-    analysisResult?.analysisComplete,
-    chordData.length,
-    chordWordRelativePositions.length,
-    savedChordWordRelativePositions.length,
-    finalChordWordRelativePositions.length,
-    processedGroups.length,
-  ]);
 
   // ======================= Effects =======================
   // Start performance timer
@@ -405,10 +387,10 @@ const ChordVisualizer = () => {
       `Chord-word positions: ${(finalChordWordRelativePositions || []).length}`
     );
 
-    processedGroups.forEach((group, index) => {
+    processedGroups.forEach((group: ProcessedGroup, index: number) => {
       // Find chord-word relative position for this group's chords
       const groupChordPositions = group.chords
-        ?.map((chordText) => {
+        ?.map((chordText: string) => {
           const relativePos = (finalChordWordRelativePositions || []).find(
             (pos: any) => {
               return (
@@ -609,11 +591,11 @@ const ChordVisualizer = () => {
                       .join(", ")}
                   </Text>
                 )}
-                {processedGroups.map((group, index) => {
+                {processedGroups.map((group: ProcessedGroup, index: number) => {
                   // Find chord-word relative position for this group's chords
                   // Match by chord text and character range instead of word index
                   const groupChordPositions = group.chords
-                    ?.map((chordText) => {
+                    ?.map((chordText: string) => {
                       const relativePos = (
                         finalChordWordRelativePositions || []
                       ).find((pos: any) => {
