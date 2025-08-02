@@ -1,5 +1,15 @@
 /**
- * Modal component for displaying detailed song information including lyrics, chords, and metadata
+ * Modal import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { Song, Line } from "@/types/song";
+import { ChordDiagramModal } from "./ChordDiagramModal";
+import { SongDetailHeader } from "./SongDetailHeader";
+import { SongMetadata } from "./SongMetadata";
+import { PreIntroSection } from "./PreIntroSection";
+import { SuggestionsSection } from "./SuggestionsSection";
+import { LyricsWithChords } from "@/components/LyricsWithChords";
+import { useSongDetailModal } from "@/hooks/useSongDetailModal";
+import { convertLineToLyricsWithChords } from "@/utils/songDataTransformationUtils";isplaying detailed song information including lyrics, chords, and metadata
  * Author: Razi Berg
  */
 
@@ -21,14 +31,10 @@ import { SongMetadata } from "./SongMetadata";
 import { PreIntroSection } from "./PreIntroSection";
 import { ChordBar } from "./ChordBar";
 import { SuggestionsSection } from "./SuggestionsSection";
-import LyricsLine from "./LyricsLine";
+import { LyricsWithChords } from "@/components/LyricsWithChords";
 import { useSongDetailModal } from "@/hooks/useSongDetailModal";
-import {
-  LYRICS_FONT_SIZE,
-  LYRICS_TO_CHORD_SPACING,
-  CHORD_PILL_HEIGHT,
-  LYRICS_LINE_HEIGHT,
-} from "@/constants/songDetailConstants";
+import { convertLineToLyricsWithChords } from "@/utils/songDataTransformationUtils";
+import { ROW_VERTICAL_MARGIN } from "@/constants/chordVisualizerConstants";
 
 interface SongDetailModalProps {
   isVisible: boolean;
@@ -79,25 +85,24 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
 
   const renderLine = (line: Line, lineIndex: number, sectionIndex: number) => {
     const lineKey = `section-${sectionIndex}-line-${lineIndex}`;
-
-    if (line.is_bar_line) {
-      return (
-        <View key={lineKey} style={styles.line}>
-          <ChordBar line={line} onChordPress={handleChordClick} />
-        </View>
-      );
-    }
+    const { lyrics, chords } = convertLineToLyricsWithChords(line);
 
     return (
-      <LyricsLine
-        key={lineKey}
-        line={line}
-        lineIndex={lineIndex}
-        sectionIndex={sectionIndex}
-        handleChordClick={handleChordClick}
-        charPositions={charPositions}
-        handleTextLayout={handleTextLayout}
-      />
+      <View key={lineKey} style={styles.line}>
+        <LyricsWithChords
+          lyrics={lyrics}
+          chords={chords}
+          containerStyle={styles.lyricsWithChordsContainer}
+          onChordPress={handleChordClick}
+        />
+
+        {/* Modifiers display */}
+        {line.modifiers?.repeat && (
+          <ThemedText style={styles.modifierText}>
+            x{line.modifiers.repeat}
+          </ThemedText>
+        )}
+      </View>
     );
   };
   return (
@@ -121,7 +126,10 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             ]}
           >
             <ThemedView style={styles.container}>
-              <SongDetailHeader title={currentSong.metadata.title} onClose={onClose} />
+              <SongDetailHeader
+                title={currentSong.metadata.title}
+                onClose={onClose}
+              />
 
               <ScrollView
                 style={styles.content}
@@ -232,13 +240,16 @@ const styles = StyleSheet.create({
   // LINE & TEXT CONTENT STYLES
   // =============================================================================
   line: {
-    marginBottom: -(
-      LYRICS_LINE_HEIGHT -
-      LYRICS_FONT_SIZE -
-      LYRICS_TO_CHORD_SPACING -
-      CHORD_PILL_HEIGHT
-    ),
-    marginTop: 0,
+    marginBottom: ROW_VERTICAL_MARGIN,
     paddingHorizontal: 6,
+  },
+  lyricsWithChordsContainer: {
+    backgroundColor: "transparent",
+  },
+  modifierText: {
+    fontSize: 12,
+    fontFamily: "Inter_18pt-Italic",
+    color: "#666",
+    marginTop: 2,
   },
 });

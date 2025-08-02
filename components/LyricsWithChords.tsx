@@ -3,7 +3,22 @@
  *
  * A simple, drop-in component that displays a line of lyrics with positioned chords above them.
  * Automatically handles text measurement, chord positioning, line wrapping, and scaling.
- * Uses database-persisted scale settings via useScaleSettings hook.
+ * Uses database-per        {((cleanLyrics.trim() &&
+        effectiveWordMeasurementComplete &&
+        relativeCharMetrics.size > 0) ||
+        (!cleanLyrics.trim() &&
+          adjustedChords.length > 0 &&
+          chordMeasurementComplete)) &&
+        processedGroups.length > 0 && (
+          <GroupVisualizationComponent
+            processedGroups={processedGroups}
+            showDebug={false}
+            scale={textScale}
+            chordScale={chordScale}
+            hideContainer={true}
+            onChordPress={onChordPress}
+          />
+        )}ttings via useScaleSettings hook.
  *
  * Author: Razi Berg
  */
@@ -38,6 +53,8 @@ interface LyricsWithChordsProps {
   chords: ChordData[];
   /** Optional container style override */
   containerStyle?: any;
+  /** Optional chord click handler */
+  onChordPress?: (chordName: string) => void;
 }
 
 // ======================= Component =======================
@@ -45,6 +62,7 @@ export function LyricsWithChords({
   lyrics,
   chords,
   containerStyle,
+  onChordPress,
 }: LyricsWithChordsProps) {
   // ======================= Scale Settings =======================
   const {

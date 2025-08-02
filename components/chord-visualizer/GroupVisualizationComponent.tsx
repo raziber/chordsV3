@@ -7,7 +7,7 @@
 
 // ======================= Imports =======================
 import React from "react";
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import {
   CHORD_FONT_SIZE,
   CHORD_FONT_WEIGHT,
@@ -54,6 +54,7 @@ interface GroupVisualizationComponentProps {
   scale?: number; // Scale factor for everything except chords (default: 1.0)
   chordScale?: number; // Scale factor for chords only (default: 1.0)
   hideContainer?: boolean; // Hide the container wrapper and title (default: false)
+  onChordPress?: (chordName: string) => void; // Optional chord click handler
 }
 
 // ======================= Constants =======================
@@ -85,6 +86,7 @@ export function GroupVisualizationComponent({
   scale = 1.0,
   chordScale = 1.0,
   hideContainer = false,
+  onChordPress,
 }: GroupVisualizationComponentProps) {
   // ======================= Layout Calculation =======================
   const [containerWidth, setContainerWidth] = React.useState(0);
@@ -371,21 +373,51 @@ export function GroupVisualizationComponent({
                           },
                         ]}
                       >
-                        <Text
-                          style={[
-                            styles.redBoxText,
-                            {
-                              fontSize: CHORD_FONT_SIZE * chordScale,
-                              fontWeight: CHORD_FONT_WEIGHT,
-                              lineHeight:
-                                CHORD_FONT_SIZE *
-                                chordScale *
-                                TEXT_LINE_HEIGHT_FACTOR,
-                            },
-                          ]}
-                        >
-                          {group.chords[0]}
-                        </Text>
+                        {onChordPress ? (
+                          <TouchableOpacity
+                            onPress={() =>
+                              group.chords?.[0] && onChordPress(group.chords[0])
+                            }
+                            activeOpacity={0.7}
+                            style={{
+                              flex: 1,
+                              justifyContent: "center",
+                              alignItems: "center",
+                            }}
+                          >
+                            <Text
+                              style={[
+                                styles.redBoxText,
+                                {
+                                  fontSize: CHORD_FONT_SIZE * chordScale,
+                                  fontWeight: CHORD_FONT_WEIGHT,
+                                  lineHeight:
+                                    CHORD_FONT_SIZE *
+                                    chordScale *
+                                    TEXT_LINE_HEIGHT_FACTOR,
+                                },
+                              ]}
+                            >
+                              {group.chords?.[0] || "C"}
+                            </Text>
+                          </TouchableOpacity>
+                        ) : (
+                          <Text
+                            style={[
+                              styles.redBoxText,
+                              {
+                                fontSize: CHORD_FONT_SIZE * chordScale,
+                                fontWeight: CHORD_FONT_WEIGHT,
+                                lineHeight:
+                                  CHORD_FONT_SIZE *
+                                  chordScale *
+                                  TEXT_LINE_HEIGHT_FACTOR,
+                              },
+                            ]}
+                          >
+                            {group.chords?.[0] || "C"}
+                          </Text>
+                        )}
                       </View>
                     )}
 
