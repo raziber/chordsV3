@@ -9,9 +9,9 @@
 - ✅ add scaling support
 - ✅ add settings per user
 - ✅ fix line height dynamically
-- make it all a single component
-- create an interface that is clean and simple for this entire thing
-- render a few of these one after the other like in a song (for testing)
+- ✅ make it all a single component
+- ✅ create an interface that is clean and simple for this entire thing
+- ✅ render a few of these one after the other like in a song (for testing)
 - measure all chars once and save the data somewhere
 - place the scale settings in settings with an example so to see changes live
 - add settings -> scaling menu to each song in the context menu
