@@ -1,15 +1,34 @@
 /**
  * Testing Screen - Simple chord visualizer with lyrics (Refactored)
+ *
+ * Components structure:
+ * - ChordMeasurementComponent: Measures all chords directly
+ * - WordMeasurementComponent: Measures lyrics and word positions
+ * - DebugControlsComponent: Debug toggle and timing controls
+ * - GroupVisualizationComponent: Displays chord/word groups with positioning
+ *
+ * Chord Processing Flow:
+ * 1. All chords in chordData are used directly for visualization
+ * 2. Chord-word relative positions are calculated for precise positioning
+ * 3. Groups are processed and visualized with correct positioning
+ *
  * Author: Razi Berg
  */
-import React, { useState, useMemo, useEffect } from "react";
-import { SafeAreaView, StyleSheet, View, Text, ScrollView } from "react-native";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import {
+  SafeAreaView,
+  StyleSheet,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+} from "react-native";
+import Slider from "@react-native-community/slider";
 import {
   CONTENT_HORIZONTAL_PADDING,
   COLORS,
 } from "@/constants/chordVisualizerConstants";
 import {
-  separateChords,
   splitLyricsIntoWords,
   calculateExpectedCharCount,
 } from "../../utils/chordVisualizerUtils";
@@ -20,78 +39,100 @@ import {
   WordMetrics,
   RelativeCharacterMetrics,
   ChordData,
-  PositionedChord,
   LineEndPosition,
 } from "@/types/chordVisualizer.types";
 
 // Import components
 import { ChordMeasurementComponent } from "@/components/chord-visualizer/ChordMeasurementComponent";
-import { LyricsMeasurementComponent } from "@/components/chord-visualizer/LyricsMeasurementComponent";
 import { DebugControlsComponent } from "@/components/chord-visualizer/DebugControlsComponent";
-import { ChordDisplayComponent } from "@/components/chord-visualizer/ChordDisplayComponent";
-import { LyricsDisplayComponent } from "@/components/chord-visualizer/LyricsDisplayComponent";
-import { PreLineChordSequenceComponent } from "@/components/chord-visualizer/PreLineChordSequenceComponent";
+import { LyricsChordDisplay } from "@/components/chord-visualizer/LyricsChordDisplay";
+import { WordMeasurementComponent } from "@/components/chord-visualizer/WordMeasurementComponent";
+import { useWordMeasurement } from "@/hooks/useWordMeasurement";
+import { useChordLyricsAnalysis } from "@/hooks/useChordLyricsAnalysis";
+import { useChordWordRelativePositions } from "@/hooks/useChordWordRelativePositions";
+import {
+  useGroupPositioning,
+  ProcessedGroup,
+} from "@/hooks/useGroupPositioning";
+import { GroupVisualizationComponent } from "@/components/chord-visualizer/GroupVisualizationComponent";
+
+const LEADING_SPACES_COUNT = 20;
 
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Data Setup =======================
-  const PRE_LINE_SPACES = 2;
-  const originalLyrics =
-    "  Wise men say, only fools rush in But I can't help falling in love with you Like a river flows surely to the sea";
-  const chordData: ChordData[] = [
-    // Pre-line chords (before leading whitespace) - unique positions for proper testing
-    // { text: "Am11", position: -2.0 },
-    // { text: "Gsus4", position: -1.5 },
-    // { text: "F#dim7", position: -1.0 },
-    { text: "Cmaj7add9", position: -0.5 },
-    { text: "Bb13", position: 0 },
-    { text: "Dm7add11", position: 0.5 },
-    { text: "Dm7add11", position: 0.5 },
-    { text: "Bb13", position: 0 },
-    { text: "Bb13", position: 0 },
-    { text: "C6/9", position: 1.0 },
-    // Positioned chords (within lyrics)
-    { text: "C", position: 0.5 + PRE_LINE_SPACES },
-    { text: "Em", position: 5.5 + PRE_LINE_SPACES },
-    { text: "Am", position: 9.5 + PRE_LINE_SPACES },
-    { text: "F", position: 19.5 + PRE_LINE_SPACES },
-    { text: "C", position: 25.5 + PRE_LINE_SPACES },
-    { text: "G", position: 30.5 + PRE_LINE_SPACES },
-    { text: "F", position: 37.5 + PRE_LINE_SPACES },
-    { text: "G", position: 39.5 + PRE_LINE_SPACES },
-    { text: "Am", position: 45.5 + PRE_LINE_SPACES },
-    { text: "F", position: 50.5 + PRE_LINE_SPACES },
-    { text: "C", position: 61.5 + PRE_LINE_SPACES },
-    { text: "G", position: 66.5 + PRE_LINE_SPACES },
-    { text: "C", position: 71.5 + PRE_LINE_SPACES },
-    // Overflow chords (after lyrics end)
-    { text: "C#m7b5777777777777", position: 112 + PRE_LINE_SPACES },
-    { text: "Fmaj7#11", position: 113 + PRE_LINE_SPACES },
-    { text: "Bb9sus4", position: 114 + PRE_LINE_SPACES },
-    { text: "Em7add9", position: 115 + PRE_LINE_SPACES },
-    { text: "Am6/9", position: 116 + PRE_LINE_SPACES },
-    { text: "D7alt", position: 117 + PRE_LINE_SPACES },
-  ];
+  const originalLyricsRaw =
+    " ".repeat(LEADING_SPACES_COUNT) +
+    "Love of my life - you've hurt me, You've broken my heart and now you leave me. Love of my life can't you see?";
+
+  // Count leading spaces and remove them - memoized to prevent recalculation on re-renders
+  const { originalLyrics, leadingSpacesCount } = useMemo(() => {
+    const leadingSpacesMatch = originalLyricsRaw.match(/^(\s*)/);
+    const spacesCount = leadingSpacesMatch ? leadingSpacesMatch[1].length : 0;
+    const processedLyrics = originalLyricsRaw.replace(/^\s+/, "");
+
+    // Log the transformation for debugging (only once per lyrics change)
+    if (spacesCount > 0) {
+      console.log(
+        `🔧 Removed ${spacesCount} leading spaces from lyrics and shifted all chord positions by -${spacesCount}`
+      );
+    }
+
+    return {
+      originalLyrics: processedLyrics,
+      leadingSpacesCount: spacesCount,
+    };
+  }, [originalLyricsRaw]);
+
+  // Chord data with positions adjusted for leading spaces - memoized to prevent recalculation
+  const chordData: ChordData[] = useMemo(() => {
+    const chordDataRaw: ChordData[] = [
+      // Intro
+      { text: "D", position: -9.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: -8.0 + LEADING_SPACES_COUNT },
+      { text: "Em", position: -7.0 + LEADING_SPACES_COUNT },
+      { text: "A", position: -6.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: -5.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: -4.0 + LEADING_SPACES_COUNT },
+      { text: "G", position: -3.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: -2.0 + LEADING_SPACES_COUNT },
+      { text: "E", position: -1.0 + LEADING_SPACES_COUNT },
+      // Verse 1
+      { text: "A", position: 0.5 + LEADING_SPACES_COUNT },
+      { text: "F#m", position: 26.5 + LEADING_SPACES_COUNT },
+      { text: "G#m", position: 27.5 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: 42.0 + LEADING_SPACES_COUNT },
+      { text: "E", position: 61.5 + LEADING_SPACES_COUNT },
+      { text: "E7", position: 72.0 + LEADING_SPACES_COUNT },
+      { text: "A", position: 79.5 + LEADING_SPACES_COUNT },
+      { text: "A7", position: 91.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: 105.5 + LEADING_SPACES_COUNT },
+      // Outro
+      { text: "D", position: 120.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: 130.0 + LEADING_SPACES_COUNT },
+      { text: "Em", position: 140.0 + LEADING_SPACES_COUNT },
+      { text: "A", position: 150.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: 160.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: 170.0 + LEADING_SPACES_COUNT },
+      { text: "G", position: 180.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: 190.0 + LEADING_SPACES_COUNT },
+      { text: "E", position: 200.0 + LEADING_SPACES_COUNT },
+    ].sort((a, b) => a.position - b.position); // Ensure chords are sorted by position
+
+    // Shift all chord positions by the number of leading spaces removed
+    return chordDataRaw.map((chord) => ({
+      ...chord,
+      position: chord.position - leadingSpacesCount,
+    }));
+  }, [leadingSpacesCount]);
 
   // ======================= Lyrics Processing =======================
   const trimmedLyrics = originalLyrics.trimEnd();
-  const leadingWhitespaceMatch = originalLyrics.match(/^(\s*)/);
-  const leadingWhitespaceCount = leadingWhitespaceMatch
-    ? leadingWhitespaceMatch[1].length
-    : 0;
 
-  const {
-    preLineChords,
-    positionedChords: chordsToPosition,
-    overflowChords,
-  } = useMemo(() => {
-    return separateChords(chordData, leadingWhitespaceCount, trimmedLyrics);
-  }, [leadingWhitespaceCount, trimmedLyrics.length]);
-
-  const finalLyrics = trimmedLyrics.trim();
+  // Split lyrics into words while preserving spaces
   const wordsWithSpaces = useMemo(
-    () => splitLyricsIntoWords(finalLyrics),
-    [finalLyrics]
+    () => splitLyricsIntoWords(trimmedLyrics),
+    [trimmedLyrics]
   );
 
   // ======================= State =======================
@@ -99,40 +140,154 @@ const ChordVisualizer = () => {
   const [relativeCharMetrics, setRelativeCharMetrics] = useState<
     Map<number, RelativeCharacterMetrics>
   >(new Map());
+  const [charWidthMap, setCharWidthMap] = useState<Map<number, number>>(
+    new Map()
+  ); // Maps charCode to width
   const [measurementComplete, setMeasurementComplete] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
   const [startTime, setStartTime] = useState<number | null>(null);
   const [completionTime, setCompletionTime] = useState<number | null>(null);
+  const [scale, setScale] = useState(1.0); // Scale factor for visualization
+  const [chordScale, setChordScale] = useState(1.0); // Scale factor for chords only
+
+  // Track if we've already calculated chord positions to prevent double calculation
+  const chordPositionsCalculated = useRef(false);
+  const [savedChordWordRelativePositions, setSavedChordWordRelativePositions] =
+    useState<any[]>([]);
 
   // ======================= Hooks =======================
   const {
     chordMetrics,
+    chordMetricsMap,
     chordMeasurementComplete,
-    overflowChordMetrics,
-    overflowChordMeasurementComplete,
     handleChordMeasurement,
-    handleOverflowChordMeasurement,
-  } = useChordMeasurement(preLineChords, overflowChords);
+  } = useChordMeasurement(chordData);
 
   const {
-    screenWidth,
-    availableWidth,
-    preLineChordLines,
-    overflowChordLines,
-    preLineWrappedHeight,
-    overflowWrappedHeight,
-    dynamicFirstLineInset,
-  } = useChordWrapping(
-    preLineChords,
-    overflowChords,
-    chordMetrics,
-    overflowChordMetrics
-  );
+    uniqueWords,
+    wordMeasurementComplete,
+    wordMetricsMap,
+    handleWordMeasurement: handleWordMeasurementFromHook,
+  } = useWordMeasurement(trimmedLyrics);
+
+  const { screenWidth, availableWidth, dynamicFirstLineInset } =
+    useChordWrapping(chordMetrics);
 
   const { lineBreaks, lineCharMetrics } = useLineProcessing(
     wordMetrics,
     relativeCharMetrics,
     dynamicFirstLineInset
+  );
+
+  // ======================= Analysis Hook =======================
+  const analysisResult = useChordLyricsAnalysis(
+    chordMeasurementComplete,
+    wordMeasurementComplete,
+    originalLyrics,
+    chordData,
+    chordMetricsMap, // From useChordMeasurement
+    wordMetricsMap // From useWordMeasurement
+  );
+
+  // ======================= Chord-Word Relative Positions Hook =======================
+  // Convert analysisResult to format expected by useChordWordRelativePositions
+  const wordsWithChords = useMemo(() => {
+    if (!analysisResult?.groups) return [];
+
+    return analysisResult.groups
+      .filter((group) => group.word) // Only groups with words
+      .map((group, index) => ({
+        text: group.word!,
+        wordIndex: index,
+        start: group.start,
+        end: group.end,
+      }));
+  }, [analysisResult]);
+
+  const chordPositions = useMemo(() => {
+    return chordData.map((chord) => ({
+      chordText: chord.text,
+      position: chord.position,
+    }));
+  }, [chordData]);
+
+  // Convert charWidthMap to charWidthsArray format
+  const charWidthsArray = useMemo(() => {
+    if (!charWidthMap || !wordsWithChords.length) return [];
+
+    return wordsWithChords.map((word) => {
+      const charMetrics = [];
+      for (let i = 0; i < word.text.length; i++) {
+        const charCode = word.text.charCodeAt(i);
+        const width = charWidthMap.get(charCode) || 0;
+        charMetrics.push({
+          char: word.text[i],
+          width: width,
+        });
+      }
+      return charMetrics;
+    });
+  }, [charWidthMap, wordsWithChords]);
+
+  const chordWordRelativePositions = useChordWordRelativePositions(
+    // Only run once when measurements are complete and haven't been calculated yet
+    measurementComplete && !chordPositionsCalculated.current
+      ? wordsWithChords
+      : [],
+    measurementComplete && !chordPositionsCalculated.current
+      ? chordPositions
+      : [],
+    measurementComplete && !chordPositionsCalculated.current
+      ? charWidthsArray
+      : [],
+    measurementComplete && !chordPositionsCalculated.current
+      ? wordMetricsMap
+      : undefined
+  );
+
+  // Save the results and mark as calculated once we have results
+  useEffect(() => {
+    if (
+      measurementComplete &&
+      chordWordRelativePositions.length > 0 &&
+      !chordPositionsCalculated.current
+    ) {
+      setSavedChordWordRelativePositions(chordWordRelativePositions);
+      chordPositionsCalculated.current = true;
+      console.log(
+        `🔒 Saved ${chordWordRelativePositions.length} chord-word relative positions`
+      );
+    }
+  }, [measurementComplete, chordWordRelativePositions]);
+
+  // Use saved positions if available, otherwise use current calculation - memoize to prevent infinite loops
+  const finalChordWordRelativePositions = useMemo(() => {
+    return savedChordWordRelativePositions.length > 0
+      ? savedChordWordRelativePositions
+      : chordWordRelativePositions;
+  }, [savedChordWordRelativePositions, chordWordRelativePositions]);
+
+  // ======================= Group Positioning Hook =======================
+  // Check if we need chord-word relative positions (only for word-chord groups)
+  const needsChordWordPositions = useMemo(() => {
+    if (!analysisResult?.groups) return false;
+    return analysisResult.groups.some(
+      (group) =>
+        group.type === "word-chord" && group.chords && group.chords.length > 0
+    );
+  }, [analysisResult?.groups]);
+
+  const processedGroups = useGroupPositioning(
+    // For chord-only groups, we don't need chord-word relative positions
+    (analysisResult?.analysisComplete || false) &&
+      (!needsChordWordPositions || finalChordWordRelativePositions.length > 0),
+    analysisResult,
+    chordData,
+    chordMetricsMap,
+    wordMetricsMap,
+    relativeCharMetrics,
+    finalChordWordRelativePositions || [],
+    [] // No special chord arrays needed
   );
 
   // ======================= Effects =======================
@@ -144,23 +299,16 @@ const ChordVisualizer = () => {
 
   // Track measurement completion
   useEffect(() => {
-    const wordsComplete =
-      wordMetrics.length === wordsWithSpaces.length &&
-      wordMetrics.every((w) => w.x !== undefined);
+    // For GroupVisualization independence, we only need these measurements
     const expectedCharCount = calculateExpectedCharCount(wordsWithSpaces);
     const charsComplete = relativeCharMetrics.size >= expectedCharCount;
-    const linesDetected = lineBreaks.length > 0;
-    const chordsComplete =
-      preLineChords.length === 0 || chordMeasurementComplete;
-    const overflowChordsComplete =
-      overflowChords.length === 0 || overflowChordMeasurementComplete;
+    const chordsComplete = chordData.length === 0 || chordMeasurementComplete;
+    const uniqueWordsComplete = wordMeasurementComplete;
 
     if (
-      wordsComplete &&
       charsComplete &&
-      linesDetected &&
       chordsComplete &&
-      overflowChordsComplete &&
+      uniqueWordsComplete &&
       !measurementComplete
     ) {
       const endTime = performance.now();
@@ -169,29 +317,26 @@ const ChordVisualizer = () => {
       setMeasurementComplete(true);
     }
   }, [
-    wordMetrics,
     relativeCharMetrics,
-    lineBreaks,
     wordsWithSpaces,
     measurementComplete,
     chordMeasurementComplete,
-    overflowChordMeasurementComplete,
-    preLineChords.length,
-    overflowChords.length,
+    wordMeasurementComplete,
+    chordData.length,
     startTime,
   ]);
 
   // ======================= Chord Positioning Logic =======================
-  const positionedChords: PositionedChord[] = useMemo(() => {
+  // REMOVED - This logic is no longer needed since we simplified chord handling
+  /*
+  const positionedChords = useMemo(() => {
     if (lineCharMetrics.length === 0) return [];
-
-    return chordsToPosition.map((chord) => {
+    return chordData.map((chord) => {
       const pos = chord.position;
       const charIndex = Math.floor(pos);
       const charMetric = lineCharMetrics.find(
         (char) => char.charIndex === charIndex
       );
-
       if (charMetric) {
         const fractionInChar = pos % 1;
         return {
@@ -202,7 +347,8 @@ const ChordVisualizer = () => {
       }
       return { text: chord.text, lineIndex: 0, x: 0 };
     });
-  }, [lineCharMetrics, chordsToPosition]);
+  }, [lineCharMetrics, chordData]);
+  */
 
   // Calculate line end positions
   const lineEndPositions: LineEndPosition[] = useMemo(() => {
@@ -220,76 +366,6 @@ const ChordVisualizer = () => {
       return { lineIndex: line.lineIndex, endX: 0 };
     });
   }, [lineCharMetrics, lineBreaks]);
-
-  // Re-wrap overflow chords with correct available width
-  const correctedOverflowChordLines = useMemo(() => {
-    if (overflowChords.length === 0 || lineEndPositions.length === 0) {
-      return overflowChordLines;
-    }
-
-    const lastLineIndex = lineBreaks.length - 1;
-    const lastLineEndPosition = lineEndPositions.find(
-      (pos) => pos.lineIndex === lastLineIndex
-    );
-
-    if (!lastLineEndPosition) {
-      return overflowChordLines;
-    }
-
-    // Calculate available widths
-    const firstLineAvailableWidth = Math.max(
-      0,
-      screenWidth - CONTENT_HORIZONTAL_PADDING - (lastLineEndPosition.endX + 16) // 16 = EXTERNAL_CHORDS_HORIZONTAL_MARGIN
-    );
-    const subsequentLineAvailableWidth =
-      screenWidth - CONTENT_HORIZONTAL_PADDING - 16;
-
-    // Re-wrap overflow chords
-    const correctedLines: any[] = [];
-    let currentLine: any = { chords: [], lineWidth: 0 };
-    let isFirstLine = true;
-
-    overflowChords.forEach((chord, index) => {
-      const chordMetric = overflowChordMetrics.find(
-        (metric) => metric.text === chord.text
-      );
-      if (!chordMetric) return;
-
-      const chordWidth = chordMetric.width;
-      const gapWidth = currentLine.chords.length > 0 ? 8 : 0; // 8 = GAP_BETWEEN_CHORDS
-      const totalWidthNeeded = currentLine.lineWidth + gapWidth + chordWidth;
-      const currentAvailableWidth = isFirstLine
-        ? firstLineAvailableWidth
-        : subsequentLineAvailableWidth;
-
-      if (
-        totalWidthNeeded > currentAvailableWidth &&
-        currentLine.chords.length > 0
-      ) {
-        correctedLines.push(currentLine);
-        currentLine = { chords: [], lineWidth: 0 };
-        isFirstLine = false;
-      }
-
-      const xPosition =
-        currentLine.lineWidth + (currentLine.chords.length > 0 ? 8 : 0);
-      currentLine.chords.push({ chord, xPosition, chordIndex: index });
-      currentLine.lineWidth = xPosition + chordWidth;
-    });
-
-    if (currentLine.chords.length > 0) {
-      correctedLines.push(currentLine);
-    }
-
-    return correctedLines;
-  }, [
-    overflowChords,
-    overflowChordMetrics,
-    lineEndPositions,
-    lineBreaks,
-    screenWidth,
-    overflowChordLines,
-  ]);
 
   // ======================= Handlers =======================
   const handleWordMetrics = (index: number, metrics: WordMetrics) => {
@@ -311,6 +387,121 @@ const ChordVisualizer = () => {
     });
   };
 
+  const handleCharMeasurement = (charCode: number, width: number) => {
+    setCharWidthMap((prev) => {
+      const newMap = new Map(prev);
+      newMap.set(charCode, width);
+      return newMap;
+    });
+  };
+
+  const handleLogGroups = () => {
+    console.log("=== GROUPS LOG ===");
+    console.log(`Total groups: ${processedGroups.length}`);
+    console.log(
+      `Chord-word positions: ${(finalChordWordRelativePositions || []).length}`
+    );
+
+    processedGroups.forEach((group: ProcessedGroup, index: number) => {
+      // Find chord-word relative position for this group's chords
+      const groupChordPositions = group.chords
+        ?.map((chordText: string) => {
+          const relativePos = (finalChordWordRelativePositions || []).find(
+            (pos: any) => {
+              return (
+                pos.chordText === chordText &&
+                pos.charStart === group.start &&
+                pos.charEnd === group.end
+              );
+            }
+          );
+          return relativePos;
+        })
+        .filter(Boolean);
+
+      console.log(`\nGroup #${group.id} [${group.type}]:`);
+      console.log(
+        `  Word: "${group.wordText}" (w:${group.wordWidth.toFixed(
+          1
+        )}, visible:${group.isWordVisible ? "Y" : "N"})`
+      );
+      console.log(`  Range: ${group.start}-${group.end}`);
+      if (group.calculatedPos) {
+        console.log(
+          `  Position: x=${group.calculatedPos.x.toFixed(
+            1
+          )}, y=${group.calculatedPos.y.toFixed(
+            1
+          )}, chordX=${group.calculatedPos.chordX.toFixed(1)}`
+        );
+      } else {
+        console.log(`  Position: not calculated`);
+      }
+
+      if (group.chordInfo && group.chords && group.chords.length > 0) {
+        console.log(
+          `  Chord: "${group.chords[0]}" w:${group.chordInfo.width.toFixed(
+            1
+          )}, offset:${group.chordInfo.centerOffset.toFixed(1)}`
+        );
+
+        if (
+          groupChordPositions &&
+          groupChordPositions.length > 0 &&
+          groupChordPositions[0]
+        ) {
+          console.log(
+            `  Word-relative position: ${(
+              (groupChordPositions[0] as any)?.positionInWord * 100
+            ).toFixed(1)}%`
+          );
+          console.log(
+            `  Char range in word: ${
+              (groupChordPositions[0] as any)?.charStart
+            }-${(groupChordPositions[0] as any)?.charEnd}`
+          );
+        } else {
+          console.log(`  ❌ No relative position data found`);
+        }
+      }
+    });
+
+    console.log("\n=== CHORD-WORD POSITIONS RAW ===");
+    (finalChordWordRelativePositions || []).forEach((pos: any, index: any) => {
+      console.log(
+        `${index}: ${pos.chordText} @word${pos.wordIndex}[${pos.charStart}-${
+          pos.charEnd
+        }] ${(pos.positionInWord * 100).toFixed(1)}%`
+      );
+    });
+
+    console.log("=== END GROUPS LOG ===");
+  };
+
+  // Build relativeCharMetrics from charWidthMap and text when char measurements are available
+  useEffect(() => {
+    if (charWidthMap.size > 0 && trimmedLyrics) {
+      const newCharMetrics = new Map<number, RelativeCharacterMetrics>();
+
+      for (let i = 0; i < trimmedLyrics.length; i++) {
+        const char = trimmedLyrics[i];
+        const charCode = char.charCodeAt(0);
+        const width = charWidthMap.get(charCode);
+
+        if (width !== undefined) {
+          newCharMetrics.set(i, {
+            charIndex: i,
+            wordIndex: -1, // We don't track word index in this approach
+            relativeX: 0, // We don't need this for useGroupPositioning
+            width: width,
+          });
+        }
+      }
+
+      setRelativeCharMetrics(newCharMetrics);
+    }
+  }, [charWidthMap, trimmedLyrics]);
+
   // ======================= Render =======================
   return (
     <SafeAreaView style={styles.container}>
@@ -329,56 +520,233 @@ const ChordVisualizer = () => {
             onToggleDebug={setShowDebug}
           />
 
+          {/* Scale Controls */}
+          <View style={styles.scaleControlsContainer}>
+            <Text style={styles.scaleTitle}>📏 Scale Controls</Text>
+
+            {/* Word Scale Controls */}
+            <View style={styles.scaleControls}>
+              <Text style={styles.scaleLabel}>
+                Words & Spacing: {scale.toFixed(1)}x
+              </Text>
+              <Slider
+                style={styles.slider}
+                minimumValue={0.6}
+                maximumValue={2.0}
+                value={scale}
+                onValueChange={setScale}
+                step={0.1}
+                minimumTrackTintColor="#3b82f6"
+                maximumTrackTintColor="#374151"
+                thumbTintColor="#ffffff"
+              />
+              <View style={styles.scaleButtons}>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setScale(0.8)}
+                >
+                  <Text style={styles.scaleButtonText}>Small</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setScale(1.0)}
+                >
+                  <Text style={styles.scaleButtonText}>Normal</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setScale(1.4)}
+                >
+                  <Text style={styles.scaleButtonText}>Large</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Chord Scale Controls */}
+            <View style={styles.scaleControls}>
+              <Text style={styles.scaleLabel}>
+                Chords: {chordScale.toFixed(1)}x
+              </Text>
+              <Slider
+                style={styles.slider}
+                minimumValue={0.6}
+                maximumValue={2.0}
+                value={chordScale}
+                onValueChange={setChordScale}
+                step={0.1}
+                minimumTrackTintColor="#3b82f6"
+                maximumTrackTintColor="#374151"
+                thumbTintColor="#ffffff"
+              />
+              <View style={styles.scaleButtons}>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setChordScale(0.8)}
+                >
+                  <Text style={styles.scaleButtonText}>Small</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setChordScale(1.0)}
+                >
+                  <Text style={styles.scaleButtonText}>Normal</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setChordScale(1.4)}
+                >
+                  <Text style={styles.scaleButtonText}>Large</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <Text style={styles.scaleDescription}>
+              Control words/spacing and chords independently for optimal
+              readability.
+            </Text>
+          </View>
+
+          {/* Log Groups Button */}
+          {showDebug && processedGroups.length > 0 && (
+            <View style={styles.logButtonContainer}>
+              <TouchableOpacity
+                style={styles.logButton}
+                onPress={handleLogGroups}
+              >
+                <Text style={styles.logButtonText}>
+                  📊 Log Groups to Console
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
           <View style={styles.visualization}>
+            {/* Chord Measurement */}
             <ChordMeasurementComponent
-              preLineChords={preLineChords}
-              overflowChords={overflowChords}
+              chords={chordData}
               showDebug={showDebug}
               onChordMeasurement={handleChordMeasurement}
-              onOverflowChordMeasurement={handleOverflowChordMeasurement}
             />
 
-            <LyricsMeasurementComponent
-              wordsWithSpaces={wordsWithSpaces}
-              dynamicFirstLineInset={dynamicFirstLineInset}
+            {/* Lyrics Measurement */}
+            <WordMeasurementComponent
+              text={trimmedLyrics}
               showDebug={showDebug}
-              onWordMetrics={handleWordMetrics}
-              onCharMetrics={handleCharMetrics}
+              onWordMeasurement={handleWordMeasurementFromHook} // Use the hook's handler
+              onCharMeasurement={handleCharMeasurement}
+              measuredCharWidths={charWidthMap}
+              measuredWordWidths={wordMetricsMap}
             />
 
-            {measurementComplete && (
-              <View style={styles.displayContainer}>
-                <ChordDisplayComponent
-                  lineBreaks={lineBreaks}
-                  positionedChords={positionedChords}
-                  preLineChordLines={preLineChordLines}
-                  correctedOverflowChordLines={correctedOverflowChordLines}
-                  lineEndPositions={lineEndPositions}
-                  chordMetrics={chordMetrics}
-                  overflowChordMetrics={overflowChordMetrics}
-                  screenWidth={screenWidth}
-                  showDebug={showDebug}
-                  availableWidth={availableWidth}
-                />
+            {/* Display Components */}
+            {/* Wait for chord and word measurements needed for group processing */}
+            {wordMeasurementComplete &&
+              (relativeCharMetrics.size > 0 || trimmedLyrics.length === 0) &&
+              processedGroups.length > 0 && (
+                <View style={styles.displayContainer}>
+                  {/* Group Visualization */}
+                  <GroupVisualizationComponent
+                    processedGroups={processedGroups}
+                    showDebug={showDebug}
+                    containerWidth={availableWidth}
+                    scale={scale}
+                    chordScale={chordScale}
+                  />
+                </View>
+              )}
 
-                <LyricsDisplayComponent
-                  lineBreaks={lineBreaks}
-                  wordsWithSpaces={wordsWithSpaces}
-                  dynamicFirstLineInset={dynamicFirstLineInset}
-                  preLineChordLines={preLineChordLines}
-                  correctedOverflowChordLines={correctedOverflowChordLines}
-                  positionedChords={positionedChords}
-                  lineCharMetrics={lineCharMetrics}
-                  leadingWhitespaceCount={leadingWhitespaceCount}
-                  showDebug={showDebug}
-                />
+            {/* Debug: Show Processed Groups */}
+            {showDebug && processedGroups.length > 0 && (
+              <View style={styles.debugSection}>
+                <Text style={styles.debugTitle}>
+                  🔧 Processed Groups ({processedGroups.length})
+                </Text>
+                {/* Debug: Show chord-word relative positions data */}
+                {(finalChordWordRelativePositions || []).length > 0 && (
+                  <Text
+                    style={[
+                      styles.debugText,
+                      { color: "#10b981", marginBottom: 8 },
+                    ]}
+                  >
+                    📍 Chord-Word Positions:{" "}
+                    {(finalChordWordRelativePositions || [])
+                      .map(
+                        (p: any) =>
+                          `${p.chordText}@word${p.wordIndex}[${p.charStart}-${
+                            p.charEnd
+                          }](${(p.positionInWord * 100).toFixed(1)}%)`
+                      )
+                      .join(", ")}
+                  </Text>
+                )}
+                {processedGroups.map((group: ProcessedGroup, index: number) => {
+                  // Find chord-word relative position for this group's chords
+                  // Match by chord text and character range instead of word index
+                  const groupChordPositions = group.chords
+                    ?.map((chordText: string) => {
+                      const relativePos = (
+                        finalChordWordRelativePositions || []
+                      ).find((pos: any) => {
+                        // Match by chord text and check if chord position falls within group's character range
+                        return (
+                          pos.chordText === chordText &&
+                          pos.charStart === group.start &&
+                          pos.charEnd === group.end
+                        );
+                      });
+                      return relativePos;
+                    })
+                    .filter(Boolean);
+
+                  return (
+                    <View key={group.id} style={styles.debugItem}>
+                      <Text style={styles.debugText}>
+                        #{group.id} [{group.type}] Word: "{group.wordText}" (w:
+                        {group.wordWidth.toFixed(1)}, visible:
+                        {group.isWordVisible ? "Y" : "N"}) Range: {group.start}-
+                        {group.end}
+                        {group.chordInfo &&
+                          group.chords &&
+                          group.chords.length > 0 && (
+                            <Text style={styles.debugChord}>
+                              {" "}
+                              Chord: "{group.chords[0]}" w:
+                              {group.chordInfo.width.toFixed(1)}, offset:
+                              {group.chordInfo.centerOffset.toFixed(1)}
+                              {groupChordPositions &&
+                                groupChordPositions.length > 0 &&
+                                groupChordPositions[0] && (
+                                  <Text style={styles.debugWordPos}>
+                                    {" "}
+                                    | Word-rel:{" "}
+                                    {(
+                                      (groupChordPositions[0] as any)
+                                        ?.positionInWord * 100
+                                    ).toFixed(1)}
+                                    %
+                                  </Text>
+                                )}
+                              {(!groupChordPositions ||
+                                groupChordPositions.length === 0) && (
+                                <Text
+                                  style={[
+                                    styles.debugWordPos,
+                                    { color: "#ef4444" },
+                                  ]}
+                                >
+                                  {" "}
+                                  | No rel-pos found
+                                </Text>
+                              )}
+                            </Text>
+                          )}
+                      </Text>
+                    </View>
+                  );
+                })}
               </View>
             )}
-
-            <PreLineChordSequenceComponent
-              preLineChords={preLineChords}
-              showDebug={showDebug}
-            />
           </View>
         </View>
       </ScrollView>
@@ -426,6 +794,112 @@ const styles = StyleSheet.create({
     position: "relative",
     borderColor: "#eeff00ff",
     borderWidth: 0,
+  },
+  debugSection: {
+    marginTop: 16,
+    padding: 12,
+    backgroundColor: "#1f2937",
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#374151",
+  },
+  debugTitle: {
+    fontSize: 14,
+    fontWeight: "bold",
+    color: "#f59e0b",
+    marginBottom: 8,
+  },
+  debugItem: {
+    marginVertical: 2,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    backgroundColor: "#111827",
+    borderRadius: 4,
+  },
+  debugText: {
+    fontSize: 11,
+    color: "#e5e7eb",
+    fontFamily: "monospace",
+  },
+  debugChord: {
+    color: "#ef4444",
+    fontWeight: "500",
+  },
+  debugWordPos: {
+    color: "#10b981",
+    fontWeight: "500",
+  },
+  logButtonContainer: {
+    marginTop: 16,
+    marginBottom: 8,
+    alignItems: "center",
+  },
+  logButton: {
+    backgroundColor: "#059669",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#047857",
+  },
+  logButtonText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  scaleControlsContainer: {
+    marginTop: 16,
+    marginBottom: 8,
+    padding: 16,
+    backgroundColor: "#1f2937",
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#374151",
+  },
+  scaleTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#f59e0b",
+    marginBottom: 12,
+    textAlign: "center",
+  },
+  scaleControls: {
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  scaleLabel: {
+    fontSize: 16,
+    color: "#f3f4f6",
+    marginBottom: 8,
+    fontWeight: "600",
+  },
+  scaleButtons: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+  },
+  scaleButton: {
+    backgroundColor: "#374151",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#4b5563",
+  },
+  scaleButtonText: {
+    color: "#f3f4f6",
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  scaleDescription: {
+    fontSize: 12,
+    color: "#9ca3af",
+    textAlign: "center",
+    fontStyle: "italic",
+  },
+  slider: {
+    width: 200,
+    height: 40,
   },
 });
 
