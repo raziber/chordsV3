@@ -26,6 +26,7 @@ export const LINE_TOP_PADDING =
 export const LINE_DETECTION_THRESHOLD = 5; // pixels
 export const CONTENT_HORIZONTAL_PADDING = 16; // matches marginLeft/marginRight in visualization style
 export const CHORD_LINE_VERTICAL_SPACING = 2; // vertical gap between wrapped chord lines
+export const ROW_VERTICAL_MARGIN = 8; // vertical margin between rows in group visualization
 
 // ======================= Color Constants =======================
 export const COLORS = {

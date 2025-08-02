@@ -13,6 +13,7 @@ import {
   CHORD_FONT_WEIGHT,
   LYRICS_FONT_SIZE,
   LYRICS_FONT_WEIGHT,
+  ROW_VERTICAL_MARGIN,
 } from "@/constants/chordVisualizerConstants";
 
 // ======================= Types =======================
@@ -52,13 +53,13 @@ interface GroupVisualizationComponentProps {
   showDebug: boolean;
   scale?: number; // Scale factor for everything except chords (default: 1.0)
   chordScale?: number; // Scale factor for chords only (default: 1.0)
+  hideContainer?: boolean; // Hide the container wrapper and title (default: false)
 }
 
 // ======================= Constants =======================
 // Basic layout constants
 const VERTICAL_SPACING = 2;
 const CHORD_BOX_HORIZONTAL_MARGIN = 4; // Margin only for chord boxes to prevent overlapping
-const ROW_VERTICAL_MARGIN = 8;
 const MIN_BOX_WIDTH = 20; // Minimum width for readability
 const CHORD_BOX_PADDING_VERTICAL = 2; // Small padding for visual appeal
 const CONTAINER_PADDING = 4; // Container padding - should match styles.container.padding
@@ -83,6 +84,7 @@ export function GroupVisualizationComponent({
   showDebug,
   scale = 1.0,
   chordScale = 1.0,
+  hideContainer = false,
 }: GroupVisualizationComponentProps) {
   // ======================= Layout Calculation =======================
   const [containerWidth, setContainerWidth] = React.useState(0);
@@ -270,10 +272,15 @@ export function GroupVisualizationComponent({
   }
 
   return (
-    <View style={styles.container} onLayout={handleLayout}>
-      <Text style={styles.title}>
-        📊 Group Visualization ({processedGroups.length} groups)
-      </Text>
+    <View
+      style={hideContainer ? undefined : styles.container}
+      onLayout={handleLayout}
+    >
+      {!hideContainer && (
+        <Text style={styles.title}>
+          📊 Group Visualization ({processedGroups.length} groups)
+        </Text>
+      )}
 
       {containerWidth > 0 && (
         <View style={styles.visualizationContainer}>
