@@ -192,9 +192,10 @@ export const useChordLyricsAnalysis = (
   const [hasLogged, setHasLogged] = useState(false);
   useEffect(() => {
     if (analysisResult?.analysisComplete && !hasLogged) {
-      console.log(
-        `🔍 Analysis: ${analysisResult.groups.length} groups, ${analysisResult.chordsAnalyzed} chords analyzed`
-      );
+      // Uncomment the line below for debugging chord analysis
+      // console.log(
+      //   `🔍 Analysis: ${analysisResult.groups.length} groups, ${analysisResult.chordsAnalyzed} chords analyzed`
+      // );
       setHasLogged(true);
     }
   }, [

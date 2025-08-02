@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   StyleSheet,
@@ -13,14 +13,14 @@ import {
   Dimensions,
   NativeSyntheticEvent,
   NativeScrollEvent,
-} from 'react-native';
+} from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { TabResultItem } from "@/components/search/TabResultItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { Song } from "@/types/song";
 import { TabResult } from "@/types/search";
-import { getCachedSongSuggestions } from '@/services/songSuggestionsService';
-import { getArtistTopSongs } from '@/services/artistSongsService';
+import { getCachedSongSuggestions } from "@/services/songSuggestionsService";
+import { getArtistTopSongs } from "@/services/artistSongsService";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import DatabaseService from "@/services/databaseService";
@@ -49,7 +49,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set());
   const [activePage, setActivePage] = useState(0);
-  const pageWidth = Dimensions.get('window').width - 16;
+  const pageWidth = Dimensions.get("window").width - 16;
 
   // Song options modal state
   const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
@@ -271,11 +271,11 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
       try {
         const results = await getArtistTopSongs(
           song.metadata.artist,
-          SUGGESTIONS_LIMIT,
+          SUGGESTIONS_LIMIT
         );
         setArtistSongs(results);
       } catch (err) {
-        console.error('Error fetching artist songs:', err);
+        console.error("Error fetching artist songs:", err);
       }
     };
 
@@ -351,7 +351,9 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
       <FlatList
         data={artistSongs}
         renderItem={renderSuggestionItem}
-        keyExtractor={(item) => `artist-song-${item.id || item.song_id}`}
+        keyExtractor={(item, index) =>
+          `artist-song-${item.id || item.song_id || "unknown"}-${index}`
+        }
         showsVerticalScrollIndicator={false}
         scrollEnabled={false}
       />
@@ -382,7 +384,9 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
             <View style={styles.suggestionsContainer}>{renderContent()}</View>
           </View>
           <View style={{ width: pageWidth }}>
-            <View style={styles.suggestionsContainer}>{renderArtistContent()}</View>
+            <View style={styles.suggestionsContainer}>
+              {renderArtistContent()}
+            </View>
           </View>
         </ScrollView>
       </View>
@@ -453,21 +457,21 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   pagination: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
     marginBottom: 8,
   },
   dot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#555',
+    backgroundColor: "#555",
     marginHorizontal: 4,
   },
   activeDot: {
-    backgroundColor: '#00eeFF',
+    backgroundColor: "#00eeFF",
   },
   pager: {
-    width: '100%',
+    width: "100%",
   },
 });
