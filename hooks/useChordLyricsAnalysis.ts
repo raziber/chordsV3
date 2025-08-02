@@ -66,57 +66,72 @@ export const useChordLyricsAnalysis = (
       chords?: string[];
     }> = [];
 
-    let charIndex = 0;
-    let wordIdx = 0;
-    while (charIndex < trimmedLyrics.length) {
-      // Check if we're at the start of a word
-      const word = wordBoundaries[wordIdx];
-      if (word && charIndex === word.start) {
-        // Check for chords in this word
-        let chordsInWord: string[] = [];
-        for (let i = word.start; i <= word.end; i++) {
-          if (chordPositionsMap.has(i)) {
-            chordsInWord = chordsInWord.concat(chordPositionsMap.get(i));
-          }
-        }
-        if (chordsInWord.length === 0) {
-          groups.push({
-            type: "word only",
-            start: word.start,
-            end: word.end,
-            word: word.text,
-          });
-        } else if (chordsInWord.length === 1) {
-          groups.push({
-            type: "word-chord",
-            start: word.start,
-            end: word.end,
-            word: word.text,
-            chords: chordsInWord,
-          });
-        } else {
-          groups.push({
-            type: "multi-chord",
-            start: word.start,
-            end: word.end,
-            word: word.text,
-            chords: chordsInWord,
-          });
-        }
-        charIndex = word.end + 1;
-        wordIdx++;
-        continue;
-      }
-      // If not in a word, check for chord only
-      if (chordPositionsMap.has(charIndex)) {
+    // Handle chord-only scenario when there are no lyrics
+    if (trimmedLyrics.length === 0 && chordsToPosition.length > 0) {
+      // Create chord-only groups for all chords when there are no lyrics
+      chordsToPosition.forEach((chord) => {
+        const chordIndex = Math.floor(chord.position);
         groups.push({
           type: "chord only",
-          start: charIndex,
-          end: charIndex,
-          chords: chordPositionsMap.get(charIndex),
+          start: chordIndex,
+          end: chordIndex,
+          chords: [chord.text],
         });
+      });
+    } else {
+      // Original logic for when there are lyrics
+      let charIndex = 0;
+      let wordIdx = 0;
+      while (charIndex < trimmedLyrics.length) {
+        // Check if we're at the start of a word
+        const word = wordBoundaries[wordIdx];
+        if (word && charIndex === word.start) {
+          // Check for chords in this word
+          let chordsInWord: string[] = [];
+          for (let i = word.start; i <= word.end; i++) {
+            if (chordPositionsMap.has(i)) {
+              chordsInWord = chordsInWord.concat(chordPositionsMap.get(i));
+            }
+          }
+          if (chordsInWord.length === 0) {
+            groups.push({
+              type: "word only",
+              start: word.start,
+              end: word.end,
+              word: word.text,
+            });
+          } else if (chordsInWord.length === 1) {
+            groups.push({
+              type: "word-chord",
+              start: word.start,
+              end: word.end,
+              word: word.text,
+              chords: chordsInWord,
+            });
+          } else {
+            groups.push({
+              type: "multi-chord",
+              start: word.start,
+              end: word.end,
+              word: word.text,
+              chords: chordsInWord,
+            });
+          }
+          charIndex = word.end + 1;
+          wordIdx++;
+          continue;
+        }
+        // If not in a word, check for chord only
+        if (chordPositionsMap.has(charIndex)) {
+          groups.push({
+            type: "chord only",
+            start: charIndex,
+            end: charIndex,
+            chords: chordPositionsMap.get(charIndex),
+          });
+        }
+        charIndex++;
       }
-      charIndex++;
     }
 
     // Count chords analyzed

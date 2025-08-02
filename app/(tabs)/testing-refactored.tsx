@@ -256,10 +256,21 @@ const ChordVisualizer = () => {
   }, [savedChordWordRelativePositions, chordWordRelativePositions]);
 
   // ======================= Group Positioning Hook =======================
+  // Check if we need chord-word relative positions (only for word-chord groups)
+  const needsChordWordPositions = useMemo(() => {
+    if (!analysisResult?.groups) return false;
+    return analysisResult.groups.some(
+      (group) =>
+        (group.type === "word-chord" || group.type === "multi-chord") &&
+        group.chords &&
+        group.chords.length > 0
+    );
+  }, [analysisResult?.groups]);
+
   const processedGroups = useGroupPositioning(
-    // Only run when both analysis is complete AND we have chord-word positions (or no chords to position)
+    // For chord-only groups, we don't need chord-word relative positions
     (analysisResult?.analysisComplete || false) &&
-      (chordData.length === 0 || finalChordWordRelativePositions.length > 0),
+      (!needsChordWordPositions || finalChordWordRelativePositions.length > 0),
     analysisResult,
     chordData,
     chordMetricsMap,
@@ -534,7 +545,7 @@ const ChordVisualizer = () => {
             {/* Display Components */}
             {/* Wait for chord and word measurements needed for group processing */}
             {wordMeasurementComplete &&
-              relativeCharMetrics.size > 0 &&
+              (relativeCharMetrics.size > 0 || trimmedLyrics.length === 0) &&
               processedGroups.length > 0 && (
                 <View style={styles.displayContainer}>
                   {/* Group Visualization */}

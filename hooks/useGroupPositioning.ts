@@ -98,15 +98,6 @@ export function useGroupPositioning(
       return;
     }
 
-    // Debug log the input data - only log when actually processing
-    console.log(
-      `🔧 useGroupPositioning: Processing ${analysisResult.groups.length} groups`
-    );
-    console.log(
-      `🔧 chordWordRelativePositions available:`,
-      chordWordRelativePositions.length
-    );
-
     const processedGroupsArray: ProcessedGroup[] = [];
     let currentId = 0;
 
@@ -234,12 +225,6 @@ export function useGroupPositioning(
               console.warn(
                 `⚠️ No word-relative position found for chord "${chordText}" in range ${group.start}-${group.end}, using center position`
               );
-              console.log(
-                `   Available positions:`,
-                chordWordRelativePositions
-                  .map((p) => `${p.chordText}[${p.charStart}-${p.charEnd}]`)
-                  .join(", ")
-              );
             }
 
             processed.chordInfo = {
@@ -313,13 +298,6 @@ export function useGroupPositioning(
         ...chordsToPosition,
         ...(overflowChords || []),
       ];
-      console.log(
-        `🔧 Processing ${allChords.length} chords: ${
-          preLineChords?.length || 0
-        } pre-line, ${chordsToPosition.length} positioned, ${
-          overflowChords?.length || 0
-        } overflow`
-      );
       setHasLoggedProcessing(true);
     }
   }, [
