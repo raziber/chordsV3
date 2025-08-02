@@ -60,6 +60,8 @@ interface GroupVisualizationComponentProps {
   processedGroups: ProcessedGroup[];
   showDebug: boolean;
   containerWidth?: number;
+  scale?: number; // Scale factor for everything except chords (default: 1.0)
+  chordScale?: number; // Scale factor for chords only (default: 1.0)
 }
 
 // ======================= Constants =======================
@@ -74,19 +76,30 @@ export function GroupVisualizationComponent({
   processedGroups,
   showDebug,
   containerWidth = 350,
+  scale = 1.0,
+  chordScale = 1.0,
 }: GroupVisualizationComponentProps) {
   // ======================= Layout Calculation =======================
   const layoutData = React.useMemo(() => {
     if (processedGroups.length === 0) return { groups: [], totalHeight: 0 };
 
+    // Apply scale to spacing and dimensions (but not chords)
+    const scaledVerticalSpacing = VERTICAL_SPACING * scale;
+    const scaledRedBoxMargin = RED_BOX_MARGIN * scale;
+    const scaledRowMargin = ROW_MARGIN * scale;
+    const scaledMinBoxWidth = MIN_BOX_WIDTH * scale;
+    const scaledRedBoxPaddingVertical = RED_BOX_PADDING_VERTICAL * scale;
+
     // Use a more generous width for layout calculations since we're using full available width
     const effectiveWidth = Math.max(containerWidth, 300); // Minimum reasonable width
 
     // Estimate heights based on font sizes plus padding
-    const estimatedRedHeight = CHORD_FONT_SIZE + RED_BOX_PADDING_VERTICAL * 2;
-    const estimatedBlueHeight = LYRICS_FONT_SIZE + RED_BOX_PADDING_VERTICAL * 2;
+    const estimatedRedHeight =
+      CHORD_FONT_SIZE * chordScale + scaledRedBoxPaddingVertical * 2;
+    const estimatedBlueHeight =
+      LYRICS_FONT_SIZE * scale + scaledRedBoxPaddingVertical * 2;
     const totalRowHeight =
-      estimatedRedHeight + VERTICAL_SPACING + estimatedBlueHeight;
+      estimatedRedHeight + scaledVerticalSpacing + estimatedBlueHeight;
 
     let currentX = 0;
     let currentY = 0;
@@ -94,11 +107,15 @@ export function GroupVisualizationComponent({
 
     const positionedGroups = processedGroups.map((group) => {
       // Use actual measured widths - these come from the measurement components
-      const blueWidth = Math.max(group.wordWidth, MIN_BOX_WIDTH); // Ensure minimum readable width
+      // Apply scale to word widths and chord scale to chord widths
+      const blueWidth = Math.max(group.wordWidth * scale, scaledMinBoxWidth); // Ensure minimum readable width
       const redWidth = group.chordInfo?.width
-        ? Math.max(group.chordInfo.width, MIN_BOX_WIDTH)
+        ? Math.max(
+            group.chordInfo.width * chordScale,
+            MIN_BOX_WIDTH * chordScale
+          ) // Chords now scale with chordScale
         : 0;
-      const redOffset = group.chordInfo?.centerOffset || 0;
+      const redOffset = (group.chordInfo?.centerOffset || 0) * scale; // Scale the offset though
 
       let blueX_tentative = currentX;
       let finalBlueX = blueX_tentative;
@@ -108,7 +125,7 @@ export function GroupVisualizationComponent({
       if (group.chordInfo && group.chords && group.chords.length > 0) {
         // Has red box
         let redX_ideal = blueX_tentative + redOffset - redWidth / 2;
-        const minRedX = Math.max(0, lastRedBoxEndOnLine + RED_BOX_MARGIN);
+        const minRedX = Math.max(0, lastRedBoxEndOnLine + scaledRedBoxMargin);
         const shift = Math.max(0, minRedX - redX_ideal);
         finalBlueX = blueX_tentative + shift;
         finalRedX = redX_ideal + shift;
@@ -123,14 +140,14 @@ export function GroupVisualizationComponent({
 
       // Check if we need to wrap to next line
       if (groupEndPosition > effectiveWidth && finalBlueX > 0) {
-        currentY += totalRowHeight + ROW_MARGIN;
+        currentY += totalRowHeight + scaledRowMargin;
         currentX = 0;
         lastRedBoxEndOnLine = -Infinity;
         finalBlueX = currentX;
 
         if (group.chordInfo && group.chords && group.chords.length > 0) {
           let redX_ideal = finalBlueX + redOffset - redWidth / 2;
-          const minRedX = Math.max(0, lastRedBoxEndOnLine + RED_BOX_MARGIN);
+          const minRedX = Math.max(0, lastRedBoxEndOnLine + scaledRedBoxMargin);
           const shift = Math.max(0, minRedX - redX_ideal);
           finalBlueX = finalBlueX + shift;
           finalRedX = redX_ideal + shift;
@@ -163,8 +180,13 @@ export function GroupVisualizationComponent({
 
     const totalHeight = currentY + totalRowHeight;
 
-    return { groups: positionedGroups, totalHeight };
-  }, [processedGroups, containerWidth]);
+    return {
+      groups: positionedGroups,
+      totalHeight,
+      scaledVerticalSpacing,
+      scaledRedBoxPaddingVertical,
+    };
+  }, [processedGroups, containerWidth, scale, chordScale]);
 
   // ======================= Render =======================
   if (processedGroups.length === 0) {
@@ -197,8 +219,9 @@ export function GroupVisualizationComponent({
                     left: group.x,
                     top:
                       group.y +
-                      (CHORD_FONT_SIZE + RED_BOX_PADDING_VERTICAL * 2) +
-                      VERTICAL_SPACING,
+                      (CHORD_FONT_SIZE * chordScale +
+                        RED_BOX_PADDING_VERTICAL * 2) +
+                      (layoutData.scaledVerticalSpacing || VERTICAL_SPACING),
                     width: group.blueWidth,
                     // height will be determined by content + padding
                   },
@@ -208,7 +231,7 @@ export function GroupVisualizationComponent({
                   style={[
                     styles.blueBoxText,
                     {
-                      fontSize: LYRICS_FONT_SIZE,
+                      fontSize: LYRICS_FONT_SIZE * scale, // Scale lyrics font size
                       fontWeight: LYRICS_FONT_WEIGHT,
                     },
                   ]}
@@ -229,6 +252,9 @@ export function GroupVisualizationComponent({
                     left: group.redX,
                     top: group.y,
                     width: group.redWidth,
+                    paddingVertical:
+                      layoutData.scaledRedBoxPaddingVertical ||
+                      RED_BOX_PADDING_VERTICAL,
                     // height will be determined by content + padding
                   },
                 ]}
@@ -237,7 +263,7 @@ export function GroupVisualizationComponent({
                   style={[
                     styles.redBoxText,
                     {
-                      fontSize: CHORD_FONT_SIZE,
+                      fontSize: CHORD_FONT_SIZE * chordScale, // Chords now scale with chordScale
                       fontWeight: CHORD_FONT_WEIGHT,
                     },
                   ]}
@@ -259,10 +285,13 @@ export function GroupVisualizationComponent({
                       left: group.redX + group.redWidth / 2 - 0.5, // Center of red box minus half line width
                       top: group.y - 5, // Start slightly above red box
                       height:
-                        CHORD_FONT_SIZE +
+                        CHORD_FONT_SIZE * chordScale +
                         RED_BOX_PADDING_VERTICAL * 2 +
-                        VERTICAL_SPACING +
-                        (LYRICS_FONT_SIZE + RED_BOX_PADDING_VERTICAL * 2) +
+                        (layoutData.scaledVerticalSpacing || VERTICAL_SPACING) +
+                        (LYRICS_FONT_SIZE * scale +
+                          (layoutData.scaledRedBoxPaddingVertical ||
+                            RED_BOX_PADDING_VERTICAL) *
+                            2) +
                         10, // Span both boxes plus extra
                     },
                   ]}
@@ -277,7 +306,8 @@ export function GroupVisualizationComponent({
         <Text style={styles.debugText}>
           Container: Full width × {layoutData.totalHeight}px | Groups:{" "}
           {layoutData.groups.length} | Layout: Dynamic heights based on font
-          sizes, Gap={VERTICAL_SPACING}px
+          sizes, Gap={layoutData.scaledVerticalSpacing || VERTICAL_SPACING}px |
+          Scale: {scale.toFixed(1)}x | Chord Scale: {chordScale.toFixed(1)}x
         </Text>
         <Text style={styles.debugText}>
           Sample widths:{" "}

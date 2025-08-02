@@ -431,3 +431,59 @@ Component tests are located in `components/__tests__/` and follow these patterns
 - Behavior testing for interactive components
 - Accessibility testing
 - Performance testing for complex components
+
+---
+
+<details>
+<summary><h2 id="chord-visualizer-components">Chord Visualizer Components</h2></summary>
+
+### GroupVisualizationComponent
+
+Visual representation of processed chord-lyric groups with dynamic scaling support.
+
+**File:** `components/chord-visualizer/GroupVisualizationComponent.tsx`
+
+**Props:**
+
+```typescript
+interface GroupVisualizationComponentProps {
+  processedGroups: ProcessedGroup[];
+  showDebug: boolean;
+  containerWidth?: number;
+  scale?: number; // Scale factor for everything except chords (default: 1.0)
+  chordScale?: number; // Scale factor for chords only (default: 1.0)
+}
+```
+
+**Features:**
+
+- **Dynamic Scaling**: Scale words, spacing, and margins independently from chords
+- **Independent Chord Scaling**: Scale chords separately for optimal readability
+- **Layout Calculation**: Smart positioning with overflow handling and line wrapping
+- **Debug Mode**: Visual debugging with measurements and positioning info
+- **Responsive**: Adapts to container width changes
+
+**Scale Behavior:**
+
+- **Words Scale (`scale`)**: Word font size, word widths, spacing, margins, padding
+- **Chords Scale (`chordScale`)**: Chord font size, chord box widths
+- **Range**: Typically 0.6x to 2.0x for optimal readability
+- **Independent Control**: Adjust words and chords separately for perfect balance
+
+**Usage Example:**
+
+```tsx
+<GroupVisualizationComponent
+  processedGroups={processedGroups}
+  showDebug={true}
+  containerWidth={350}
+  scale={1.2} // 20% larger words and spacing
+  chordScale={0.9} // 10% smaller chords
+/>
+```
+
+**Example Implementation:**
+
+See `examples/ScalableVisualizationExample.tsx` for a complete implementation with scale controls.
+
+</details>

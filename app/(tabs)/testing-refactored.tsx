@@ -57,6 +57,87 @@ import { GroupVisualizationComponent } from "@/components/chord-visualizer/Group
 
 const LEADING_SPACES_COUNT = 20;
 
+// ======================= Simple Slider Component =======================
+interface SimpleSliderProps {
+  value: number;
+  minimumValue: number;
+  maximumValue: number;
+  onValueChange: (value: number) => void;
+  step?: number;
+}
+
+const SimpleSlider: React.FC<SimpleSliderProps> = ({
+  value,
+  minimumValue,
+  maximumValue,
+  onValueChange,
+  step = 0.1,
+}) => {
+  const sliderWidth = 200;
+  const normalizedValue =
+    (value - minimumValue) / (maximumValue - minimumValue);
+  const thumbPosition = normalizedValue * sliderWidth;
+
+  const handlePress = (event: any) => {
+    const { locationX } = event.nativeEvent;
+    const newNormalizedValue = Math.max(
+      0,
+      Math.min(1, locationX / sliderWidth)
+    );
+    const newValue =
+      minimumValue + newNormalizedValue * (maximumValue - minimumValue);
+    const steppedValue = Math.round(newValue / step) * step;
+    onValueChange(Math.max(minimumValue, Math.min(maximumValue, steppedValue)));
+  };
+
+  return (
+    <View style={sliderStyles.container}>
+      <TouchableOpacity
+        style={[sliderStyles.track, { width: sliderWidth }]}
+        onPress={handlePress}
+        activeOpacity={1}
+      >
+        <View style={sliderStyles.trackFill} />
+        <View
+          style={[
+            sliderStyles.thumb,
+            { left: thumbPosition - 10 }, // Offset by half thumb width
+          ]}
+        />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const sliderStyles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    paddingVertical: 10,
+  },
+  track: {
+    height: 4,
+    backgroundColor: "#374151",
+    borderRadius: 2,
+    justifyContent: "center",
+  },
+  trackFill: {
+    height: 4,
+    backgroundColor: "#3b82f6",
+    borderRadius: 2,
+    position: "absolute",
+  },
+  thumb: {
+    width: 20,
+    height: 20,
+    backgroundColor: "#ffffff",
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: "#3b82f6",
+    position: "absolute",
+    top: -8,
+  },
+});
+
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Data Setup =======================
@@ -146,6 +227,8 @@ const ChordVisualizer = () => {
   const [showDebug, setShowDebug] = useState(false);
   const [startTime, setStartTime] = useState<number | null>(null);
   const [completionTime, setCompletionTime] = useState<number | null>(null);
+  const [scale, setScale] = useState(1.0); // Scale factor for visualization
+  const [chordScale, setChordScale] = useState(1.0); // Scale factor for chords only
 
   // Track if we've already calculated chord positions to prevent double calculation
   const chordPositionsCalculated = useRef(false);
@@ -517,6 +600,84 @@ const ChordVisualizer = () => {
             onToggleDebug={setShowDebug}
           />
 
+          {/* Scale Controls */}
+          <View style={styles.scaleControlsContainer}>
+            <Text style={styles.scaleTitle}>📏 Scale Controls</Text>
+
+            {/* Word Scale Controls */}
+            <View style={styles.scaleControls}>
+              <Text style={styles.scaleLabel}>
+                Words & Spacing: {scale.toFixed(1)}x
+              </Text>
+              <SimpleSlider
+                value={scale}
+                minimumValue={0.6}
+                maximumValue={2.0}
+                onValueChange={setScale}
+                step={0.1}
+              />
+              <View style={styles.scaleButtons}>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setScale(0.8)}
+                >
+                  <Text style={styles.scaleButtonText}>Small</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setScale(1.0)}
+                >
+                  <Text style={styles.scaleButtonText}>Normal</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setScale(1.4)}
+                >
+                  <Text style={styles.scaleButtonText}>Large</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Chord Scale Controls */}
+            <View style={styles.scaleControls}>
+              <Text style={styles.scaleLabel}>
+                Chords: {chordScale.toFixed(1)}x
+              </Text>
+              <SimpleSlider
+                value={chordScale}
+                minimumValue={0.6}
+                maximumValue={2.0}
+                onValueChange={setChordScale}
+                step={0.1}
+              />
+              <View style={styles.scaleButtons}>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setChordScale(0.8)}
+                >
+                  <Text style={styles.scaleButtonText}>Small</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setChordScale(1.0)}
+                >
+                  <Text style={styles.scaleButtonText}>Normal</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.scaleButton}
+                  onPress={() => setChordScale(1.4)}
+                >
+                  <Text style={styles.scaleButtonText}>Large</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <Text style={styles.scaleDescription}>
+              Control words/spacing and chords independently for optimal
+              readability.
+            </Text>
+          </View>
+
           {/* Log Groups Button */}
           {showDebug && processedGroups.length > 0 && (
             <View style={styles.logButtonContainer}>
@@ -560,6 +721,8 @@ const ChordVisualizer = () => {
                     processedGroups={processedGroups}
                     showDebug={showDebug}
                     containerWidth={availableWidth}
+                    scale={scale}
+                    chordScale={chordScale}
                   />
                 </View>
               )}
@@ -755,6 +918,56 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "600",
+  },
+  scaleControlsContainer: {
+    marginTop: 16,
+    marginBottom: 8,
+    padding: 16,
+    backgroundColor: "#1f2937",
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#374151",
+  },
+  scaleTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    color: "#f59e0b",
+    marginBottom: 12,
+    textAlign: "center",
+  },
+  scaleControls: {
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  scaleLabel: {
+    fontSize: 16,
+    color: "#f3f4f6",
+    marginBottom: 8,
+    fontWeight: "600",
+  },
+  scaleButtons: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+  },
+  scaleButton: {
+    backgroundColor: "#374151",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: "#4b5563",
+  },
+  scaleButtonText: {
+    color: "#f3f4f6",
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  scaleDescription: {
+    fontSize: 12,
+    color: "#9ca3af",
+    textAlign: "center",
+    fontStyle: "italic",
   },
 });
 
