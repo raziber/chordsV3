@@ -39,7 +39,6 @@ export function LeadingSpaceTest() {
     <GroupVisualizationComponent
       processedGroups={mockProcessedGroups}
       showDebug={true}
-      containerWidth={350}
     />
   );
 }

@@ -117,7 +117,6 @@ export function ScalableVisualizationExample() {
       <GroupVisualizationComponent
         processedGroups={sampleGroups}
         showDebug={true}
-        containerWidth={350}
         scale={scale}
         chordScale={chordScale}
       />
