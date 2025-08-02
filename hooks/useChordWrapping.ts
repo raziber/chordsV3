@@ -28,12 +28,7 @@ interface ChordMetrics {
   height: number;
 }
 
-export const useChordWrapping = (
-  preLineChords: ChordData[],
-  overflowChords: ChordData[],
-  chordMetrics: ChordMetrics[],
-  overflowChordMetrics: ChordMetrics[]
-) => {
+export const useChordWrapping = (chordMetrics: ChordMetrics[]) => {
   const [screenWidth, setScreenWidth] = useState(
     Dimensions.get("window").width
   );
@@ -47,72 +42,19 @@ export const useChordWrapping = (
     return () => subscription?.remove();
   }, []);
 
-  // Calculate available width for chords
+  // Calculate available width for lyrics
   const availableWidth = useMemo(() => {
-    // For pre-line chords: they start at EXTERNAL_CHORDS_HORIZONTAL_MARGIN from the content edge
-    // So available width = content width - external margin (they don't need margin on the right)
-    // Content width = screen width - content padding (left + right)
+    // For simplified mode, we just calculate content width minus padding
     const contentWidth = screenWidth - CONTENT_HORIZONTAL_PADDING * 2;
-    const calculated = contentWidth - EXTERNAL_CHORDS_HORIZONTAL_MARGIN;
-
-    return calculated;
+    return contentWidth;
   }, [screenWidth]);
 
-  // Wrap pre-line chords
-  const preLineChordLines = useMemo(() => {
-    return wrapChords(
-      preLineChords,
-      chordMetrics,
-      availableWidth,
-      GAP_BETWEEN_CHORDS
-    );
-  }, [preLineChords, chordMetrics, availableWidth]);
-
-  // Wrap overflow chords
-  const overflowChordLines = useMemo(() => {
-    return wrapChords(
-      overflowChords,
-      overflowChordMetrics,
-      availableWidth,
-      GAP_BETWEEN_CHORDS
-    );
-  }, [overflowChords, overflowChordMetrics, availableWidth]);
-
-  // Calculate heights for wrapped chord sections
-  const preLineWrappedHeight = useMemo(() => {
-    return calculateWrappedChordsHeight(
-      preLineChordLines,
-      CHORD_CONTAINER_HEIGHT,
-      CHORD_LINE_VERTICAL_SPACING
-    );
-  }, [preLineChordLines]);
-
-  const overflowWrappedHeight = useMemo(() => {
-    return calculateWrappedChordsHeight(
-      overflowChordLines,
-      CHORD_CONTAINER_HEIGHT,
-      CHORD_LINE_VERTICAL_SPACING
-    );
-  }, [overflowChordLines]);
-
-  // Calculate dynamic first line inset based on the last line of pre-line chords (closest to lyrics)
-  const dynamicFirstLineInset = useMemo(() => {
-    if (preLineChordLines.length === 0) return 0;
-
-    // Get the last line (closest to lyrics) - this has the highest index
-    const lastLine = preLineChordLines[preLineChordLines.length - 1];
-    const lastLineWidth = lastLine.lineWidth;
-
-    return lastLineWidth + PRE_LINE_CHORDS_TO_LYRICS_GAP;
-  }, [preLineChordLines]);
+  // For simplified mode, no dynamic inset needed
+  const dynamicFirstLineInset = 0;
 
   return {
     screenWidth,
     availableWidth,
-    preLineChordLines,
-    overflowChordLines,
-    preLineWrappedHeight,
-    overflowWrappedHeight,
     dynamicFirstLineInset,
   };
 };

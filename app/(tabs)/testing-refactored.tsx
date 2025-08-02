@@ -8,7 +8,7 @@
  * - GroupVisualizationComponent: Displays chord/word groups with positioning
  *
  * Chord Processing Flow:
- * 1. All chords in chordData are treated as positioned chords (no separation)
+ * 1. All chords in chordData are used directly for visualization
  * 2. Chord-word relative positions are calculated for precise positioning
  * 3. Groups are processed and visualized with correct positioning
  *
@@ -38,16 +38,13 @@ import {
   WordMetrics,
   RelativeCharacterMetrics,
   ChordData,
-  PositionedChord,
   LineEndPosition,
 } from "@/types/chordVisualizer.types";
 
 // Import components
 import { ChordMeasurementComponent } from "@/components/chord-visualizer/ChordMeasurementComponent";
-import { LyricsMeasurementComponent } from "@/components/chord-visualizer/LyricsMeasurementComponent";
 import { DebugControlsComponent } from "@/components/chord-visualizer/DebugControlsComponent";
 import { LyricsChordDisplay } from "@/components/chord-visualizer/LyricsChordDisplay";
-import { PreLineChordSequenceComponent } from "@/components/chord-visualizer/PreLineChordSequenceComponent";
 import { WordMeasurementComponent } from "@/components/chord-visualizer/WordMeasurementComponent";
 import { useWordMeasurement } from "@/hooks/useWordMeasurement";
 import { useChordLyricsAnalysis } from "@/hooks/useChordLyricsAnalysis";
@@ -61,7 +58,6 @@ import { GroupVisualizationComponent } from "@/components/chord-visualizer/Group
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Data Setup =======================
-  const PRE_LINE_SPACES = 2;
   const originalLyrics =
     "Love of my life - you've hurt me, You've broken my heart and now you leave me. Love of my life can't you see?";
   const chordData: ChordData[] = [
@@ -135,10 +131,8 @@ const ChordVisualizer = () => {
     chordMetrics,
     chordMetricsMap,
     chordMeasurementComplete,
-    positionedChordMetrics,
-    positionedChordMeasurementComplete,
     handleChordMeasurement,
-  } = useChordMeasurement([], chordData, []); // Only positioned chords
+  } = useChordMeasurement(chordData);
 
   const {
     uniqueWords,
@@ -148,12 +142,7 @@ const ChordVisualizer = () => {
   } = useWordMeasurement(trimmedLyrics);
 
   const { screenWidth, availableWidth, dynamicFirstLineInset } =
-    useChordWrapping(
-      [], // No pre-line chords
-      [], // No overflow chords
-      chordMetrics,
-      [] // No overflow chord metrics
-    );
+    useChordWrapping(chordMetrics);
 
   const { lineBreaks, lineCharMetrics } = useLineProcessing(
     wordMetrics,
@@ -260,7 +249,7 @@ const ChordVisualizer = () => {
     wordMetricsMap,
     relativeCharMetrics,
     finalChordWordRelativePositions || [],
-    [] // No pre-line chords
+    [] // No special chord arrays needed
   );
 
   // ======================= Effects =======================
@@ -275,13 +264,12 @@ const ChordVisualizer = () => {
     // For GroupVisualization independence, we only need these measurements
     const expectedCharCount = calculateExpectedCharCount(wordsWithSpaces);
     const charsComplete = relativeCharMetrics.size >= expectedCharCount;
-    const positionedChordsComplete =
-      chordData.length === 0 || positionedChordMeasurementComplete;
+    const chordsComplete = chordData.length === 0 || chordMeasurementComplete;
     const uniqueWordsComplete = wordMeasurementComplete;
 
     if (
       charsComplete &&
-      positionedChordsComplete &&
+      chordsComplete &&
       uniqueWordsComplete &&
       !measurementComplete
     ) {
@@ -294,35 +282,23 @@ const ChordVisualizer = () => {
     relativeCharMetrics,
     wordsWithSpaces,
     measurementComplete,
-    positionedChordMeasurementComplete,
+    chordMeasurementComplete,
     wordMeasurementComplete,
     chordData.length,
     startTime,
   ]);
 
   // ======================= Chord Positioning Logic =======================
-  /**
-   * Calculates the positions of chords based on character metrics
-   * This uses the character metrics to determine the x position of each chord
-   * relative to the lyrics, ensuring proper alignment with the text.
-   * This is done right after line metrics are available and just before rendering
-   * the lyrics display component.
-   *
-   * @param chordsToPosition - The chords that need to be positioned based on lyrics.
-   * @param lineCharMetrics - The character metrics for each line of lyrics.
-   *
-   * @returns An array of positioned chords with their calculated x positions.
-   */
-  const positionedChords: PositionedChord[] = useMemo(() => {
+  // REMOVED - This logic is no longer needed since we simplified chord handling
+  /*
+  const positionedChords = useMemo(() => {
     if (lineCharMetrics.length === 0) return [];
-
     return chordData.map((chord) => {
       const pos = chord.position;
       const charIndex = Math.floor(pos);
       const charMetric = lineCharMetrics.find(
         (char) => char.charIndex === charIndex
       );
-
       if (charMetric) {
         const fractionInChar = pos % 1;
         return {
@@ -334,6 +310,7 @@ const ChordVisualizer = () => {
       return { text: chord.text, lineIndex: 0, x: 0 };
     });
   }, [lineCharMetrics, chordData]);
+  */
 
   // Calculate line end positions
   const lineEndPositions: LineEndPosition[] = useMemo(() => {
@@ -522,9 +499,7 @@ const ChordVisualizer = () => {
           <View style={styles.visualization}>
             {/* Chord Measurement */}
             <ChordMeasurementComponent
-              preLineChords={[]}
-              positionedChords={chordData}
-              overflowChords={[]}
+              chords={chordData}
               showDebug={showDebug}
               onChordMeasurement={handleChordMeasurement}
             />
@@ -538,18 +513,6 @@ const ChordVisualizer = () => {
               measuredCharWidths={charWidthMap}
               measuredWordWidths={wordMetricsMap}
             />
-
-            {/* COMMENTED OUT - Testing independence from LyricsMeasurementComponent */}
-            {/*
-            <LyricsMeasurementComponent
-              wordsWithSpaces={wordsWithSpaces}
-              dynamicFirstLineInset={dynamicFirstLineInset}
-              availableWidth={availableWidth}
-              showDebug={showDebug}
-              onWordMetrics={handleWordMetrics}
-              onCharMetrics={handleCharMetrics}
-            />
-            */}
 
             {/* Display Components */}
             {/* Wait for chord and word measurements needed for group processing */}

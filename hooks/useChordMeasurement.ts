@@ -16,21 +16,17 @@ interface ChordData {
   position: number;
 }
 
-export const useChordMeasurement = (
-  preLineChords: ChordData[],
-  positionedChords: ChordData[],
-  overflowChords: ChordData[]
-) => {
+export const useChordMeasurement = (chords: ChordData[]) => {
   const [chordMetrics, setChordMetrics] = useState<Map<string, ChordMetrics>>(
     new Map()
   );
   const [chordMeasurementComplete, setChordMeasurementComplete] =
     useState(false);
 
-  // Get unique chord texts from all chord arrays
+  // Get unique chord texts from chord array
   const uniqueChords = useMemo(() => {
-    return getUniqueChordTexts(preLineChords, positionedChords, overflowChords);
-  }, [preLineChords, positionedChords, overflowChords]);
+    return getUniqueChordTexts([], chords, []);
+  }, [chords]);
 
   // Auto-complete chord measurement if no chords
   useEffect(() => {
@@ -63,38 +59,20 @@ export const useChordMeasurement = (
     });
   };
 
-  // Helper functions to get metrics for specific chord categories
-  const getPreLineChordMetrics = useMemo(() => {
-    return preLineChords
+  // Helper function to get metrics for all chords
+  const getAllChordMetrics = useMemo(() => {
+    return chords
       .map((chord) => chordMetrics.get(chord.text))
       .filter(Boolean) as ChordMetrics[];
-  }, [preLineChords, chordMetrics]);
-
-  const getPositionedChordMetrics = useMemo(() => {
-    return positionedChords
-      .map((chord) => chordMetrics.get(chord.text))
-      .filter(Boolean) as ChordMetrics[];
-  }, [positionedChords, chordMetrics]);
-
-  const getOverflowChordMetrics = useMemo(() => {
-    return overflowChords
-      .map((chord) => chordMetrics.get(chord.text))
-      .filter(Boolean) as ChordMetrics[];
-  }, [overflowChords, chordMetrics]);
+  }, [chords, chordMetrics]);
 
   return {
     // Main metrics map
     chordMetricsMap: chordMetrics,
     chordMeasurementComplete,
 
-    // Legacy compatibility - specific metrics arrays for each category
-    chordMetrics: getPreLineChordMetrics,
-    positionedChordMetrics: getPositionedChordMetrics,
-    overflowChordMetrics: getOverflowChordMetrics,
-
-    // Legacy compatibility - completion flags
-    positionedChordMeasurementComplete: chordMeasurementComplete,
-    overflowChordMeasurementComplete: chordMeasurementComplete,
+    // All chord metrics array
+    chordMetrics: getAllChordMetrics,
 
     // Handler
     handleChordMeasurement,

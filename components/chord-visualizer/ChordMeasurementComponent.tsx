@@ -1,10 +1,10 @@
 /**
  * ChordMeasurementComponent - Handles measurement of unique chord dimensions
  *
- * This component takes all chords (pre-line, positioned, and overflow),
- * extracts unique chord texts, and measures their dimensions in a single location.
- * It renders unique chords in a hidden view and measures their layout
- * when the view is rendered, providing callbacks for measurement completion.
+ * This component takes all chords, extracts unique chord texts, and measures their
+ * dimensions in a single location. It renders unique chords in a hidden view and
+ * measures their layout when the view is rendered, providing callbacks for
+ * measurement completion.
  *
  * Author: Razi Berg
  */
@@ -24,9 +24,7 @@ import { getUniqueChordTexts } from "@/utils/chordVisualizerUtils";
 
 // ======================= Types =======================
 interface ChordMeasurementComponentProps {
-  preLineChords: ChordData[];
-  positionedChords: ChordData[];
-  overflowChords: ChordData[];
+  chords: ChordData[];
   showDebug: boolean;
   onChordMeasurement: (
     chordText: string,
@@ -37,9 +35,7 @@ interface ChordMeasurementComponentProps {
 
 // ======================= Component =======================
 export function ChordMeasurementComponent({
-  preLineChords,
-  positionedChords,
-  overflowChords,
+  chords,
   showDebug,
   onChordMeasurement,
 }: ChordMeasurementComponentProps) {
@@ -47,10 +43,10 @@ export function ChordMeasurementComponent({
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
 
   // ======================= Logic =======================
-  // Get unique chord texts from all chord arrays
+  // Get unique chord texts from chord array
   const uniqueChords = useMemo(() => {
-    return getUniqueChordTexts(preLineChords, positionedChords, overflowChords);
-  }, [preLineChords, positionedChords, overflowChords]);
+    return getUniqueChordTexts([], chords, []);
+  }, [chords]);
 
   // ======================= Render =======================
   return (
