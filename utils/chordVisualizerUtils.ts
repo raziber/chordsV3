@@ -276,3 +276,14 @@ export const getUniqueWordsFromText = (text: string): string[] => {
   const uniqueTexts = Array.from(new Set(wordsWithSpaces));
   return uniqueTexts;
 };
+
+/**
+ * Checks if a chord position falls within a word's character range
+ */
+export const isChordWithinWordRange = (
+  chordPosition: number,
+  wordStart: number,
+  wordEnd: number
+): boolean => {
+  return chordPosition >= wordStart && chordPosition < wordEnd + 1;
+};

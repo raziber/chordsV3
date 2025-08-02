@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { isChordWithinWordRange } from "@/utils/chordVisualizerUtils";
 
 interface WordWithChords {
   text: string;
@@ -52,8 +53,8 @@ export function useChordWordRelativePositions(
     const results: RelativePosition[] = [];
 
     for (const { chordText, position: chordPosition } of chordPositions) {
-      const word = wordsWithChords.find(
-        (w) => chordPosition >= w.start && chordPosition <= w.end
+      const word = wordsWithChords.find((w) =>
+        isChordWithinWordRange(chordPosition, w.start, w.end)
       );
 
       if (!word) {

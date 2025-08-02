@@ -73,7 +73,7 @@ const ChordVisualizer = () => {
     { text: "E", position: -1.0 },
     // Verse 1
     { text: "A", position: 0.5 },
-    { text: "F#m", position: 26.5 },
+    { text: "F#m", position: 24.5 },
     { text: "Bm", position: 42.0 },
     { text: "E", position: 61.5 },
     { text: "E7", position: 72.0 },

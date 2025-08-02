@@ -5,6 +5,7 @@
  * Author: Razi Berg
  */
 import { useState, useEffect, useRef } from "react";
+import { isChordWithinWordRange } from "@/utils/chordVisualizerUtils";
 
 export interface ProcessedGroup {
   id: number;
@@ -125,8 +126,7 @@ export function useGroupPositioning(
           const chord = chordsToPosition.find(
             (c) =>
               c.text === chordText &&
-              c.position >= group.start &&
-              c.position <= group.end
+              isChordWithinWordRange(c.position, group.start, group.end)
           );
           if (chord) {
             analysisGroupChords.add(chord);
