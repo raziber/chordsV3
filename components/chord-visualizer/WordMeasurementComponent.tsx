@@ -43,7 +43,12 @@ export function WordMeasurementComponent({
   // ======================= Logic =======================
   // Get unique words from text
   const uniqueTexts = useMemo(() => {
-    return getUniqueWordsFromText(text);
+    const words = getUniqueWordsFromText(text);
+    // Always ensure " -" is included for measurement
+    if (!words.includes(" -")) {
+      words.push(" -");
+    }
+    return words;
   }, [text]);
 
   // Get unique characters from text for measurement
@@ -52,6 +57,8 @@ export function WordMeasurementComponent({
     for (const char of text) {
       chars.add(char);
     }
+    // Always ensure '-' character is included for measurement
+    chars.add("-");
     return Array.from(chars);
   }, [text]);
 

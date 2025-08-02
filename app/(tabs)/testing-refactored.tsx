@@ -92,6 +92,7 @@ const ChordVisualizer = () => {
     // Verse 1
     { text: "A", position: 0.5 + LEADING_SPACES_COUNT },
     { text: "F#m", position: 26.5 + LEADING_SPACES_COUNT },
+    { text: "G#m", position: 27.5 + LEADING_SPACES_COUNT },
     { text: "Bm", position: 42.0 + LEADING_SPACES_COUNT },
     { text: "E", position: 61.5 + LEADING_SPACES_COUNT },
     { text: "E7", position: 72.0 + LEADING_SPACES_COUNT },
