@@ -110,10 +110,15 @@ export function LyricsWithChords({
     handleWordMeasurement,
   } = useWordMeasurement(cleanLyrics);
 
+  // For chord-only lines, we don't need word measurement
+  const effectiveWordMeasurementComplete = cleanLyrics.trim()
+    ? wordMeasurementComplete
+    : true;
+
   // ======================= Analysis Hook =======================
   const analysisResult = useChordLyricsAnalysis(
     chordMeasurementComplete,
-    wordMeasurementComplete,
+    effectiveWordMeasurementComplete,
     cleanLyrics,
     adjustedChords,
     chordMetricsMap,
@@ -189,11 +194,16 @@ export function LyricsWithChords({
   // ======================= Effects =======================
   // Track measurement completion
   useEffect(() => {
-    const expectedCharCount = calculateExpectedCharCount(wordsWithSpaces);
-    const charsComplete = relativeCharMetrics.size >= expectedCharCount;
+    const hasLyrics = cleanLyrics.trim().length > 0;
+    const expectedCharCount = hasLyrics
+      ? calculateExpectedCharCount(wordsWithSpaces)
+      : 0;
+    const charsComplete = hasLyrics
+      ? relativeCharMetrics.size >= expectedCharCount
+      : true;
     const chordsComplete =
       adjustedChords.length === 0 || chordMeasurementComplete;
-    const wordsComplete = wordMeasurementComplete;
+    const wordsComplete = hasLyrics ? wordMeasurementComplete : true;
 
     if (
       charsComplete &&
@@ -210,6 +220,7 @@ export function LyricsWithChords({
     chordMeasurementComplete,
     wordMeasurementComplete,
     adjustedChords.length,
+    cleanLyrics,
   ]);
 
   // Build relativeCharMetrics from charWidthMap
@@ -233,6 +244,9 @@ export function LyricsWithChords({
       }
 
       setRelativeCharMetrics(newCharMetrics);
+    } else if (!cleanLyrics.trim()) {
+      // For chord-only lines, set empty but complete metrics
+      setRelativeCharMetrics(new Map());
     }
   }, [charWidthMap, cleanLyrics]);
 
@@ -263,32 +277,40 @@ export function LyricsWithChords({
     );
   }
 
-  // Don't render anything if no lyrics
-  if (!cleanLyrics.trim()) {
+  // Don't render anything if no lyrics AND no chords
+  if (!cleanLyrics.trim() && adjustedChords.length === 0) {
     return null;
   }
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {/* Hidden measurement components */}
-      <ChordMeasurementComponent
-        chords={adjustedChords}
-        showDebug={false}
-        onChordMeasurement={handleChordMeasurement}
-      />
+      {/* Hidden measurement components - only render if needed */}
+      {adjustedChords.length > 0 && (
+        <ChordMeasurementComponent
+          chords={adjustedChords}
+          showDebug={false}
+          onChordMeasurement={handleChordMeasurement}
+        />
+      )}
 
-      <WordMeasurementComponent
-        text={cleanLyrics}
-        showDebug={false}
-        onWordMeasurement={handleWordMeasurement}
-        onCharMeasurement={handleCharMeasurement}
-        measuredCharWidths={charWidthMap}
-        measuredWordWidths={wordMetricsMap}
-      />
+      {cleanLyrics.trim() && (
+        <WordMeasurementComponent
+          text={cleanLyrics}
+          showDebug={false}
+          onWordMeasurement={handleWordMeasurement}
+          onCharMeasurement={handleCharMeasurement}
+          measuredCharWidths={charWidthMap}
+          measuredWordWidths={wordMetricsMap}
+        />
+      )}
 
       {/* Main visualization */}
-      {wordMeasurementComplete &&
-        relativeCharMetrics.size > 0 &&
+      {((cleanLyrics.trim() &&
+        effectiveWordMeasurementComplete &&
+        relativeCharMetrics.size > 0) ||
+        (!cleanLyrics.trim() &&
+          adjustedChords.length > 0 &&
+          chordMeasurementComplete)) &&
         processedGroups.length > 0 && (
           <GroupVisualizationComponent
             processedGroups={processedGroups}

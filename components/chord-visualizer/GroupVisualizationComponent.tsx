@@ -61,7 +61,7 @@ interface GroupVisualizationComponentProps {
 const VERTICAL_SPACING = 2;
 const CHORD_BOX_HORIZONTAL_MARGIN = 4; // Margin only for chord boxes to prevent overlapping
 const MIN_BOX_WIDTH = 20; // Minimum width for readability
-const CHORD_BOX_PADDING_VERTICAL = 2; // Small padding for visual appeal
+const CHORD_BOX_PADDING_VERTICAL = 3; // Small padding for visual appeal
 const CONTAINER_PADDING = 4; // Container padding - should match styles.container.padding
 
 // Text rendering constants
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   redBox: {
     position: "absolute",
     backgroundColor: "#b124248d",
-    borderRadius: 2,
+    borderRadius: 3,
     borderWidth: 0,
     borderColor: "#991b1b",
     justifyContent: "center",

@@ -79,6 +79,26 @@ const sampleChords3: ChordData[] = [
   { text: "D", position: 23.5 },
 ];
 
+const sampleLine4 = "";
+const sampleChords4: ChordData[] = [
+  { text: "D", position: 0 },
+  { text: "Bm", position: 1 },
+  { text: "Em", position: 2 },
+  { text: "A", position: 3 },
+];
+
+const sampleLine5 = "";
+const sampleChords5: ChordData[] = [
+  { text: "D", position: 0 },
+  { text: "Bm", position: 1 },
+  { text: "G", position: 2 },
+  { text: "D", position: 3 },
+  { text: "E", position: 4 },
+];
+
+const sampleLine6 = "And this is only lyrics";
+const sampleChords6: ChordData[] = [];
+
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Render =======================
@@ -119,6 +139,16 @@ const ChordVisualizer = () => {
             <View style={styles.exampleGroup}>
               <Text style={styles.exampleLabel}>Line By Line:</Text>
               <LyricsWithChords
+                lyrics={sampleLine4}
+                chords={sampleChords4}
+                containerStyle={styles.exampleLine}
+              />
+              <LyricsWithChords
+                lyrics={sampleLine5}
+                chords={sampleChords5}
+                containerStyle={styles.exampleLine}
+              />
+              <LyricsWithChords
                 lyrics={sampleLine1}
                 chords={sampleChords1}
                 containerStyle={styles.exampleLine}
@@ -131,6 +161,21 @@ const ChordVisualizer = () => {
               <LyricsWithChords
                 lyrics={sampleLine3}
                 chords={sampleChords3}
+                containerStyle={styles.exampleLine}
+              />
+              <LyricsWithChords
+                lyrics={sampleLine4}
+                chords={sampleChords4}
+                containerStyle={styles.exampleLine}
+              />
+              <LyricsWithChords
+                lyrics={sampleLine5}
+                chords={sampleChords5}
+                containerStyle={styles.exampleLine}
+              />
+              <LyricsWithChords
+                lyrics={sampleLine6}
+                chords={sampleChords6}
                 containerStyle={styles.exampleLine}
               />
             </View>
@@ -233,7 +278,7 @@ const styles = StyleSheet.create({
   },
   examplesSection: {
     marginVertical: 16,
-    padding: 16,
+    padding: 4,
     backgroundColor: "#1f2937",
     borderRadius: 8,
     borderWidth: 1,
@@ -270,7 +315,8 @@ const styles = StyleSheet.create({
     borderColor: "#4b5563",
   },
   exampleGroup: {
-    marginVertical: 8,
+    borderWidth: 0,
+    borderColor: "#4b5563",
   },
   exampleLabel: {
     fontSize: 14,
