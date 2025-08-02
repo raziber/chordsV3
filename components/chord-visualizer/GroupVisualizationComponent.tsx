@@ -215,7 +215,7 @@ export function GroupVisualizationComponent({
                 >
                   {group.type === "chord only"
                     ? group.chords?.[0] || `C${group.id}`
-                    : group.wordText?.trim() || `W${group.id}`}
+                    : group.wordText || `W${group.id}`}
                 </Text>
               </View>
             )}

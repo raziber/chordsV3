@@ -261,9 +261,7 @@ const ChordVisualizer = () => {
     if (!analysisResult?.groups) return false;
     return analysisResult.groups.some(
       (group) =>
-        (group.type === "word-chord" || group.type === "multi-chord") &&
-        group.chords &&
-        group.chords.length > 0
+        group.type === "word-chord" && group.chords && group.chords.length > 0
     );
   }, [analysisResult?.groups]);
 

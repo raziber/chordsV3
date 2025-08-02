@@ -10,7 +10,7 @@ interface AnalysisResult {
   totalCharacters: number;
   chordsAnalyzed: number;
   groups: Array<{
-    type: "word only" | "chord only" | "word-chord" | "multi-chord";
+    type: "word only" | "chord only" | "word-chord";
     start: number;
     end: number;
     word?: string;
@@ -42,16 +42,11 @@ export const useChordLyricsAnalysis = (
     });
 
     // Prepare word boundaries using TRIMMED lyrics
-    // We'll use a regex to find word boundaries and their indices, but ensure only a single trailing space
+    // Use regex that can capture words with optional trailing spaces
     const wordRegex = /\S+(?:\s+)?/g;
     const wordMatches = Array.from(trimmedLyrics.matchAll(wordRegex));
     const wordBoundaries = wordMatches.map((match) => {
-      let text = match[0];
-      // If the word ends with spaces, reduce to a single space
-      if (/\s+$/.test(text)) {
-        text = text.replace(/\s+$/, " ");
-      }
-      // Adjust end index if we trimmed spaces
+      const text = match[0];
       const start = match.index ?? 0;
       const end = start + text.length - 1;
       return { start, end, text };
@@ -59,7 +54,7 @@ export const useChordLyricsAnalysis = (
 
     // Grouping results
     const groups: Array<{
-      type: "word only" | "chord only" | "word-chord" | "multi-chord";
+      type: "word only" | "chord only" | "word-chord";
       start: number;
       end: number;
       word?: string;
@@ -86,35 +81,71 @@ export const useChordLyricsAnalysis = (
         // Check if we're at the start of a word
         const word = wordBoundaries[wordIdx];
         if (word && charIndex === word.start) {
-          // Check for chords in this word
-          let chordsInWord: string[] = [];
+          // Find all chord positions within this word
+          const chordPositionsInWord: Array<{
+            position: number;
+            chords: string[];
+          }> = [];
           for (let i = word.start; i <= word.end; i++) {
             if (chordPositionsMap.has(i)) {
-              chordsInWord = chordsInWord.concat(chordPositionsMap.get(i));
+              chordPositionsInWord.push({
+                position: i,
+                chords: chordPositionsMap.get(i),
+              });
             }
           }
-          if (chordsInWord.length === 0) {
+
+          if (chordPositionsInWord.length === 0) {
+            // No chords in this word
             groups.push({
               type: "word only",
               start: word.start,
               end: word.end,
               word: word.text,
             });
-          } else if (chordsInWord.length === 1) {
+          } else if (chordPositionsInWord.length === 1) {
+            // Single chord in this word
             groups.push({
               type: "word-chord",
               start: word.start,
               end: word.end,
               word: word.text,
-              chords: chordsInWord,
+              chords: chordPositionsInWord[0].chords,
             });
           } else {
-            groups.push({
-              type: "multi-chord",
-              start: word.start,
-              end: word.end,
-              word: word.text,
-              chords: chordsInWord,
+            // Multiple chords in this word - split into separate groups with separators
+            let currentStart = word.start;
+
+            chordPositionsInWord.forEach((chordPos, index) => {
+              // Calculate the end position for this chord's word portion
+              const nextChordPos = chordPositionsInWord[index + 1]?.position;
+              const currentEnd = nextChordPos ? nextChordPos - 1 : word.end;
+
+              // Extract the word portion for this chord
+              const wordPortion = word.text.substring(
+                currentStart - word.start,
+                currentEnd - word.start + 1
+              );
+
+              groups.push({
+                type: "word-chord",
+                start: currentStart,
+                end: currentEnd,
+                word: wordPortion,
+                chords: chordPos.chords,
+              });
+
+              // Add separator group between word parts (except after the last part)
+              if (index < chordPositionsInWord.length - 1) {
+                groups.push({
+                  type: "word only",
+                  start: currentEnd + 1,
+                  end: currentEnd + 1,
+                  word: " -",
+                });
+              }
+
+              currentStart = currentEnd + 1;
             });
           }
           charIndex = word.end + 1;

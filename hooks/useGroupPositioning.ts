@@ -209,11 +209,13 @@ export function useGroupPositioning(
             const chordWidth = chordMetrics?.width || 30; // fallback width
 
             // Look for corrected word-relative position from useChordWordRelativePositions
+            // Use more flexible matching - find by chord text and overlapping ranges
             const wordRelativePosition = chordWordRelativePositions.find(
               (pos) =>
                 pos.chordText === chordText &&
-                pos.charStart === group.start &&
-                pos.charEnd === group.end
+                // Check if the ranges overlap (more flexible than exact match)
+                Math.max(pos.charStart, group.start) <=
+                  Math.min(pos.charEnd, group.end)
             );
 
             let centerOffset = processed.wordWidth / 2; // default to center
