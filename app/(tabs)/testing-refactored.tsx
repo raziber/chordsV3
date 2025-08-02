@@ -64,58 +64,66 @@ const ChordVisualizer = () => {
     " ".repeat(LEADING_SPACES_COUNT) +
     "Love of my life - you've hurt me, You've broken my heart and now you leave me. Love of my life can't you see?";
 
-  // Count leading spaces and remove them
-  const leadingSpacesMatch = originalLyricsRaw.match(/^(\s*)/);
-  const leadingSpacesCount = leadingSpacesMatch
-    ? leadingSpacesMatch[1].length
-    : 0;
-  const originalLyrics = originalLyricsRaw.replace(/^\s+/, "");
+  // Count leading spaces and remove them - memoized to prevent recalculation on re-renders
+  const { originalLyrics, leadingSpacesCount } = useMemo(() => {
+    const leadingSpacesMatch = originalLyricsRaw.match(/^(\s*)/);
+    const spacesCount = leadingSpacesMatch ? leadingSpacesMatch[1].length : 0;
+    const processedLyrics = originalLyricsRaw.replace(/^\s+/, "");
 
-  // Log the transformation for debugging
-  if (leadingSpacesCount > 0) {
-    console.log(
-      `🔧 Removed ${leadingSpacesCount} leading spaces from lyrics and shifted all chord positions by -${leadingSpacesCount}`
-    );
-  }
+    // Log the transformation for debugging (only once per lyrics change)
+    if (spacesCount > 0) {
+      console.log(
+        `🔧 Removed ${spacesCount} leading spaces from lyrics and shifted all chord positions by -${spacesCount}`
+      );
+    }
 
-  const chordDataRaw: ChordData[] = [
-    // Intro
-    { text: "D", position: -9.0 + LEADING_SPACES_COUNT },
-    { text: "Bm", position: -8.0 + LEADING_SPACES_COUNT },
-    { text: "Em", position: -7.0 + LEADING_SPACES_COUNT },
-    { text: "A", position: -6.0 + LEADING_SPACES_COUNT },
-    { text: "D", position: -5.0 + LEADING_SPACES_COUNT },
-    { text: "Bm", position: -4.0 + LEADING_SPACES_COUNT },
-    { text: "G", position: -3.0 + LEADING_SPACES_COUNT },
-    { text: "D", position: -2.0 + LEADING_SPACES_COUNT },
-    { text: "E", position: -1.0 + LEADING_SPACES_COUNT },
-    // Verse 1
-    { text: "A", position: 0.5 + LEADING_SPACES_COUNT },
-    { text: "F#m", position: 26.5 + LEADING_SPACES_COUNT },
-    { text: "G#m", position: 27.5 + LEADING_SPACES_COUNT },
-    { text: "Bm", position: 42.0 + LEADING_SPACES_COUNT },
-    { text: "E", position: 61.5 + LEADING_SPACES_COUNT },
-    { text: "E7", position: 72.0 + LEADING_SPACES_COUNT },
-    { text: "A", position: 79.5 + LEADING_SPACES_COUNT },
-    { text: "A7", position: 91.0 + LEADING_SPACES_COUNT },
-    { text: "D", position: 105.5 + LEADING_SPACES_COUNT },
-    // Outro
-    { text: "D", position: 120.0 + LEADING_SPACES_COUNT },
-    { text: "Bm", position: 130.0 + LEADING_SPACES_COUNT },
-    { text: "Em", position: 140.0 + LEADING_SPACES_COUNT },
-    { text: "A", position: 150.0 + LEADING_SPACES_COUNT },
-    { text: "D", position: 160.0 + LEADING_SPACES_COUNT },
-    { text: "Bm", position: 170.0 + LEADING_SPACES_COUNT },
-    { text: "G", position: 180.0 + LEADING_SPACES_COUNT },
-    { text: "D", position: 190.0 + LEADING_SPACES_COUNT },
-    { text: "E", position: 200.0 + LEADING_SPACES_COUNT },
-  ].sort((a, b) => a.position - b.position); // Ensure chords are sorted by position
+    return {
+      originalLyrics: processedLyrics,
+      leadingSpacesCount: spacesCount,
+    };
+  }, [originalLyricsRaw]);
 
-  // Shift all chord positions by the number of leading spaces removed
-  const chordData: ChordData[] = chordDataRaw.map((chord) => ({
-    ...chord,
-    position: chord.position - leadingSpacesCount,
-  }));
+  // Chord data with positions adjusted for leading spaces - memoized to prevent recalculation
+  const chordData: ChordData[] = useMemo(() => {
+    const chordDataRaw: ChordData[] = [
+      // Intro
+      { text: "D", position: -9.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: -8.0 + LEADING_SPACES_COUNT },
+      { text: "Em", position: -7.0 + LEADING_SPACES_COUNT },
+      { text: "A", position: -6.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: -5.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: -4.0 + LEADING_SPACES_COUNT },
+      { text: "G", position: -3.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: -2.0 + LEADING_SPACES_COUNT },
+      { text: "E", position: -1.0 + LEADING_SPACES_COUNT },
+      // Verse 1
+      { text: "A", position: 0.5 + LEADING_SPACES_COUNT },
+      { text: "F#m", position: 26.5 + LEADING_SPACES_COUNT },
+      { text: "G#m", position: 27.5 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: 42.0 + LEADING_SPACES_COUNT },
+      { text: "E", position: 61.5 + LEADING_SPACES_COUNT },
+      { text: "E7", position: 72.0 + LEADING_SPACES_COUNT },
+      { text: "A", position: 79.5 + LEADING_SPACES_COUNT },
+      { text: "A7", position: 91.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: 105.5 + LEADING_SPACES_COUNT },
+      // Outro
+      { text: "D", position: 120.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: 130.0 + LEADING_SPACES_COUNT },
+      { text: "Em", position: 140.0 + LEADING_SPACES_COUNT },
+      { text: "A", position: 150.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: 160.0 + LEADING_SPACES_COUNT },
+      { text: "Bm", position: 170.0 + LEADING_SPACES_COUNT },
+      { text: "G", position: 180.0 + LEADING_SPACES_COUNT },
+      { text: "D", position: 190.0 + LEADING_SPACES_COUNT },
+      { text: "E", position: 200.0 + LEADING_SPACES_COUNT },
+    ].sort((a, b) => a.position - b.position); // Ensure chords are sorted by position
+
+    // Shift all chord positions by the number of leading spaces removed
+    return chordDataRaw.map((chord) => ({
+      ...chord,
+      position: chord.position - leadingSpacesCount,
+    }));
+  }, [leadingSpacesCount]);
 
   // ======================= Lyrics Processing =======================
   const trimmedLyrics = originalLyrics.trimEnd();
