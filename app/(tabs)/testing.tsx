@@ -674,7 +674,6 @@ const ChordVisualizer = () => {
                   <GroupVisualizationComponent
                     processedGroups={processedGroups}
                     showDebug={showDebug}
-                    containerWidth={availableWidth}
                     scale={scale}
                     chordScale={chordScale}
                   />

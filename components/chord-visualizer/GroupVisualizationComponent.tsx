@@ -59,7 +59,6 @@ interface ProcessedGroup {
 interface GroupVisualizationComponentProps {
   processedGroups: ProcessedGroup[];
   showDebug: boolean;
-  containerWidth?: number;
   scale?: number; // Scale factor for everything except chords (default: 1.0)
   chordScale?: number; // Scale factor for chords only (default: 1.0)
 }
@@ -70,18 +69,21 @@ const RED_BOX_MARGIN = 4; // Margin only for red boxes to prevent overlapping
 const ROW_MARGIN = 6;
 const MIN_BOX_WIDTH = 20; // Minimum width for readability
 const RED_BOX_PADDING_VERTICAL = 2; // Small padding for visual appeal
+const CONTAINER_PADDING = 4; // Container padding - should match styles.container.padding
 
 // ======================= Component =======================
 export function GroupVisualizationComponent({
   processedGroups,
   showDebug,
-  containerWidth = 350,
   scale = 1.0,
   chordScale = 1.0,
 }: GroupVisualizationComponentProps) {
   // ======================= Layout Calculation =======================
+  const [containerWidth, setContainerWidth] = React.useState(0);
+
   const layoutData = React.useMemo(() => {
-    if (processedGroups.length === 0) return { groups: [], totalHeight: 0 };
+    if (processedGroups.length === 0 || containerWidth === 0)
+      return { groups: [], totalHeight: 0 };
 
     // Apply scale to spacing and dimensions (but not chords)
     const scaledVerticalSpacing = VERTICAL_SPACING * scale;
@@ -90,8 +92,8 @@ export function GroupVisualizationComponent({
     const scaledMinBoxWidth = MIN_BOX_WIDTH * scale;
     const scaledRedBoxPaddingVertical = RED_BOX_PADDING_VERTICAL * scale;
 
-    // Use a more generous width for layout calculations since we're using full available width
-    const effectiveWidth = Math.max(containerWidth, 300); // Minimum reasonable width
+    // Use the actual container width measured from the parent, minus padding
+    const effectiveWidth = containerWidth - CONTAINER_PADDING * 2; // Subtract left and right padding
 
     // Estimate heights based on font sizes plus padding
     const estimatedRedHeight =
@@ -188,151 +190,134 @@ export function GroupVisualizationComponent({
     };
   }, [processedGroups, containerWidth, scale, chordScale]);
 
+  // ======================= Container Measurement =======================
+  const handleLayout = (event: any) => {
+    const { width } = event.nativeEvent.layout;
+    setContainerWidth(width);
+  };
+
   // ======================= Render =======================
   if (processedGroups.length === 0) {
     return null;
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} onLayout={handleLayout}>
       <Text style={styles.title}>
         📊 Group Visualization ({processedGroups.length} groups)
       </Text>
 
-      <View
-        style={[
-          styles.visualizationContainer,
-          {
-            width: "100%", // Use full available width
-            height: layoutData.totalHeight + 20,
-          },
-        ]}
-      >
-        {layoutData.groups.map((group) => (
-          <React.Fragment key={group.id}>
-            {/* Blue Box (Word) */}
-            {group.isWordVisible && (
-              <View
-                style={[
-                  styles.blueBox,
-                  {
-                    left: group.x,
-                    top:
-                      group.y +
-                      (CHORD_FONT_SIZE * chordScale +
-                        RED_BOX_PADDING_VERTICAL * 2) +
-                      (layoutData.scaledVerticalSpacing || VERTICAL_SPACING),
-                    width: group.blueWidth,
-                    // height will be determined by content + padding
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.blueBoxText,
-                    {
-                      fontSize: LYRICS_FONT_SIZE * scale, // Scale lyrics font size
-                      fontWeight: LYRICS_FONT_WEIGHT,
-                    },
-                  ]}
-                >
-                  {group.type === "chord only"
-                    ? group.chords?.[0] || `C${group.id}`
-                    : group.wordText || `W${group.id}`}
-                </Text>
-              </View>
-            )}
-
-            {/* Red Box (Chord) */}
-            {group.chordInfo && group.chords && group.chords.length > 0 && (
-              <View
-                style={[
-                  styles.redBox,
-                  {
-                    left: group.redX,
-                    top: group.y,
-                    width: group.redWidth,
-                    paddingVertical:
-                      layoutData.scaledRedBoxPaddingVertical ||
-                      RED_BOX_PADDING_VERTICAL,
-                    // height will be determined by content + padding
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.redBoxText,
-                    {
-                      fontSize: CHORD_FONT_SIZE * chordScale, // Chords now scale with chordScale
-                      fontWeight: CHORD_FONT_WEIGHT,
-                    },
-                  ]}
-                >
-                  {group.chords[0]}
-                </Text>
-              </View>
-            )}
-
-            {/* Debug: Center line marker for chords */}
-            {showDebug &&
-              group.chordInfo &&
-              group.chords &&
-              group.chords.length > 0 && (
+      {containerWidth > 0 && (
+        <View
+          style={[
+            styles.visualizationContainer,
+            {
+              width: "100%", // Use full available width from parent
+              height: layoutData.totalHeight + 20,
+            },
+          ]}
+        >
+          {layoutData.groups.map((group) => (
+            <React.Fragment key={group.id}>
+              {/* Blue Box (Word) */}
+              {group.isWordVisible && (
                 <View
                   style={[
-                    styles.centerLineMarker,
+                    styles.blueBox,
                     {
-                      left: group.redX + group.redWidth / 2 - 0.5, // Center of red box minus half line width
-                      top: group.y - 5, // Start slightly above red box
-                      height:
-                        CHORD_FONT_SIZE * chordScale +
-                        RED_BOX_PADDING_VERTICAL * 2 +
-                        (layoutData.scaledVerticalSpacing || VERTICAL_SPACING) +
-                        (LYRICS_FONT_SIZE * scale +
-                          (layoutData.scaledRedBoxPaddingVertical ||
-                            RED_BOX_PADDING_VERTICAL) *
-                            2) +
-                        10, // Span both boxes plus extra
+                      left: group.x,
+                      top:
+                        group.y +
+                        (CHORD_FONT_SIZE * chordScale +
+                          RED_BOX_PADDING_VERTICAL * 2) +
+                        (layoutData.scaledVerticalSpacing || VERTICAL_SPACING),
+                      width: group.blueWidth,
+                      // height will be determined by content + padding
                     },
                   ]}
-                />
+                >
+                  <Text
+                    style={[
+                      styles.blueBoxText,
+                      {
+                        fontSize: LYRICS_FONT_SIZE * scale, // Scale lyrics font size
+                        fontWeight: LYRICS_FONT_WEIGHT,
+                      },
+                    ]}
+                  >
+                    {group.type === "chord only"
+                      ? group.chords?.[0] || `C${group.id}`
+                      : group.wordText || `W${group.id}`}
+                  </Text>
+                </View>
               )}
-          </React.Fragment>
-        ))}
-      </View>
 
-      {/* Debug Info */}
-      <View style={styles.debugInfo}>
-        <Text style={styles.debugText}>
-          Container: Full width × {layoutData.totalHeight}px | Groups:{" "}
-          {layoutData.groups.length} | Layout: Dynamic heights based on font
-          sizes, Gap={layoutData.scaledVerticalSpacing || VERTICAL_SPACING}px |
-          Scale: {scale.toFixed(1)}x | Chord Scale: {chordScale.toFixed(1)}x
-        </Text>
-        <Text style={styles.debugText}>
-          Sample widths:{" "}
-          {layoutData.groups
-            .slice(0, 3)
-            .map(
-              (g) =>
-                `#${g.id}:${g.wordText}=${g.blueWidth.toFixed(1)}px${
-                  g.chordInfo
-                    ? `,${g.chords?.[0]}=${g.redWidth.toFixed(1)}px`
-                    : ""
-                }`
-            )
-            .join(" | ")}
-        </Text>
-      </View>
+              {/* Red Box (Chord) */}
+              {group.chordInfo && group.chords && group.chords.length > 0 && (
+                <View
+                  style={[
+                    styles.redBox,
+                    {
+                      left: group.redX,
+                      top: group.y,
+                      width: group.redWidth,
+                      paddingVertical:
+                        layoutData.scaledRedBoxPaddingVertical ||
+                        RED_BOX_PADDING_VERTICAL,
+                      // height will be determined by content + padding
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.redBoxText,
+                      {
+                        fontSize: CHORD_FONT_SIZE * chordScale, // Chords now scale with chordScale
+                        fontWeight: CHORD_FONT_WEIGHT,
+                      },
+                    ]}
+                  >
+                    {group.chords[0]}
+                  </Text>
+                </View>
+              )}
+
+              {/* Debug: Center line marker for chords */}
+              {showDebug &&
+                group.chordInfo &&
+                group.chords &&
+                group.chords.length > 0 && (
+                  <View
+                    style={[
+                      styles.centerLineMarker,
+                      {
+                        left: group.redX + group.redWidth / 2 - 0.5, // Center of red box minus half line width
+                        top: group.y - 5, // Start slightly above red box
+                        height:
+                          CHORD_FONT_SIZE * chordScale +
+                          RED_BOX_PADDING_VERTICAL * 2 +
+                          (layoutData.scaledVerticalSpacing ||
+                            VERTICAL_SPACING) +
+                          (LYRICS_FONT_SIZE * scale +
+                            (layoutData.scaledRedBoxPaddingVertical ||
+                              RED_BOX_PADDING_VERTICAL) *
+                              2) +
+                          10, // Span both boxes plus extra
+                      },
+                    ]}
+                  />
+                )}
+            </React.Fragment>
+          ))}
+        </View>
+      )}
     </View>
   );
-}
-
-// ======================= Styles =======================
+} // ======================= Styles =======================
 const styles = StyleSheet.create({
   container: {
     marginTop: 16,
-    padding: 4,
+    padding: CONTAINER_PADDING, // Use the constant to keep it in sync
     backgroundColor: "#1f2937",
     borderRadius: 8,
     borderWidth: 1,
@@ -346,11 +331,8 @@ const styles = StyleSheet.create({
   },
   visualizationContainer: {
     position: "relative",
-    backgroundColor: "#1a222f",
-    borderRadius: 4,
-    borderWidth: 2,
-    borderColor: "#374151",
-    borderStyle: "dashed",
+    borderColor: "#ced4deff",
+    borderWidth: 0,
   },
   blueBox: {
     position: "absolute",
