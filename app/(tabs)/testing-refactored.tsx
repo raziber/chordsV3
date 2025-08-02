@@ -23,6 +23,7 @@ import {
   ScrollView,
   TouchableOpacity,
 } from "react-native";
+import Slider from "@react-native-community/slider";
 import {
   CONTENT_HORIZONTAL_PADDING,
   COLORS,
@@ -56,87 +57,6 @@ import {
 import { GroupVisualizationComponent } from "@/components/chord-visualizer/GroupVisualizationComponent";
 
 const LEADING_SPACES_COUNT = 20;
-
-// ======================= Simple Slider Component =======================
-interface SimpleSliderProps {
-  value: number;
-  minimumValue: number;
-  maximumValue: number;
-  onValueChange: (value: number) => void;
-  step?: number;
-}
-
-const SimpleSlider: React.FC<SimpleSliderProps> = ({
-  value,
-  minimumValue,
-  maximumValue,
-  onValueChange,
-  step = 0.1,
-}) => {
-  const sliderWidth = 200;
-  const normalizedValue =
-    (value - minimumValue) / (maximumValue - minimumValue);
-  const thumbPosition = normalizedValue * sliderWidth;
-
-  const handlePress = (event: any) => {
-    const { locationX } = event.nativeEvent;
-    const newNormalizedValue = Math.max(
-      0,
-      Math.min(1, locationX / sliderWidth)
-    );
-    const newValue =
-      minimumValue + newNormalizedValue * (maximumValue - minimumValue);
-    const steppedValue = Math.round(newValue / step) * step;
-    onValueChange(Math.max(minimumValue, Math.min(maximumValue, steppedValue)));
-  };
-
-  return (
-    <View style={sliderStyles.container}>
-      <TouchableOpacity
-        style={[sliderStyles.track, { width: sliderWidth }]}
-        onPress={handlePress}
-        activeOpacity={1}
-      >
-        <View style={sliderStyles.trackFill} />
-        <View
-          style={[
-            sliderStyles.thumb,
-            { left: thumbPosition - 10 }, // Offset by half thumb width
-          ]}
-        />
-      </TouchableOpacity>
-    </View>
-  );
-};
-
-const sliderStyles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    paddingVertical: 10,
-  },
-  track: {
-    height: 4,
-    backgroundColor: "#374151",
-    borderRadius: 2,
-    justifyContent: "center",
-  },
-  trackFill: {
-    height: 4,
-    backgroundColor: "#3b82f6",
-    borderRadius: 2,
-    position: "absolute",
-  },
-  thumb: {
-    width: 20,
-    height: 20,
-    backgroundColor: "#ffffff",
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: "#3b82f6",
-    position: "absolute",
-    top: -8,
-  },
-});
 
 // ======================= Component =======================
 const ChordVisualizer = () => {
@@ -609,12 +529,16 @@ const ChordVisualizer = () => {
               <Text style={styles.scaleLabel}>
                 Words & Spacing: {scale.toFixed(1)}x
               </Text>
-              <SimpleSlider
-                value={scale}
+              <Slider
+                style={styles.slider}
                 minimumValue={0.6}
                 maximumValue={2.0}
+                value={scale}
                 onValueChange={setScale}
                 step={0.1}
+                minimumTrackTintColor="#3b82f6"
+                maximumTrackTintColor="#374151"
+                thumbTintColor="#ffffff"
               />
               <View style={styles.scaleButtons}>
                 <TouchableOpacity
@@ -643,12 +567,16 @@ const ChordVisualizer = () => {
               <Text style={styles.scaleLabel}>
                 Chords: {chordScale.toFixed(1)}x
               </Text>
-              <SimpleSlider
-                value={chordScale}
+              <Slider
+                style={styles.slider}
                 minimumValue={0.6}
                 maximumValue={2.0}
+                value={chordScale}
                 onValueChange={setChordScale}
                 step={0.1}
+                minimumTrackTintColor="#3b82f6"
+                maximumTrackTintColor="#374151"
+                thumbTintColor="#ffffff"
               />
               <View style={styles.scaleButtons}>
                 <TouchableOpacity
@@ -968,6 +896,10 @@ const styles = StyleSheet.create({
     color: "#9ca3af",
     textAlign: "center",
     fontStyle: "italic",
+  },
+  slider: {
+    width: 200,
+    height: 40,
   },
 });
 
