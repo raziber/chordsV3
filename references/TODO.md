@@ -7,6 +7,7 @@
 - ✅ intercept multichord groups and split them into multiple chord-word groups
 - ✅ if an intercepted group splits up and the blue boxes have space between them then add a dash
 - ✅ add scaling support
+- ✅ add settings per user
 - fix line height dynamically
 - make it all a single component
 - create an interface that is clean and simple for this entire thing

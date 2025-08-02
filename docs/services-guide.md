@@ -5,6 +5,7 @@ This guide covers all services in the Chords app that handle data operations, se
 ## Table of Contents
 
 - [Database Service](#database-service)
+- [User Settings Service](#user-settings-service)
 - [Playlist Service](#playlist-service)
 - [Song Transformation Service](#song-transformation-service)
 - [Suggestions Service](#suggestions-service)
@@ -206,6 +207,120 @@ interface PlaylistSong {
 - **Pagination**: Large datasets are automatically paginated
 - **Caching**: Implement local caching for frequently accessed data
 - **Offline Support**: Service gracefully handles offline scenarios
+
+</details>
+
+---
+
+<details>
+<summary><h2 id="user-settings-service">User Settings Service</h2></summary>
+
+### Overview
+
+The `UserSettingsService` manages user preferences and settings in Firebase Firestore. It stores settings as a field within the user document to comply with Firebase security rules.
+
+**Key Features:**
+
+- **Scale Settings**: Manages text and chord scale preferences for chord visualization
+- **Firestore Integration**: Stores settings in `/users/{userId}` document with merge operations
+- **Security Compliant**: Works with existing Firebase security rules for user documents
+- **Type Safety**: Full TypeScript support with exported interfaces
+- **Error Handling**: Comprehensive error handling and fallback to defaults
+
+### File Location
+
+```typescript
+services / userSettingsService.ts;
+```
+
+### Types
+
+```typescript
+interface ScaleSettings {
+  textScale: number;
+  chordScale: number;
+}
+
+interface UserSettings {
+  scaleSettings: ScaleSettings;
+  updatedAt: Date;
+}
+```
+
+### Usage Examples
+
+#### Get User Settings
+
+```typescript
+import { UserSettingsService } from "@/services/userSettingsService";
+
+// Get all user settings (returns defaults if not found)
+const settings = await UserSettingsService.getUserSettings(userId);
+console.log(settings.scaleSettings.textScale); // 1.0 (default)
+
+// Get only scale settings
+const scaleSettings = await UserSettingsService.getScaleSettings(userId);
+console.log(scaleSettings.chordScale); // 1.0 (default)
+```
+
+#### Update Scale Settings
+
+```typescript
+// Update both text and chord scales
+await UserSettingsService.updateScaleSettings(userId, {
+  textScale: 1.2,
+  chordScale: 0.9,
+});
+```
+
+#### Using with useScaleSettings Hook
+
+```typescript
+import { useScaleSettings } from "@/hooks/useScaleSettings";
+import { useAuth } from "@/contexts/AuthContext";
+
+const MyComponent = () => {
+  const { user } = useAuth();
+  const {
+    textScale,
+    chordScale,
+    setTextScale,
+    setChordScale,
+    isLoading,
+    error,
+  } = useScaleSettings({ userId: user?.id || null });
+
+  return (
+    <Slider
+      value={textScale}
+      onValueChange={setTextScale} // Auto-saves with debounce
+      minimumValue={0.6}
+      maximumValue={2.0}
+    />
+  );
+};
+```
+
+### Methods
+
+#### `getUserSettings(userId: string): Promise<UserSettings>`
+
+Gets complete user settings from Firestore. Returns default settings if no document exists.
+
+#### `updateScaleSettings(userId: string, scaleSettings: ScaleSettings): Promise<void>`
+
+Updates user scale settings in Firestore. Creates document if it doesn't exist.
+
+#### `getScaleSettings(userId: string): Promise<ScaleSettings>`
+
+Gets only scale settings from Firestore. Convenience method that calls `getUserSettings()`.
+
+### Best Practices
+
+- **Use the Hook**: For React components, use `useScaleSettings` hook which provides debouncing
+- **Error Handling**: Always handle potential errors when calling service methods
+- **User Authentication**: Ensure user is authenticated before calling methods
+- **Default Values**: Service automatically returns defaults for new users
 
 </details>
 
@@ -823,6 +938,7 @@ The service is designed to be easily extended with additional Last.fm API method
 </details>
 
 ---
+
 <details>
 <summary><h2 id="chart-service">Chart Service</h2></summary>
 
@@ -846,6 +962,7 @@ const rockTracks = await chartService.getLastfmTagTopTracks("rock", 50);
 </details>
 
 ---
+
 <details>
 <summary><h2 id="cache-service">Cache Service</h2></summary>
 
@@ -872,7 +989,6 @@ const cached = await CacheService.getItem("top-songs");
 </details>
 
 ---
-
 
 <details>
 <summary><h2 id="architecture-overview">Architecture Overview</h2></summary>
