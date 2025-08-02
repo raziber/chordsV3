@@ -55,49 +55,69 @@ import {
 } from "@/hooks/useGroupPositioning";
 import { GroupVisualizationComponent } from "@/components/chord-visualizer/GroupVisualizationComponent";
 
+const LEADING_SPACES_COUNT = 20;
+
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Data Setup =======================
-  const originalLyrics =
+  const originalLyricsRaw =
+    " ".repeat(LEADING_SPACES_COUNT) +
     "Love of my life - you've hurt me, You've broken my heart and now you leave me. Love of my life can't you see?";
-  const chordData: ChordData[] = [
+
+  // Count leading spaces and remove them
+  const leadingSpacesMatch = originalLyricsRaw.match(/^(\s*)/);
+  const leadingSpacesCount = leadingSpacesMatch
+    ? leadingSpacesMatch[1].length
+    : 0;
+  const originalLyrics = originalLyricsRaw.replace(/^\s+/, "");
+
+  // Log the transformation for debugging
+  if (leadingSpacesCount > 0) {
+    console.log(
+      `🔧 Removed ${leadingSpacesCount} leading spaces from lyrics and shifted all chord positions by -${leadingSpacesCount}`
+    );
+  }
+
+  const chordDataRaw: ChordData[] = [
     // Intro
-    { text: "D", position: -9.0 },
-    { text: "Bm", position: -8.0 },
-    { text: "Em", position: -7.0 },
-    { text: "A", position: -6.0 },
-    { text: "D", position: -5.0 },
-    { text: "Bm", position: -4.0 },
-    { text: "G", position: -3.0 },
-    { text: "D", position: -2.0 },
-    { text: "E", position: -1.0 },
+    { text: "D", position: -9.0 + LEADING_SPACES_COUNT },
+    { text: "Bm", position: -8.0 + LEADING_SPACES_COUNT },
+    { text: "Em", position: -7.0 + LEADING_SPACES_COUNT },
+    { text: "A", position: -6.0 + LEADING_SPACES_COUNT },
+    { text: "D", position: -5.0 + LEADING_SPACES_COUNT },
+    { text: "Bm", position: -4.0 + LEADING_SPACES_COUNT },
+    { text: "G", position: -3.0 + LEADING_SPACES_COUNT },
+    { text: "D", position: -2.0 + LEADING_SPACES_COUNT },
+    { text: "E", position: -1.0 + LEADING_SPACES_COUNT },
     // Verse 1
-    { text: "A", position: 0.5 },
-    { text: "F#m", position: 24.5 },
-    { text: "Bm", position: 42.0 },
-    { text: "E", position: 61.5 },
-    { text: "E7", position: 72.0 },
-    { text: "A", position: 79.5 },
-    { text: "A7", position: 91.0 },
-    { text: "D", position: 105.5 },
+    { text: "A", position: 0.5 + LEADING_SPACES_COUNT },
+    { text: "F#m", position: 26.5 + LEADING_SPACES_COUNT },
+    { text: "Bm", position: 42.0 + LEADING_SPACES_COUNT },
+    { text: "E", position: 61.5 + LEADING_SPACES_COUNT },
+    { text: "E7", position: 72.0 + LEADING_SPACES_COUNT },
+    { text: "A", position: 79.5 + LEADING_SPACES_COUNT },
+    { text: "A7", position: 91.0 + LEADING_SPACES_COUNT },
+    { text: "D", position: 105.5 + LEADING_SPACES_COUNT },
     // Outro
-    { text: "D", position: 120.0 },
-    { text: "Bm", position: 130.0 },
-    { text: "Em", position: 140.0 },
-    { text: "A", position: 150.0 },
-    { text: "D", position: 160.0 },
-    { text: "Bm", position: 170.0 },
-    { text: "G", position: 180.0 },
-    { text: "D", position: 190.0 },
-    { text: "E", position: 200.0 },
+    { text: "D", position: 120.0 + LEADING_SPACES_COUNT },
+    { text: "Bm", position: 130.0 + LEADING_SPACES_COUNT },
+    { text: "Em", position: 140.0 + LEADING_SPACES_COUNT },
+    { text: "A", position: 150.0 + LEADING_SPACES_COUNT },
+    { text: "D", position: 160.0 + LEADING_SPACES_COUNT },
+    { text: "Bm", position: 170.0 + LEADING_SPACES_COUNT },
+    { text: "G", position: 180.0 + LEADING_SPACES_COUNT },
+    { text: "D", position: 190.0 + LEADING_SPACES_COUNT },
+    { text: "E", position: 200.0 + LEADING_SPACES_COUNT },
   ].sort((a, b) => a.position - b.position); // Ensure chords are sorted by position
+
+  // Shift all chord positions by the number of leading spaces removed
+  const chordData: ChordData[] = chordDataRaw.map((chord) => ({
+    ...chord,
+    position: chord.position - leadingSpacesCount,
+  }));
 
   // ======================= Lyrics Processing =======================
   const trimmedLyrics = originalLyrics.trimEnd();
-  const leadingWhitespaceMatch = originalLyrics.match(/^(\s*)/);
-  const leadingWhitespaceCount = leadingWhitespaceMatch
-    ? leadingWhitespaceMatch[1].length
-    : 0;
 
   // Use all chords directly (no separation needed)
   const finalLyrics = trimmedLyrics.trim();
