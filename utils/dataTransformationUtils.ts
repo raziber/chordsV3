@@ -54,9 +54,10 @@ export const convertCharWidthMapToArray = (
 
   return wordsWithChords.map((word) => {
     const charMetrics: Array<{ char: string; width: number }> = [];
+    const defaultWidth = charWidthMap.get(32) || 0;
     for (let i = 0; i < word.text.length; i++) {
       const charCode = word.text.charCodeAt(i);
-      const width = charWidthMap.get(charCode) || 0;
+      const width = charWidthMap.get(charCode) || defaultWidth;
       charMetrics.push({
         char: word.text[i],
         width: width,
@@ -80,20 +81,18 @@ export const buildRelativeCharMetrics = (
   if (charWidthMap.size === 0 || !text) return new Map();
 
   const newCharMetrics = new Map();
+  const defaultWidth = charWidthMap.get(32) || 0;
 
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
     const charCode = char.charCodeAt(0);
-    const width = charWidthMap.get(charCode);
-
-    if (width !== undefined) {
-      newCharMetrics.set(i, {
-        charIndex: i,
-        wordIndex: -1, // We don't track word index in this approach
-        relativeX: 0, // We don't need this for useGroupPositioning
-        width: width,
-      });
-    }
+    const width = charWidthMap.get(charCode) || defaultWidth;
+    newCharMetrics.set(i, {
+      charIndex: i,
+      wordIndex: -1, // We don't track word index in this approach
+      relativeX: 0, // We don't need this for useGroupPositioning
+      width: width,
+    });
   }
 
   return newCharMetrics;
