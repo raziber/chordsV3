@@ -52,7 +52,7 @@ export function LyricsWithChords({
   onChordPress,
 }: LyricsWithChordsProps) {
   // ======================= Scale Settings =======================
-  const {
+  const { 
     textScale,
     chordScale,
     loading: scaleLoading,
@@ -60,10 +60,7 @@ export function LyricsWithChords({
   } = useScaleSettings();
 
   // ======================= State =======================
-  const charWidthMap = useMemo(
-    () => buildScaledCharWidthMap(textScale),
-    [textScale]
-  );
+  const charWidthMap = useMemo(() => buildScaledCharWidthMap(1), []);
   const [measurementComplete, setMeasurementComplete] = useState(false);
 
   // ======================= Data Processing =======================
