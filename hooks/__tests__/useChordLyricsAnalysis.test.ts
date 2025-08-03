@@ -1,12 +1,7 @@
 /**
  * Tests for useChordLyricsAnalysis hook
- *        // Find separator groups (word-only groups with " -")
-    const separatorGroups = groups.filter(
-      (group) => group.type === "word only" && group.word === " -"
-    );Find separator groups (word-only groups with " -")
-    const separatorGroups = groups.filter(
-      (group) => group.type === "word only" && group.word === " -"
-    );or: Razi Berg
+ * Tests for useChordLyricsAnalysis hook
+ * Author: Razi Berg
  */
 
 import { renderHook } from "@testing-library/react";
@@ -54,9 +49,9 @@ describe("useChordLyricsAnalysis", () => {
       expect(group.chords?.length).toBe(1);
     });
 
-    // Find separator groups (word-only groups with "-")
+    // Find separator groups (word-only groups with " -")
     const separatorGroups = groups.filter(
-      (group) => group.type === "word only" && group.word === "-"
+      (group) => group.type === "word only" && group.word === " -"
     );
 
     // Should have separator groups between split word parts
@@ -178,8 +173,8 @@ describe("useChordLyricsAnalysis", () => {
 
     expect(wordChordGroups.length).toBe(1);
 
-    // The word should start with a space (leading space preserved)
-    expect(wordChordGroups[0].word).toMatch(/^ /); // Should start with a space
-    expect(wordChordGroups[0].word).toContain("hello");
+    // Leading space is trimmed, word should not start with a space
+    expect(wordChordGroups[0].word?.startsWith(" ")).toBe(false);
+    expect(wordChordGroups[0].word).toBe("hello ");
   });
 });

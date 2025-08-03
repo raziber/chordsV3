@@ -4,6 +4,7 @@
  */
 
 import React from "react";
+import { render } from "@testing-library/react-native";
 import { GroupVisualizationComponent } from "../GroupVisualizationComponent";
 
 // Mock data with a word that has a leading space
@@ -42,3 +43,7 @@ export function LeadingSpaceTest() {
     />
   );
 }
+
+test("renders leading space test component", () => {
+  render(<LeadingSpaceTest />);
+});

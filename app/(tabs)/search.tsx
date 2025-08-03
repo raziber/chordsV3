@@ -328,6 +328,12 @@ export default function SearchScreen() {
     setSelectedSongForOptions(null);
   }, []);
 
+  // Handle closing the song detail modal
+  const handleCloseDetailModal = useCallback(() => {
+    setIsDetailModalVisible(false);
+    setSelectedSong(null);
+  }, []);
+
   // ======================= Song Option Handlers =======================
   const handleAddToPlaylist = useCallback((song: TabResult) => {
     console.log("🎵 Add to playlist:", song.song_name);
@@ -501,7 +507,7 @@ export default function SearchScreen() {
         <SongDetailModal
           isVisible={isDetailModalVisible}
           song={selectedSong}
-          onClose={() => setIsDetailModalVisible(false)}
+          onClose={handleCloseDetailModal}
         />
       )}
 

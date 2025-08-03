@@ -76,4 +76,22 @@ describe('SongDetailModal', () => {
     expect(screen.queryByText('First line')).toBeNull();
     expect(screen.getByText('Second line')).toBeTruthy();
   });
+
+  it('reopens correctly after being closed', () => {
+    const { rerender } = render(
+      <SongDetailModal isVisible={true} onClose={() => {}} song={firstSong} />,
+    );
+
+    expect(screen.getByText('First line')).toBeTruthy();
+
+    rerender(
+      <SongDetailModal isVisible={false} onClose={() => {}} song={firstSong} />,
+    );
+    expect(screen.queryByText('First line')).toBeNull();
+
+    rerender(
+      <SongDetailModal isVisible={true} onClose={() => {}} song={firstSong} />,
+    );
+    expect(screen.getByText('First line')).toBeTruthy();
+  });
 });
