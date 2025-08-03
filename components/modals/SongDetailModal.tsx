@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Modal,
   View,
@@ -37,12 +37,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   song,
 }) => {
   const [currentSong, setCurrentSong] = useState<Song | null>(song);
-
-  useEffect(() => {
-    if (isVisible) {
-      setCurrentSong(song);
-    }
-  }, [isVisible, song]);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   const {
     isPreIntroExpanded,
@@ -54,6 +49,18 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     closeChordModal,
   } = useSongDetailModal(isVisible);
 
+  useEffect(() => {
+    if (isVisible) {
+      setCurrentSong(song);
+    }
+  }, [isVisible, song]);
+
+  useEffect(() => {
+    scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    setIsPreIntroExpanded(false);
+    closeChordModal();
+  }, [currentSong, setIsPreIntroExpanded, closeChordModal]);
+
   const handleSuggestionSongDetail = useCallback((suggestionSong: Song) => {
     setCurrentSong(suggestionSong);
   }, []);
@@ -63,7 +70,8 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
   }
 
   const renderLine = (line: Line, lineIndex: number, sectionIndex: number) => {
-    const lineKey = `section-${sectionIndex}-line-${lineIndex}`;
+    const songKey = `${currentSong.metadata.title}-${currentSong.metadata.artist}`;
+    const lineKey = `${songKey}-section-${sectionIndex}-line-${lineIndex}`;
     const { lyrics, chords } = convertLineToLyricsWithChords(line);
 
     return (
@@ -110,6 +118,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
               />
 
               <ScrollView
+                ref={scrollViewRef}
                 style={styles.content}
                 contentContainerStyle={styles.contentContainer}
                 showsVerticalScrollIndicator={true}
@@ -125,16 +134,19 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   />
                 )}
 
-                {currentSong.sections.map((section, index) => (
-                  <View key={`section-${index}`} style={styles.section}>
-                    <ThemedText style={styles.sectionName}>
-                      {section.name}
-                    </ThemedText>
-                    {section.lines.map((line, lineIndex) =>
-                      renderLine(line, lineIndex, index),
-                    )}
-                  </View>
-                ))}
+                {currentSong.sections.map((section, index) => {
+                  const songKey = `${currentSong.metadata.title}-${currentSong.metadata.artist}`;
+                  return (
+                    <View key={`${songKey}-section-${index}`} style={styles.section}>
+                      <ThemedText style={styles.sectionName}>
+                        {section.name}
+                      </ThemedText>
+                      {section.lines.map((line, lineIndex) =>
+                        renderLine(line, lineIndex, index),
+                      )}
+                    </View>
+                  );
+                })}
 
                 <SuggestionsSection
                   song={currentSong}
