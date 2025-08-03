@@ -95,9 +95,9 @@ export function GroupVisualizationComponent({
     if (processedGroups.length === 0 || containerWidth === 0)
       return { rows: [], totalHeight: 0 };
 
-    // Apply scale to spacing and dimensions (but not chords)
+    // Apply scale to spacing and word dimensions; chord spacing tracks chordScale
     const scaledVerticalSpacing = VERTICAL_SPACING * scale;
-    const scaledChordBoxMargin = CHORD_BOX_HORIZONTAL_MARGIN * scale;
+    const scaledChordBoxMargin = CHORD_BOX_HORIZONTAL_MARGIN * chordScale;
     const scaledRowMargin = ROW_VERTICAL_MARGIN * scale;
     const scaledMinBoxWidth = MIN_BOX_WIDTH * scale;
     const scaledChordBoxPaddingVertical = CHORD_BOX_PADDING_VERTICAL * scale;
