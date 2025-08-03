@@ -120,7 +120,7 @@ export function GroupVisualizationComponent({
     const positionedGroups = processedGroups.map((group) => {
       // Use actual measured widths - these come from the measurement components
       // Apply scale to word widths and chord scale to chord widths
-      const blueWidth = Math.max(group.wordWidth * scale, scaledMinBoxWidth); // Ensure minimum readable width
+      const blueWidth = group.wordWidth * scale;
       const redWidth = group.chordInfo?.width
         ? Math.max(
             group.chordInfo.width * chordScale,
@@ -484,6 +484,7 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
     paddingHorizontal: 0,
     zIndex: 1,
+    overflow: "visible",
   },
   redBox: {
     position: "absolute",
@@ -512,6 +513,8 @@ const styles = StyleSheet.create({
   blueBoxText: {
     color: "white",
     textAlign: "center",
+    flexWrap: "nowrap",
+    overflow: "visible",
   },
   redBoxText: {
     color: "white",
