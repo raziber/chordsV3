@@ -333,7 +333,6 @@ export function GroupVisualizationComponent({
                         {
                           left: group.x,
                           bottom: 0, // Anchor to bottom of row
-                          width: group.blueWidth,
                         },
                       ]}
                     >
@@ -512,7 +511,7 @@ const styles = StyleSheet.create({
   },
   blueBoxText: {
     color: "white",
-    textAlign: "center",
+    textAlign: "left",
     flexWrap: "nowrap",
     overflow: "visible",
   },
