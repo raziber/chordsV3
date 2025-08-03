@@ -8,53 +8,8 @@
  */
 import React from "react";
 import { SafeAreaView, StyleSheet, View, Text, ScrollView } from "react-native";
-import { LyricsWithChords } from "@/components/LyricsWithChords";
-import { ChordData } from "@/types/chordVisualizer.types";
-import {
-  COLORS,
-  ROW_VERTICAL_MARGIN,
-} from "@/constants/chordVisualizerConstants";
-
-// ======================= Sample Data =======================
-const sampleLine1 = "Love of my life - you've hurt me";
-const sampleChords1: ChordData[] = [
-  { text: "A", position: 0.5 },
-  { text: "F#m", position: 26.5 },
-];
-
-const sampleLine2 = "You've broken my heart and now you leave me";
-const sampleChords2: ChordData[] = [
-  { text: "G#m", position: 0 },
-  { text: "Bm", position: 14.5 },
-  { text: "E", position: 34 },
-];
-
-const sampleLine3 = "Love of my life can't you see?";
-const sampleChords3: ChordData[] = [
-  { text: "E7", position: 0 },
-  { text: "A", position: 7.5 },
-  { text: "D", position: 23.5 },
-];
-
-const sampleLine4 = "";
-const sampleChords4: ChordData[] = [
-  { text: "D", position: 0 },
-  { text: "Bm", position: 1 },
-  { text: "Em", position: 2 },
-  { text: "A", position: 3 },
-];
-
-const sampleLine5 = "";
-const sampleChords5: ChordData[] = [
-  { text: "D", position: 0 },
-  { text: "Bm", position: 1 },
-  { text: "G", position: 2 },
-  { text: "D", position: 3 },
-  { text: "E", position: 4 },
-];
-
-const sampleLine6 = "And this is only lyrics";
-const sampleChords6: ChordData[] = [];
+import { ExampleSong } from "@/components/ExampleSong";
+import { COLORS } from "@/constants/chordVisualizerConstants";
 
 // ======================= Component =======================
 const ChordVisualizer = () => {
@@ -77,46 +32,9 @@ const ChordVisualizer = () => {
             <Text style={styles.sectionTitle}>Simple Usage Examples:</Text>
 
             <View style={styles.exampleGroup}>
-              <Text style={styles.exampleLabel}>Line By Line:</Text>
-              <LyricsWithChords
-                lyrics={sampleLine4}
-                chords={sampleChords4}
-                containerStyle={styles.exampleLine}
-              />
-              <LyricsWithChords
-                lyrics={sampleLine5}
-                chords={sampleChords5}
-                containerStyle={styles.exampleLine}
-              />
-              <LyricsWithChords
-                lyrics={sampleLine1}
-                chords={sampleChords1}
-                containerStyle={styles.exampleLine}
-              />
-              <LyricsWithChords
-                lyrics={sampleLine2}
-                chords={sampleChords2}
-                containerStyle={styles.exampleLine}
-              />
-              <LyricsWithChords
-                lyrics={sampleLine3}
-                chords={sampleChords3}
-                containerStyle={styles.exampleLine}
-              />
-              <LyricsWithChords
-                lyrics={sampleLine4}
-                chords={sampleChords4}
-                containerStyle={styles.exampleLine}
-              />
-              <LyricsWithChords
-                lyrics={sampleLine5}
-                chords={sampleChords5}
-                containerStyle={styles.exampleLine}
-              />
-              <LyricsWithChords
-                lyrics={sampleLine6}
-                chords={sampleChords6}
-                containerStyle={styles.exampleLine}
+              <ExampleSong
+                title="Line By Line:"
+                containerStyle={styles.exampleSong}
               />
             </View>
           </View>
@@ -126,50 +44,29 @@ const ChordVisualizer = () => {
             <Text style={styles.sectionTitle}>How to Use:</Text>
             <View style={styles.codeBlock}>
               <Text style={styles.codeText}>
-                {`// Simple usage
+                {`// Example song component (perfect for demos/settings)
+<ExampleSong />
+
+// With custom title
+<ExampleSong title="Song Preview:" />
+
+// Without the title line, custom styling
+<ExampleSong
+  showTitle={false}
+  containerStyle={{ marginVertical: 16 }}
+  lineStyle={{ marginBottom: 6 }}
+/>
+
+// Individual lyrics with chords
 <LyricsWithChords
   lyrics="Love of my life - you've hurt me"
   chords={[
     { text: "A", position: 0.5 },
     { text: "F#m", position: 26.5 }
   ]}
-/>
-
-// Scale controls (place anywhere)
-<ScaleControls title="Scale Settings" />
-
-// With custom styling
-<LyricsWithChords
-  lyrics="Your lyrics"
-  chords={chordsArray}
-  containerStyle={{ marginVertical: 8 }}
 />`}
               </Text>
             </View>
-          </View>
-
-          {/* Benefits */}
-          <View style={styles.benefitsSection}>
-            <Text style={styles.sectionTitle}>Benefits of New Component:</Text>
-            <Text style={styles.benefitItem}>
-              ✅ Drop-in replacement - just provide lyrics & chords
-            </Text>
-            <Text style={styles.benefitItem}>
-              ✅ Self-contained - all measurement logic included
-            </Text>
-            <Text style={styles.benefitItem}>
-              ✅ Database-persisted scale settings
-            </Text>
-            <Text style={styles.benefitItem}>✅ No debugging clutter</Text>
-            <Text style={styles.benefitItem}>
-              ✅ Reusable anywhere in the app
-            </Text>
-            <Text style={styles.benefitItem}>
-              ✅ Scale controls can be placed separately
-            </Text>
-            <Text style={styles.benefitItem}>
-              ✅ Same functionality with 95% less code
-            </Text>
           </View>
         </View>
       </ScrollView>
@@ -192,7 +89,7 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingVertical: 100,
-    paddingHorizontal: 16,
+    paddingHorizontal: 4,
   },
   title: {
     fontSize: 28,
@@ -258,19 +155,8 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderColor: "#4b5563",
   },
-  exampleLabel: {
-    fontSize: 14,
-    color: "#e5e7eb",
-    fontWeight: "500",
-    marginBottom: 4,
-  },
-  exampleLine: {
-    // backgroundColor: "#111827",
-    padding: 0,
-    marginBottom: ROW_VERTICAL_MARGIN,
-    borderRadius: 0,
-    borderWidth: 0,
-    borderColor: "#4b5563",
+  exampleSong: {
+    // Custom styling for the example song component
   },
   codeBlock: {
     backgroundColor: "#0f172a",
