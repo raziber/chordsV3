@@ -61,7 +61,7 @@ interface GroupVisualizationComponentProps {
 // Basic layout constants
 const VERTICAL_SPACING = 2;
 const CHORD_BOX_HORIZONTAL_MARGIN = 4; // Margin only for chord boxes to prevent overlapping
-const MIN_BOX_WIDTH = 20; // Minimum width for readability
+const CHORD_MIN_BOX_WIDTH = 20; // Minimum chord box width for readability
 const CHORD_BOX_PADDING_VERTICAL = 3; // Small padding for visual appeal
 const CONTAINER_PADDING = 4; // Container padding - should match styles.container.padding
 
@@ -99,7 +99,7 @@ export function GroupVisualizationComponent({
     const scaledVerticalSpacing = VERTICAL_SPACING * scale;
     const scaledChordBoxMargin = CHORD_BOX_HORIZONTAL_MARGIN * chordScale;
     const scaledRowMargin = ROW_VERTICAL_MARGIN * scale;
-    const scaledMinBoxWidth = MIN_BOX_WIDTH * scale;
+    const scaledChordMinBoxWidth = CHORD_MIN_BOX_WIDTH * chordScale;
     const scaledChordBoxPaddingVertical = CHORD_BOX_PADDING_VERTICAL * scale;
 
     // Use the actual container width measured from the parent, minus padding
@@ -120,14 +120,16 @@ export function GroupVisualizationComponent({
     const positionedGroups = processedGroups.map((group) => {
       // Use actual measured widths - these come from the measurement components
       // Apply scale to word widths and chord scale to chord widths
-      const blueWidth = Math.max(group.wordWidth * scale, scaledMinBoxWidth); // Ensure minimum readable width
+      const blueWidth = group.wordWidth * scale;
       const redWidth = group.chordInfo?.width
         ? Math.max(
             group.chordInfo.width * chordScale,
-            MIN_BOX_WIDTH * chordScale
-          ) // Chords now scale with chordScale
+            scaledChordMinBoxWidth
+          ) // Chords maintain minimum width
         : 0;
-      const redOffset = (group.chordInfo?.centerOffset || 0) * scale; // Scale the offset though
+      const redOffset =
+        (group.chordInfo?.centerOffset || 0) *
+        (group.isWordVisible ? scale : chordScale); // Scale with visible element
 
       let blueX_tentative = currentX;
       let finalBlueX = blueX_tentative;
