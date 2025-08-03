@@ -80,28 +80,6 @@ interface CreatePlaylistModalProps {
 - Privacy settings
 - Cover image selection
 
-### LyricsLine
-
-Component for displaying individual lines of lyrics with highlighting and navigation.
-
-**Props:**
-
-```typescript
-interface LyricsLineProps {
-  line: string;
-  chords?: string[];
-  isHighlighted?: boolean;
-  onPress?: () => void;
-}
-```
-
-**Features:**
-
-- Chord positioning above lyrics
-- Highlighting for current line
-- Touch interaction
-- Responsive text sizing
-
 ### SongDetailModal
 
 Comprehensive modal showing detailed song information including chords, lyrics, and metadata.
@@ -133,7 +111,6 @@ interface SongDetailModalProps {
 - `PreIntroSection` - Expandable pre-intro content
 - `ChordBar` - Horizontal chord progression display
 - `SuggestionsSection` - Placeholder for song suggestions
-- `LyricsLine` - Individual lyrics line with positioned chords
 
 **Related Files:**
 
