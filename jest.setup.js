@@ -45,19 +45,48 @@ jest.mock("@react-native-firebase/auth", () => ({
   })),
 }));
 
-jest.mock("@react-native-firebase/firestore", () => ({
-  firestore: jest.fn(() => ({
-    collection: jest.fn(() => ({
-      doc: jest.fn(() => ({
-        set: jest.fn(() => Promise.resolve()),
-        get: jest.fn(() => Promise.resolve()),
-        update: jest.fn(() => Promise.resolve()),
-        delete: jest.fn(() => Promise.resolve()),
-      })),
-      add: jest.fn(() => Promise.resolve()),
+jest.mock("@react-native-firebase/firestore", () => {
+  const collection = jest.fn(() => ({
+    doc: jest.fn(() => ({
+      set: jest.fn(() => Promise.resolve()),
       get: jest.fn(() => Promise.resolve()),
+      update: jest.fn(() => Promise.resolve()),
+      delete: jest.fn(() => Promise.resolve()),
     })),
-  })),
+    add: jest.fn(() => Promise.resolve()),
+    get: jest.fn(() => Promise.resolve()),
+  }));
+  return {
+    getFirestore: jest.fn(() => ({})),
+    collection,
+    doc: jest.fn(() => ({})),
+    setDoc: jest.fn(() => Promise.resolve()),
+    getDoc: jest.fn(() => Promise.resolve({ exists: () => false, data: () => ({}) })),
+    updateDoc: jest.fn(() => Promise.resolve()),
+    deleteDoc: jest.fn(() => Promise.resolve()),
+    getDocs: jest.fn(() => Promise.resolve([])),
+    query: jest.fn(),
+    where: jest.fn(),
+    orderBy: jest.fn(),
+    limit: jest.fn(),
+    serverTimestamp: jest.fn(() => new Date()),
+    arrayUnion: jest.fn(),
+    arrayRemove: jest.fn(),
+    Timestamp: { fromDate: jest.fn(), now: jest.fn() },
+  };
+});
+
+// Mock Google Sign-In
+jest.mock("@react-native-google-signin/google-signin", () => ({
+  GoogleSignin: {
+    hasPlayServices: jest.fn(),
+    signIn: jest.fn(),
+    getTokens: jest.fn(async () => ({ idToken: "", accessToken: "" })),
+    signOut: jest.fn(),
+    getCurrentUser: jest.fn(),
+  },
+  GoogleSigninButton: jest.fn(),
+  statusCodes: {},
 }));
 
 // Mock expo modules

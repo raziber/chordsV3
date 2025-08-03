@@ -22,6 +22,7 @@ import { ScaleControls } from "@/components/ScaleControls";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { ExampleSong } from "@/components/ExampleSong";
 import { ScrollView } from "react-native-gesture-handler";
+import { useScaleSettings } from "@/hooks/useScaleSettings";
 
 // ======================= Types =======================
 interface SongLayoutSettingsModalProps {
@@ -37,6 +38,7 @@ export function SongLayoutSettingsModal({
   // ======================= Hooks =======================
   const backgroundColor = useThemeColor({}, "background");
   const borderColor = useThemeColor({}, "tabIconDefault");
+  const scaleSettings = useScaleSettings();
 
   // ======================= Handlers =======================
   const handleBackdropPress = () => {
@@ -70,12 +72,14 @@ export function SongLayoutSettingsModal({
                   showChordScale={true}
                   showPresets={true}
                   containerStyle={styles.scaleControlsContainer}
+                  scaleSettings={scaleSettings}
                 />
 
                 <ExampleSong
                   containerStyle={{ marginVertical: 16 }}
                   lineStyle={{ marginBottom: 6 }}
                   showTitle={true}
+                  scaleSettings={scaleSettings}
                 />
               </View>
             </ThemedView>
