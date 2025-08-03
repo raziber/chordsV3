@@ -12,10 +12,14 @@ import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import SpotifyAuthModal from "@/components/modals/SpotifyAuthModal";
+import SongLayoutSettingsModal from "@/components/modals/SongLayoutSettingsModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import CacheService from "@/services/cacheService";
-import { spotifyAuthService, type SpotifyUser } from "@/services/spotifyAuthService";
+import {
+  spotifyAuthService,
+  type SpotifyUser,
+} from "@/services/spotifyAuthService";
 
 export default function ProfileScreen() {
   const { user, signOut, isLoading } = useAuth();
@@ -25,6 +29,8 @@ export default function ProfileScreen() {
   const [isSpotifyLoggingIn, setIsSpotifyLoggingIn] = useState(false);
   const [spotifyUser, setSpotifyUser] = useState<SpotifyUser | null>(null);
   const [isSpotifyModalVisible, setIsSpotifyModalVisible] = useState(false);
+  const [isSongLayoutModalVisible, setIsSongLayoutModalVisible] =
+    useState(false);
   const colorScheme = useColorScheme();
 
   useEffect(() => {
@@ -64,18 +70,16 @@ export default function ProfileScreen() {
         },
       },
     ]);
-  }; 
+  };
 
   const handleSpotifyLogout = async () => {
     try {
       setIsSpotifyLoggingOut(true);
       await spotifyAuthService.logout();
       setSpotifyUser(null);
-      Alert.alert(
-        "Logged Out",
-        "Successfully logged out from Spotify",
-        [{ text: "OK" }]
-      );
+      Alert.alert("Logged Out", "Successfully logged out from Spotify", [
+        { text: "OK" },
+      ]);
     } catch (error) {
       console.error("Spotify logout failed:", error);
       Alert.alert("Logout Failed", "Failed to logout from Spotify", [
@@ -102,11 +106,9 @@ export default function ProfileScreen() {
       );
     } catch (error) {
       console.error("Spotify login failed:", error);
-      Alert.alert(
-        "Login Failed",
-        "Failed to authenticate with Spotify",
-        [{ text: "OK" }]
-      );
+      Alert.alert("Login Failed", "Failed to authenticate with Spotify", [
+        { text: "OK" },
+      ]);
     } finally {
       setIsSpotifyLoggingIn(false);
     }
@@ -140,182 +142,208 @@ export default function ProfileScreen() {
       <ParallaxScrollView
         headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
         headerImage={
-        <View style={styles.headerContainer}>
-          <View style={styles.profileImageContainer}>
-            {user?.photo ? (
-              <Image source={{ uri: user.photo }} style={styles.profileImage} />
-            ) : (
-              <View
-                style={[
-                  styles.profileImage,
-                  { backgroundColor: isDark ? "#444" : "#ccc" },
-                ]}
-              >
-                <ThemedText style={styles.profileImageText}>
-                  {user?.name?.charAt(0).toUpperCase() || "U"}
-                </ThemedText>
-              </View>
-            )}
+          <View style={styles.headerContainer}>
+            <View style={styles.profileImageContainer}>
+              {user?.photo ? (
+                <Image
+                  source={{ uri: user.photo }}
+                  style={styles.profileImage}
+                />
+              ) : (
+                <View
+                  style={[
+                    styles.profileImage,
+                    { backgroundColor: isDark ? "#444" : "#ccc" },
+                  ]}
+                >
+                  <ThemedText style={styles.profileImageText}>
+                    {user?.name?.charAt(0).toUpperCase() || "U"}
+                  </ThemedText>
+                </View>
+              )}
+            </View>
           </View>
-        </View>
-      }
-    >
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.profileInfo}>
-          <ThemedText type="title" style={styles.userName}>
-            {user?.name || "Unknown User"}
-          </ThemedText>
-          <ThemedText style={styles.userEmail}>{user?.email}</ThemedText>
+        }
+      >
+        <ThemedView style={styles.container}>
+          <ThemedView style={styles.profileInfo}>
+            <ThemedText type="title" style={styles.userName}>
+              {user?.name || "Unknown User"}
+            </ThemedText>
+            <ThemedText style={styles.userEmail}>{user?.email}</ThemedText>
+          </ThemedView>
+
+          <ThemedView style={styles.section}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>
+              Account Settings
+            </ThemedText>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={() =>
+                Alert.alert(
+                  "Coming Soon",
+                  "This feature will be available in a future update."
+                )
+              }
+            >
+              <ThemedText style={styles.settingText}>
+                Manage Playlists
+              </ThemedText>
+              <ThemedText style={styles.settingArrow}>→</ThemedText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={() => setIsSongLayoutModalVisible(true)}
+            >
+              <ThemedText style={styles.settingText}>
+                Song Layout Settings
+              </ThemedText>
+              <ThemedText style={styles.settingArrow}>→</ThemedText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={() =>
+                Alert.alert(
+                  "Coming Soon",
+                  "This feature will be available in a future update."
+                )
+              }
+            >
+              <ThemedText style={styles.settingText}>
+                Privacy Settings
+              </ThemedText>
+              <ThemedText style={styles.settingArrow}>→</ThemedText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={() =>
+                Alert.alert(
+                  "Coming Soon",
+                  "This feature will be available in a future update."
+                )
+              }
+            >
+              <ThemedText style={styles.settingText}>Notifications</ThemedText>
+              <ThemedText style={styles.settingArrow}>→</ThemedText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={() => setIsSpotifyModalVisible(true)}
+            >
+              <ThemedText style={styles.settingText}>Spotify</ThemedText>
+              <ThemedText style={styles.settingArrow}>→</ThemedText>
+            </TouchableOpacity>
+          </ThemedView>
+
+          <ThemedView style={styles.section}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>
+              Support
+            </ThemedText>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={() =>
+                Alert.alert(
+                  "Coming Soon",
+                  "This feature will be available in a future update."
+                )
+              }
+            >
+              <ThemedText style={styles.settingText}>Help & Support</ThemedText>
+              <ThemedText style={styles.settingArrow}>→</ThemedText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={() =>
+                Alert.alert(
+                  "Coming Soon",
+                  "This feature will be available in a future update."
+                )
+              }
+            >
+              <ThemedText style={styles.settingText}>About</ThemedText>
+              <ThemedText style={styles.settingArrow}>→</ThemedText>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.settingItem,
+                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
+              ]}
+              onPress={handleClearCache}
+              disabled={isClearingCache}
+            >
+              {isClearingCache ? (
+                <ActivityIndicator size="small" />
+              ) : (
+                <>
+                  <ThemedText style={styles.settingText}>
+                    Clear Cache
+                  </ThemedText>
+                  <ThemedText style={styles.settingArrow}>→</ThemedText>
+                </>
+              )}
+            </TouchableOpacity>
+          </ThemedView>
+
+          <ThemedView style={styles.signOutSection}>
+            <TouchableOpacity
+              style={[
+                styles.signOutButton,
+                { opacity: isSigningOut || isLoading ? 0.6 : 1 },
+              ]}
+              onPress={handleSignOut}
+              disabled={isSigningOut || isLoading}
+            >
+              {isSigningOut ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <ThemedText style={styles.signOutText}>Sign Out</ThemedText>
+              )}
+            </TouchableOpacity>
+          </ThemedView>
         </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Account Settings
-          </ThemedText>
-
-          <TouchableOpacity
-            style={[
-              styles.settingItem,
-              { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-            ]}
-            onPress={() =>
-              Alert.alert(
-                "Coming Soon",
-                "This feature will be available in a future update."
-              )
-            }
-          >
-            <ThemedText style={styles.settingText}>Manage Playlists</ThemedText>
-            <ThemedText style={styles.settingArrow}>→</ThemedText>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.settingItem,
-              { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-            ]}
-            onPress={() =>
-              Alert.alert(
-                "Coming Soon",
-                "This feature will be available in a future update."
-              )
-            }
-          >
-            <ThemedText style={styles.settingText}>Privacy Settings</ThemedText>
-            <ThemedText style={styles.settingArrow}>→</ThemedText>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.settingItem,
-              { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-            ]}
-            onPress={() =>
-              Alert.alert(
-                "Coming Soon",
-                "This feature will be available in a future update."
-              )
-            }
-          >
-            <ThemedText style={styles.settingText}>Notifications</ThemedText>
-            <ThemedText style={styles.settingArrow}>→</ThemedText>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.settingItem,
-              { borderBottomColor: isDark ? '#444' : '#e0e0e0' },
-            ]}
-            onPress={() => setIsSpotifyModalVisible(true)}
-          >
-            <ThemedText style={styles.settingText}>Spotify</ThemedText>
-            <ThemedText style={styles.settingArrow}>→</ThemedText>
-          </TouchableOpacity>
-        </ThemedView>
-
-        <ThemedView style={styles.section}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Support
-          </ThemedText>
-
-          <TouchableOpacity
-            style={[
-              styles.settingItem,
-              { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-            ]}
-            onPress={() =>
-              Alert.alert(
-                "Coming Soon",
-                "This feature will be available in a future update."
-              )
-            }
-          >
-            <ThemedText style={styles.settingText}>Help & Support</ThemedText>
-            <ThemedText style={styles.settingArrow}>→</ThemedText>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.settingItem,
-              { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-            ]}
-            onPress={() =>
-              Alert.alert(
-                "Coming Soon",
-                "This feature will be available in a future update."
-              )
-            }
-          >
-            <ThemedText style={styles.settingText}>About</ThemedText>
-            <ThemedText style={styles.settingArrow}>→</ThemedText>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.settingItem,
-              { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-            ]}
-            onPress={handleClearCache}
-            disabled={isClearingCache}
-          >
-            {isClearingCache ? (
-              <ActivityIndicator size="small" />
-            ) : (
-              <>
-                <ThemedText style={styles.settingText}>Clear Cache</ThemedText>
-                <ThemedText style={styles.settingArrow}>→</ThemedText>
-              </>
-            )}
-          </TouchableOpacity>
-        </ThemedView>
-
-        <ThemedView style={styles.signOutSection}>
-          <TouchableOpacity
-            style={[
-              styles.signOutButton,
-              { opacity: isSigningOut || isLoading ? 0.6 : 1 },
-            ]}
-            onPress={handleSignOut}
-            disabled={isSigningOut || isLoading}
-          >
-            {isSigningOut ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <ThemedText style={styles.signOutText}>Sign Out</ThemedText>
-            )}
-          </TouchableOpacity>
-        </ThemedView>
-      </ThemedView>
-      <SpotifyAuthModal
-        visible={isSpotifyModalVisible}
-        onClose={() => setIsSpotifyModalVisible(false)}
-        onLogin={handleSpotifyLogin}
-        onLogout={handleSpotifyLogout}
-        isLoggingIn={isSpotifyLoggingIn}
-        isLoggingOut={isSpotifyLoggingOut}
-        user={spotifyUser}
-      />
-    </ParallaxScrollView>
+        <SpotifyAuthModal
+          visible={isSpotifyModalVisible}
+          onClose={() => setIsSpotifyModalVisible(false)}
+          onLogin={handleSpotifyLogin}
+          onLogout={handleSpotifyLogout}
+          isLoggingIn={isSpotifyLoggingIn}
+          isLoggingOut={isSpotifyLoggingOut}
+          user={spotifyUser}
+        />
+        <SongLayoutSettingsModal
+          visible={isSongLayoutModalVisible}
+          onClose={() => setIsSongLayoutModalVisible(false)}
+        />
+      </ParallaxScrollView>
     </>
   );
 }

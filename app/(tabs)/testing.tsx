@@ -9,7 +9,6 @@
 import React from "react";
 import { SafeAreaView, StyleSheet, View, Text, ScrollView } from "react-native";
 import { LyricsWithChords } from "@/components/LyricsWithChords";
-import { ScaleControls } from "@/components/ScaleControls";
 import { ChordData } from "@/types/chordVisualizer.types";
 import {
   COLORS,
@@ -17,48 +16,6 @@ import {
 } from "@/constants/chordVisualizerConstants";
 
 // ======================= Sample Data =======================
-const LEADING_SPACES_COUNT = 20;
-
-// Sample lyrics with leading spaces (as in original)
-const originalLyricsRaw =
-  " ".repeat(LEADING_SPACES_COUNT) +
-  "Love of my life - you've hurt me, You've broken my heart and now you leave me. Love of my life can't you see?";
-
-// Chord data with original positions (before leading space adjustment)
-const chordData: ChordData[] = [
-  // Intro
-  { text: "D", position: -9.0 + LEADING_SPACES_COUNT },
-  { text: "Bm", position: -8.0 + LEADING_SPACES_COUNT },
-  { text: "Em", position: -7.0 + LEADING_SPACES_COUNT },
-  { text: "A", position: -6.0 + LEADING_SPACES_COUNT },
-  { text: "D", position: -5.0 + LEADING_SPACES_COUNT },
-  { text: "Bm", position: -4.0 + LEADING_SPACES_COUNT },
-  { text: "G", position: -3.0 + LEADING_SPACES_COUNT },
-  { text: "D", position: -2.0 + LEADING_SPACES_COUNT },
-  { text: "E", position: -1.0 + LEADING_SPACES_COUNT },
-  // Verse 1
-  { text: "A", position: 0.5 + LEADING_SPACES_COUNT },
-  { text: "F#m", position: 26.5 + LEADING_SPACES_COUNT },
-  { text: "G#m", position: 27.5 + LEADING_SPACES_COUNT },
-  { text: "Bm", position: 42.0 + LEADING_SPACES_COUNT },
-  { text: "E", position: 61.5 + LEADING_SPACES_COUNT },
-  { text: "E7", position: 72.0 + LEADING_SPACES_COUNT },
-  { text: "A", position: 79.5 + LEADING_SPACES_COUNT },
-  { text: "A7", position: 91.0 + LEADING_SPACES_COUNT },
-  { text: "D", position: 105.5 + LEADING_SPACES_COUNT },
-  // Outro
-  { text: "D", position: 120.0 + LEADING_SPACES_COUNT },
-  { text: "Bm", position: 130.0 + LEADING_SPACES_COUNT },
-  { text: "Em", position: 140.0 + LEADING_SPACES_COUNT },
-  { text: "A", position: 150.0 + LEADING_SPACES_COUNT },
-  { text: "D", position: 160.0 + LEADING_SPACES_COUNT },
-  { text: "Bm", position: 170.0 + LEADING_SPACES_COUNT },
-  { text: "G", position: 180.0 + LEADING_SPACES_COUNT },
-  { text: "D", position: 190.0 + LEADING_SPACES_COUNT },
-  { text: "E", position: 200.0 + LEADING_SPACES_COUNT },
-].sort((a, b) => a.position - b.position);
-
-// Additional sample lines for demonstration
 const sampleLine1 = "Love of my life - you've hurt me";
 const sampleChords1: ChordData[] = [
   { text: "A", position: 0.5 },
@@ -115,24 +72,7 @@ const ChordVisualizer = () => {
             Now using the new LyricsWithChords component!
           </Text>
 
-          {/* Scale Controls - can be placed anywhere in the app */}
-          <ScaleControls title="📏 Scale Controls" />
-
-          {/* Demonstration Section */}
-          <View style={styles.demonstrationSection}>
-            <Text style={styles.sectionTitle}>Original Complex Example:</Text>
-            <Text style={styles.sectionDescription}>
-              The same data from before, now displayed with a single component
-            </Text>
-
-            <LyricsWithChords
-              lyrics={originalLyricsRaw}
-              chords={chordData}
-              containerStyle={styles.lyricsContainer}
-            />
-          </View>
-
-          {/* Additional Examples */}
+          {/* Examples */}
           <View style={styles.examplesSection}>
             <Text style={styles.sectionTitle}>Simple Usage Examples:</Text>
 
@@ -251,7 +191,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingVertical: 24,
+    paddingVertical: 100,
     paddingHorizontal: 16,
   },
   title: {
