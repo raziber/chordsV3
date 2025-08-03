@@ -12,6 +12,7 @@ import { View, Text, StyleSheet } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useScaleSettings } from "@/hooks/useScaleSettings";
 import { useAuth } from "@/contexts/AuthContext";
+import { ExampleSong } from "@/components/ExampleSong";
 
 // ======================= Component =======================
 export const ScaleSettingsTest: React.FC = () => {

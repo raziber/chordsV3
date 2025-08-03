@@ -77,7 +77,13 @@ export function ScaleControls({
   }
 
   return (
-    <View style={[styles.container, containerStyle]}>
+    <View
+      style={[
+        styles.container,
+        containerStyle,
+        { borderWidth: 0, borderColor: "#d8dce2ff", gap: 12 },
+      ]}
+    >
       {title && <Text style={styles.title}>{title}</Text>}
 
       {/* Text Scale Control */}
@@ -169,11 +175,6 @@ export function ScaleControls({
           )}
         </View>
       )}
-
-      {/* Auto-save info */}
-      <Text style={styles.infoText}>
-        Settings auto-save with 1-second delay
-      </Text>
     </View>
   );
 }
@@ -184,20 +185,19 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: "#1f2937",
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: "#374151",
-    marginVertical: 8,
   },
   title: {
     fontSize: 16,
     fontWeight: "bold",
     color: "#f59e0b",
-    marginBottom: 12,
     textAlign: "center",
   },
   scaleGroup: {
     alignItems: "center",
-    marginBottom: 16,
+    borderWidth: 0,
+    borderColor: "#4b5563",
   },
   scaleLabel: {
     fontSize: 16,

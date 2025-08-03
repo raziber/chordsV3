@@ -20,6 +20,8 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { ScaleControls } from "@/components/ScaleControls";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { ExampleSong } from "@/components/ExampleSong";
+import { ScrollView } from "react-native-gesture-handler";
 
 // ======================= Types =======================
 interface SongLayoutSettingsModalProps {
@@ -55,27 +57,25 @@ export function SongLayoutSettingsModal({
             <ThemedView
               style={[styles.container, { backgroundColor, borderColor }]}
             >
-              <View style={styles.header}>
-                <ThemedText style={styles.title}>
-                  Song Layout Settings
-                </ThemedText>
+              <View>
                 <TouchableOpacity style={styles.closeButton} onPress={onClose}>
                   <ThemedText style={styles.closeButtonText}>✕</ThemedText>
                 </TouchableOpacity>
               </View>
 
               <View style={styles.content}>
-                <ThemedText style={styles.description}>
-                  Adjust how songs are displayed in the app. Changes are saved
-                  automatically.
-                </ThemedText>
-
                 <ScaleControls
                   title="Display Scale"
                   showTextScale={true}
                   showChordScale={true}
                   showPresets={true}
                   containerStyle={styles.scaleControlsContainer}
+                />
+
+                <ExampleSong
+                  containerStyle={{ marginVertical: 16 }}
+                  lineStyle={{ marginBottom: 6 }}
+                  showTitle={true}
                 />
               </View>
             </ThemedView>
@@ -99,6 +99,7 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     borderRadius: 12,
     borderWidth: 1,
+    padding: 16,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -107,19 +108,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 255, 255, 0.1)",
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: "600",
   },
   closeButton: {
     width: 32,
@@ -134,14 +122,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   content: {
-    padding: 20,
-  },
-  description: {
-    fontSize: 14,
-    opacity: 0.8,
-    marginBottom: 20,
-    textAlign: "center",
-    lineHeight: 20,
+    padding: 0,
   },
   scaleControlsContainer: {
     backgroundColor: "transparent",
