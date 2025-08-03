@@ -12,7 +12,10 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import Slider from "@react-native-community/slider";
-import { useScaleSettings } from "@/hooks/useScaleSettings";
+import {
+  useScaleSettings,
+  type UseScaleSettingsReturn,
+} from "@/hooks/useScaleSettings";
 
 // ======================= Types =======================
 interface ScaleControlsProps {
@@ -32,6 +35,8 @@ interface ScaleControlsProps {
   stepSize?: number;
   /** Whether to show preset buttons (default: true) */
   showPresets?: boolean;
+  /** Optional override for scale settings */
+  scaleSettings?: UseScaleSettingsReturn;
 }
 
 // ======================= Component =======================
@@ -44,10 +49,18 @@ export function ScaleControls({
   maxScale = 2.0,
   stepSize = 0.01,
   showPresets = true,
+  scaleSettings,
 }: ScaleControlsProps) {
   // ======================= Scale Settings =======================
-  const { textScale, chordScale, loading, error, setTextScale, setChordScale } =
-    useScaleSettings();
+  const internalScale = useScaleSettings();
+  const {
+    textScale,
+    chordScale,
+    loading,
+    error,
+    setTextScale,
+    setChordScale,
+  } = scaleSettings ?? internalScale;
 
   // ======================= Preset Values =======================
   const presetValues = [0.8, 1.0, 1.2, 1.5];

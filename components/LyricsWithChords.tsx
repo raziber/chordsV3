@@ -3,22 +3,7 @@
  *
  * A simple, drop-in component that displays a line of lyrics with positioned chords above them.
  * Automatically handles text measurement, chord positioning, line wrapping, and scaling.
- * Uses database-per        {((cleanLyrics.trim() &&
-        effectiveWordMeasurementComplete &&
-        relativeCharMetrics.size > 0) ||
-        (!cleanLyrics.trim() &&
-          adjustedChords.length > 0 &&
-          chordMeasurementComplete)) &&
-        processedGroups.length > 0 && (
-          <GroupVisualizationComponent
-            processedGroups={processedGroups}
-            showDebug={false}
-            scale={textScale}
-            chordScale={chordScale}
-            hideContainer={true}
-            onChordPress={onChordPress}
-          />
-        )}ttings via useScaleSettings hook.
+ * Uses database-persisted scale settings via useScaleSettings hook.
  *
  * Author: Razi Berg
  */
@@ -26,7 +11,10 @@
 // ======================= Imports =======================
 import React, { useState, useMemo, useEffect } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { useScaleSettings } from "@/hooks/useScaleSettings";
+import {
+  useScaleSettings,
+  type UseScaleSettingsReturn,
+} from "@/hooks/useScaleSettings";
 import { useChordMeasurement } from "@/hooks/useChordMeasurement";
 import { useWordMeasurement } from "@/hooks/useWordMeasurement";
 import { useChordLyricsAnalysis } from "@/hooks/useChordLyricsAnalysis";
@@ -55,6 +43,8 @@ interface LyricsWithChordsProps {
   containerStyle?: any;
   /** Optional chord click handler */
   onChordPress?: (chordName: string) => void;
+  /** Optional override for scale settings */
+  scaleSettings?: UseScaleSettingsReturn;
 }
 
 // ======================= Component =======================
@@ -63,14 +53,16 @@ export function LyricsWithChords({
   chords,
   containerStyle,
   onChordPress,
+  scaleSettings,
 }: LyricsWithChordsProps) {
   // ======================= Scale Settings =======================
+  const internalScale = useScaleSettings();
   const {
     textScale,
     chordScale,
     loading: scaleLoading,
     error: scaleError,
-  } = useScaleSettings();
+  } = scaleSettings ?? internalScale;
 
   // ======================= State =======================
   const [charWidthMap, setCharWidthMap] = useState<Map<number, number>>(

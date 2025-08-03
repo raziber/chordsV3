@@ -13,7 +13,7 @@ import {
 } from "@/services/userSettingsService";
 
 // ======================= Types =======================
-interface UseScaleSettingsReturn {
+export interface UseScaleSettingsReturn {
   textScale: number;
   chordScale: number;
   loading: boolean;

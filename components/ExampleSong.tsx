@@ -14,6 +14,7 @@ import { View, Text, StyleSheet, ViewStyle } from "react-native";
 import { LyricsWithChords } from "@/components/LyricsWithChords";
 import { ChordData } from "@/types/chordVisualizer.types";
 import { ROW_VERTICAL_MARGIN } from "@/constants/chordVisualizerConstants";
+import { type UseScaleSettingsReturn } from "@/hooks/useScaleSettings";
 
 // ======================= Types =======================
 interface ExampleSongProps {
@@ -25,6 +26,8 @@ interface ExampleSongProps {
   lineStyle?: ViewStyle;
   /** Whether to show the title line */
   showTitle?: boolean;
+  /** Optional override for scale settings */
+  scaleSettings?: UseScaleSettingsReturn;
 }
 
 // ======================= Sample Data =======================
@@ -86,6 +89,7 @@ export function ExampleSong({
   containerStyle,
   lineStyle,
   showTitle = true,
+  scaleSettings,
 }: ExampleSongProps) {
   // ======================= Render =======================
   return (
@@ -104,6 +108,7 @@ export function ExampleSong({
             lyrics={line.lyrics}
             chords={line.chords}
             containerStyle={[styles.exampleLine, lineStyle]}
+            scaleSettings={scaleSettings}
           />
         );
       })}
