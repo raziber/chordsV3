@@ -45,7 +45,7 @@ test('chord spacing unaffected by lyric scale', () => {
     {
       id: 1,
       type: 'chord only' as const,
-      wordWidth: 0,
+      wordWidth: 40,
       isWordVisible: false,
       start: 0,
       end: 0,
@@ -55,7 +55,7 @@ test('chord spacing unaffected by lyric scale', () => {
     {
       id: 2,
       type: 'chord only' as const,
-      wordWidth: 0,
+      wordWidth: 40,
       isWordVisible: false,
       start: 1,
       end: 1,

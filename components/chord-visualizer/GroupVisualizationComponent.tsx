@@ -119,8 +119,9 @@ export function GroupVisualizationComponent({
 
     const positionedGroups = processedGroups.map((group) => {
       // Use actual measured widths - these come from the measurement components
-      // Apply scale to word widths and chord scale to chord widths
-      const blueWidth = group.wordWidth * scale;
+      // Scale invisible word boxes for chord-only groups with chordScale
+      const blueWidth =
+        group.wordWidth * (group.isWordVisible ? scale : chordScale);
       const redWidth = group.chordInfo?.width
         ? Math.max(
             group.chordInfo.width * chordScale,
