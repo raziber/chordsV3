@@ -1,0 +1,25 @@
+# Font parsing temporary and generated files
+temp_font_work/
+**/*.txt
+**/*.csv
+
+# Python cache
+__pycache__/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Any downloaded fonts (if using download mode)
+fonts/
+**/fonts/
+**/*.ttf
+**/*.otf
+
+# Output files from kerning extraction
+**/*_kern.txt
+**/*_kerning.txt
+
+# Any visualization outputs
+**/*.png
+**/*.svg
+**/*.html
