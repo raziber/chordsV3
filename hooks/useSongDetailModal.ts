@@ -26,7 +26,6 @@ interface CharPositions {
 
 export const useSongDetailModal = (isVisible: boolean) => {
   // State management
-  const [isPreIntroExpanded, setIsPreIntroExpanded] = useState(false);
   const [isChordModalVisible, setIsChordModalVisible] = useState(false);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
   const [charPositions, setCharPositions] = useState<CharPositions>({});
@@ -43,7 +42,6 @@ export const useSongDetailModal = (isVisible: boolean) => {
       previousVisibility.current = isVisible;
 
       if (isVisible) {
-        setIsPreIntroExpanded(false);
         slideUp().start();
       } else {
         slideDown().start();
@@ -78,8 +76,6 @@ export const useSongDetailModal = (isVisible: boolean) => {
 
   return {
     // State
-    isPreIntroExpanded,
-    setIsPreIntroExpanded,
     isChordModalVisible,
     selectedChord,
     charPositions,

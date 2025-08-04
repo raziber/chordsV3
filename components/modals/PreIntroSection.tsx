@@ -3,25 +3,29 @@
  * Author: Razi Berg
  */
 
-import React from "react";
-import { View, TouchableOpacity, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { ThemedText } from "@/components/ThemedText";
+import React, { useCallback, useState } from 'react';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ThemedText } from '@/components/ThemedText';
 
 interface PreIntroSectionProps {
   preIntro: string;
-  isExpanded: boolean;
-  onToggle: () => void;
 }
 
-export const PreIntroSection: React.FC<PreIntroSectionProps> = ({
-  preIntro,
-  isExpanded,
-  onToggle,
-}) => {
+export const PreIntroSection: React.FC<PreIntroSectionProps> = ({ preIntro }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const handleToggle = useCallback(() => {
+    setIsExpanded((prev) => !prev);
+  }, []);
+
   return (
     <View style={styles.section}>
-      <TouchableOpacity onPress={onToggle} style={styles.header} activeOpacity={0.7}>
+      <TouchableOpacity
+        onPressIn={handleToggle}
+        style={styles.header}
+        activeOpacity={0.7}
+      >
         <Ionicons
           name={isExpanded ? 'chevron-down' : 'chevron-forward'}
           size={20}
