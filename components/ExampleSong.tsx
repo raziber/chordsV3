@@ -12,6 +12,7 @@
 import React from "react";
 import { View, Text, StyleSheet, ViewStyle } from "react-native";
 import { LyricsWithChords } from "@/components/LyricsWithChords";
+import { MeasurementCacheProvider } from '@/contexts/MeasurementCacheContext';
 import { ChordData } from "@/types/chordVisualizer.types";
 import { ROW_VERTICAL_MARGIN } from "@/constants/chordVisualizerConstants";
 import { type UseScaleSettingsReturn } from "@/hooks/useScaleSettings";
@@ -93,7 +94,8 @@ export function ExampleSong({
 }: ExampleSongProps) {
   // ======================= Render =======================
   return (
-    <View style={[styles.container, containerStyle]}>
+    <MeasurementCacheProvider>
+      <View style={[styles.container, containerStyle]}>
       {title && <Text style={styles.title}>{title}</Text>}
 
       {SAMPLE_SONG_DATA.lines.map((line, index) => {
@@ -113,6 +115,7 @@ export function ExampleSong({
         );
       })}
     </View>
+    </MeasurementCacheProvider>
   );
 }
 

@@ -15,6 +15,7 @@ import {
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
 import { LyricsWithChords } from '@/components/LyricsWithChords';
+import { MeasurementCacheProvider } from '@/contexts/MeasurementCacheContext';
 import { Song, Line } from '@/types/song';
 import { ChordDiagramModal } from './ChordDiagramModal';
 import { SongDetailHeader } from './SongDetailHeader';
@@ -66,8 +67,9 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     return null;
   }
 
+  const songKey = `${currentSong.metadata.title}-${currentSong.metadata.artist}`;
+
   const renderLine = (line: Line, lineIndex: number, sectionIndex: number) => {
-    const songKey = `${currentSong.metadata.title}-${currentSong.metadata.artist}`;
     const lineKey = `${songKey}-section-${sectionIndex}-line-${lineIndex}`;
     const { lyrics, chords } = convertLineToLyricsWithChords(line);
 
@@ -121,14 +123,14 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 showsVerticalScrollIndicator={true}
                 persistentScrollbar={true}
               >
-                <SongMetadata song={currentSong} />
+                <MeasurementCacheProvider>
+                  <SongMetadata song={currentSong} />
 
                 {currentSong.preIntro && (
                   <PreIntroSection preIntro={currentSong.preIntro} />
                 )}
 
                 {currentSong.sections.map((section, index) => {
-                  const songKey = `${currentSong.metadata.title}-${currentSong.metadata.artist}`;
                   return (
                     <View key={`${songKey}-section-${index}`} style={styles.section}>
                       <ThemedText style={styles.sectionName}>
@@ -145,6 +147,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   song={currentSong}
                   onSongDetailOpen={handleSuggestionSongDetail}
                 />
+                </MeasurementCacheProvider>
               </ScrollView>
             </ThemedView>
           </Animated.View>
