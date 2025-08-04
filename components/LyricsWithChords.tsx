@@ -10,6 +10,7 @@
 
 // ======================= Imports =======================
 import React, { useState, useMemo, useEffect } from "react";
+import { useMeasurementCache } from '@/contexts/MeasurementCacheContext';
 import { View, Text, StyleSheet } from "react-native";
 import {
   useScaleSettings,
@@ -65,9 +66,7 @@ export function LyricsWithChords({
   } = scaleSettings ?? internalScale;
 
   // ======================= State =======================
-  const [charWidthMap, setCharWidthMap] = useState<Map<number, number>>(
-    new Map()
-  );
+  const { charWidthMap, addCharWidth } = useMeasurementCache();
   const [relativeCharMetrics, setRelativeCharMetrics] = useState<
     Map<number, RelativeCharacterMetrics>
   >(new Map());
@@ -111,13 +110,14 @@ export function LyricsWithChords({
     chordMetricsMap,
     chordMeasurementComplete,
     handleChordMeasurement,
+    chordsToMeasure,
   } = useChordMeasurement(adjustedChords);
 
   const {
-    uniqueWords,
     wordMeasurementComplete,
     wordMetricsMap,
     handleWordMeasurement,
+    measurementText,
   } = useWordMeasurement(cleanLyrics);
 
   // For chord-only lines, we don't need word measurement
@@ -261,13 +261,7 @@ export function LyricsWithChords({
   }, [charWidthMap, cleanLyrics]);
 
   // ======================= Handlers =======================
-  const handleCharMeasurement = (charCode: number, width: number) => {
-    setCharWidthMap((prev) => {
-      const newMap = new Map(prev);
-      newMap.set(charCode, width);
-      return newMap;
-    });
-  };
+  const handleCharMeasurement = addCharWidth;
 
   // ======================= Render =======================
   // Show loading or error states
@@ -295,17 +289,17 @@ export function LyricsWithChords({
   return (
     <View style={[styles.container, containerStyle]}>
       {/* Hidden measurement components - only render if needed */}
-      {adjustedChords.length > 0 && (
+      {chordsToMeasure.length > 0 && (
         <ChordMeasurementComponent
-          chords={adjustedChords}
+          chords={chordsToMeasure}
           showDebug={false}
           onChordMeasurement={handleChordMeasurement}
         />
       )}
 
-      {cleanLyrics.trim() && (
+      {measurementText && measurementText.trim() && (
         <WordMeasurementComponent
-          text={cleanLyrics}
+          text={measurementText}
           showDebug={false}
           onWordMeasurement={handleWordMeasurement}
           onCharMeasurement={handleCharMeasurement}

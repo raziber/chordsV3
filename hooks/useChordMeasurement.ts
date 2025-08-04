@@ -2,8 +2,9 @@
  * Custom hook for unique chord measurement logic
  * Author: Razi Berg
  */
-import { useState, useEffect, useMemo } from "react";
-import { getUniqueChordTexts } from "@/utils/chordVisualizerUtils";
+import { useState, useEffect, useMemo } from 'react';
+import { getUniqueChordTexts } from '@/utils/chordVisualizerUtils';
+import { useMeasurementCache } from '@/contexts/MeasurementCacheContext';
 
 interface ChordMetrics {
   text: string;
@@ -17,9 +18,7 @@ interface ChordData {
 }
 
 export const useChordMeasurement = (chords: ChordData[]) => {
-  const [chordMetrics, setChordMetrics] = useState<Map<string, ChordMetrics>>(
-    new Map()
-  );
+  const { chordMetricsMap, addChordMetric } = useMeasurementCache();
   const [chordMeasurementComplete, setChordMeasurementComplete] =
     useState(false);
 
@@ -28,53 +27,37 @@ export const useChordMeasurement = (chords: ChordData[]) => {
     return getUniqueChordTexts([], chords, []);
   }, [chords]);
 
-  // Auto-complete chord measurement if no chords
+  // Determine which chords still need measurement
+  const chordsToMeasure = useMemo(() => {
+    return chords.filter((chord) => !chordMetricsMap.has(chord.text));
+  }, [chords, chordMetricsMap]);
+
   useEffect(() => {
-    if (uniqueChords.length === 0) {
-      setChordMeasurementComplete(true);
-    } else {
-      setChordMeasurementComplete(false);
-    }
-  }, [uniqueChords.length]);
+    const complete = uniqueChords.every((ch) => chordMetricsMap.has(ch));
+    setChordMeasurementComplete(complete);
+  }, [uniqueChords, chordMetricsMap]);
 
   const handleChordMeasurement = (
     chordText: string,
     width: number,
-    height: number
+    height: number,
   ) => {
-    setChordMetrics((prev) => {
-      const newMap = new Map(prev);
-      newMap.set(chordText, {
-        text: chordText,
-        width,
-        height,
-      });
-
-      // Check if all unique chords are measured
-      if (newMap.size === uniqueChords.length) {
-        setChordMeasurementComplete(true);
-      }
-
-      return newMap;
-    });
+    addChordMetric(chordText, width, height);
   };
 
   // Helper function to get metrics for all chords
-  const getAllChordMetrics = useMemo(() => {
+  const chordMetrics = useMemo(() => {
     return chords
-      .map((chord) => chordMetrics.get(chord.text))
+      .map((chord) => chordMetricsMap.get(chord.text))
       .filter(Boolean) as ChordMetrics[];
-  }, [chords, chordMetrics]);
+  }, [chords, chordMetricsMap]);
 
   return {
-    // Main metrics map
-    chordMetricsMap: chordMetrics,
+    chordMetricsMap,
     chordMeasurementComplete,
-
-    // All chord metrics array
-    chordMetrics: getAllChordMetrics,
-
-    // Handler
+    chordMetrics,
     handleChordMeasurement,
+    chordsToMeasure,
   };
 };
+

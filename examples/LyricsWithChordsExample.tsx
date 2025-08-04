@@ -11,6 +11,7 @@
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { LyricsWithChords } from "@/components/LyricsWithChords";
+import { MeasurementCacheProvider } from '@/contexts/MeasurementCacheContext';
 import { ScaleControls } from "@/components/ScaleControls";
 import { ChordData } from "@/types/chordVisualizer.types";
 
@@ -38,7 +39,8 @@ const sampleChords3: ChordData[] = [
 // ======================= Component =======================
 export function LyricsWithChordsExample() {
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <MeasurementCacheProvider>
+      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>🎵 Lyrics with Chords Example</Text>
 
       <Text style={styles.subtitle}>
@@ -122,6 +124,7 @@ export function LyricsWithChordsExample() {
         <Text style={styles.featureText}>✅ Responsive scaling and layout</Text>
       </View>
     </ScrollView>
+    </MeasurementCacheProvider>
   );
 }
 
