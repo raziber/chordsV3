@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions } from "react-native";
 import {
   createSlideAnimation,
@@ -26,7 +26,6 @@ interface CharPositions {
 
 export const useSongDetailModal = (isVisible: boolean) => {
   // State management
-  const [isPreIntroExpanded, setIsPreIntroExpanded] = useState(false);
   const [isChordModalVisible, setIsChordModalVisible] = useState(false);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
   const [charPositions, setCharPositions] = useState<CharPositions>({});
@@ -43,7 +42,6 @@ export const useSongDetailModal = (isVisible: boolean) => {
       previousVisibility.current = isVisible;
 
       if (isVisible) {
-        setIsPreIntroExpanded(false);
         slideUp().start();
       } else {
         slideDown().start();
@@ -66,20 +64,18 @@ export const useSongDetailModal = (isVisible: boolean) => {
   };
 
   // Chord interaction handlers
-  const handleChordClick = (chordName: string) => {
+  const handleChordClick = useCallback((chordName: string) => {
     setSelectedChord(chordName);
     setIsChordModalVisible(true);
-  };
+  }, []);
 
-  const closeChordModal = () => {
+  const closeChordModal = useCallback(() => {
     setIsChordModalVisible(false);
     setSelectedChord(null);
-  };
+  }, []);
 
   return {
     // State
-    isPreIntroExpanded,
-    setIsPreIntroExpanded,
     isChordModalVisible,
     selectedChord,
     charPositions,
