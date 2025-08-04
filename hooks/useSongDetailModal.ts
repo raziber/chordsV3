@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Dimensions } from "react-native";
 import {
   createSlideAnimation,
@@ -66,15 +66,15 @@ export const useSongDetailModal = (isVisible: boolean) => {
   };
 
   // Chord interaction handlers
-  const handleChordClick = (chordName: string) => {
+  const handleChordClick = useCallback((chordName: string) => {
     setSelectedChord(chordName);
     setIsChordModalVisible(true);
-  };
+  }, []);
 
-  const closeChordModal = () => {
+  const closeChordModal = useCallback(() => {
     setIsChordModalVisible(false);
     setSelectedChord(null);
-  };
+  }, []);
 
   return {
     // State

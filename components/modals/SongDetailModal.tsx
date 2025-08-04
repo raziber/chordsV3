@@ -59,7 +59,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     scrollViewRef.current?.scrollTo({ y: 0, animated: false });
     setIsPreIntroExpanded(false);
     closeChordModal();
-  }, [currentSong, setIsPreIntroExpanded, closeChordModal]);
+  }, [currentSong, closeChordModal]);
 
   const handleSuggestionSongDetail = useCallback((suggestionSong: Song) => {
     setCurrentSong(suggestionSong);
@@ -130,7 +130,9 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   <PreIntroSection
                     preIntro={currentSong.preIntro}
                     isExpanded={isPreIntroExpanded}
-                    onToggle={() => setIsPreIntroExpanded(!isPreIntroExpanded)}
+                    onToggle={() =>
+                      setIsPreIntroExpanded((prev) => !prev)
+                    }
                   />
                 )}
 
