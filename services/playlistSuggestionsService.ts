@@ -1,16 +1,18 @@
-import { PlaylistSong } from "./databaseService";
-import { searchTrack, getRelatedArtists, getTopTrack } from "./deezerService";
-import { transformSongDataToUGResults } from "./songTransformationService";
-import CacheService from "./cacheService";
-import { TabResult, SearchResult } from "@/types/search";
+import { PlaylistSong } from './databaseService';
+import { searchTrack, getRelatedArtists, getTopTrack } from './deezerService';
+import { transformSongDataToUGResults } from './songTransformationService';
+import CacheService from './cacheService';
+import { TabResult, SearchResult } from '@/types/search';
 
-const CACHE_PREFIX = "playlist-suggestions:";
+const CACHE_PREFIX = 'playlist-suggestions:';
 const CACHE_TTL = 24 * 60 * 60 * 1000; // one day
 
 // Helper to convert SearchResult to TabResult with optional preview URL
 const convertSearchResultToTabResult = (
   result: SearchResult,
-  preview?: string
+  preview?: string,
+  albumCoverUrl?: string,
+  artistCoverUrl?: string
 ): TabResult => ({
   id: result.id,
   song_id: result.song_id,
@@ -22,8 +24,12 @@ const convertSearchResultToTabResult = (
   votes: result.votes,
   rating: undefined,
   difficulty: undefined,
-  album_cover: undefined,
-  artist_cover: undefined,
+  album_cover: albumCoverUrl
+    ? { has_album_cover: true, web_album_cover: albumCoverUrl }
+    : undefined,
+  artist_cover: artistCoverUrl
+    ? { has_artist_cover: true, web_artist_cover: artistCoverUrl }
+    : undefined,
 });
 
 /**
@@ -46,7 +52,7 @@ export async function getPlaylistSongSuggestions(
     playlistSongs.map(
       (s) =>
         `${s.song_name}`.trim().toLowerCase() +
-        "__" +
+        '__' +
         `${s.artist_name}`.trim().toLowerCase()
     )
   );
@@ -59,7 +65,7 @@ export async function getPlaylistSongSuggestions(
       cachedSuggestions = cached.filter((tab) => {
         const key =
           `${tab.song_name}`.trim().toLowerCase() +
-          "__" +
+          '__' +
           `${tab.artist_name}`.trim().toLowerCase();
         return !playlistSongSet.has(key);
       });
@@ -111,12 +117,14 @@ export async function getPlaylistSongSuggestions(
       if (ugResults.length > 0) {
         const tab = convertSearchResultToTabResult(
           ugResults[0],
-          topTrack.preview
+          topTrack.preview,
+          topTrack.album?.cover,
+          topTrack.artist.picture
         );
         const id = tab.song_id || tab.id;
         const key =
           `${tab.song_name}`.trim().toLowerCase() +
-          "__" +
+          '__' +
           `${tab.artist_name}`.trim().toLowerCase();
         if (id == null) continue;
         if (playlistSongSet.has(key)) continue;

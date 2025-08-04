@@ -15,7 +15,7 @@ import {
   NativeScrollEvent,
 } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
-import { TabResultItem } from "@/components/search/TabResultItem";
+import { SongListItem } from "@/components/SongListItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { Song } from "@/types/song";
 import { TabResult } from "@/types/search";
@@ -288,7 +288,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
     const isLiked = likedSongIds.has(songId);
 
     return (
-      <TabResultItem
+      <SongListItem
         item={item}
         onPress={handleSongPress}
         onAddPress={handleAddToLikedSongs}

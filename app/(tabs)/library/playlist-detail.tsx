@@ -19,7 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 // ======================= Components =======================
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
-import { TabResultItem } from "@/components/search/TabResultItem";
+import { SongListItem } from "@/components/SongListItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { PlaylistSuggestionsSection } from "@/components/library/PlaylistSuggestionsSection";
@@ -101,7 +101,7 @@ export default function PlaylistDetailScreen() {
 
   // ======================= Helper Functions =======================
   /**
-   * Converts PlaylistSong to TabResult for compatibility with TabResultItem
+   * Converts PlaylistSong to TabResult for compatibility with SongListItem
    */
   const convertToTabResult = useCallback((song: PlaylistSong): TabResult => {
     return {
@@ -109,6 +109,8 @@ export default function PlaylistDetailScreen() {
       song_name: song.song_name || "",
       artist_name: song.artist_name || "",
       tab_url: song.tab_url || "",
+      album_cover: song.album_cover,
+      artist_cover: song.artist_cover,
       votes: song.votes || 0,
       preview: song.preview,
     };
@@ -340,7 +342,7 @@ export default function PlaylistDetailScreen() {
     const isLiked = likedSongIds.has(songId);
 
     return (
-      <TabResultItem
+      <SongListItem
         item={tabResult}
         onPress={handleSongPress}
         onAddPress={handleAddToLikedSongs}

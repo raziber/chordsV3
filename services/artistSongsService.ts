@@ -17,7 +17,12 @@ const MAX_PAGES_PER_SONG = 1;
 const buildCacheKey = (artist: string): string =>
   `${CACHE_PREFIX}${artist.trim().toLowerCase()}`;
 
-const convertSearchResultToTabResult = (res: SearchResult): TabResult => ({
+const convertSearchResultToTabResult = (
+  res: SearchResult,
+  albumCoverUrl?: string,
+  artistCoverUrl?: string,
+  preview?: string
+): TabResult => ({
   id: res.id,
   song_id: res.song_id,
   song_name: res.song_name,
@@ -25,10 +30,15 @@ const convertSearchResultToTabResult = (res: SearchResult): TabResult => ({
   type: res.type,
   tab_url: res.tab_url,
   votes: res.votes,
+  preview,
   rating: undefined,
   difficulty: undefined,
-  album_cover: undefined,
-  artist_cover: undefined,
+  album_cover: albumCoverUrl
+    ? { has_album_cover: true, web_album_cover: albumCoverUrl }
+    : undefined,
+  artist_cover: artistCoverUrl
+    ? { has_artist_cover: true, web_artist_cover: artistCoverUrl }
+    : undefined,
 });
 
 // ======================= Main Export =======================
@@ -58,7 +68,14 @@ export const getArtistTopSongs = async (
         MAX_PAGES_PER_SONG,
       );
       if (ugResults.length > 0) {
-        results.push(convertSearchResultToTabResult(ugResults[0]));
+        results.push(
+          convertSearchResultToTabResult(
+            ugResults[0],
+            t.album?.cover,
+            t.artist.picture,
+            t.preview,
+          ),
+        );
       }
     } catch (err) {
       console.warn(`Failed to get UG results for ${t.title} by ${t.artist.name}:`, err);

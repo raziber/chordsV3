@@ -286,11 +286,11 @@ interface HapticTabProps {
 
 Main component for displaying songs consistently throughout the app.
 
-`SongItem` is a fully self-contained, reusable component that wraps `TabResultItem` with built-in functionality. It can be dropped anywhere in your app without additional setup.
+`SongItem` is a fully self-contained, reusable component that wraps `SongListItem` with built-in functionality. It can be dropped anywhere in your app without additional setup.
 
 #### Component Architecture
 
-- **`TabResultItem`** - Basic display component (requires manual setup)
+- **`SongListItem`** - Basic display component (requires manual setup)
 - **`SongItem`** - High-level wrapper with built-in functionality (recommended)
 
 #### Built-in Features

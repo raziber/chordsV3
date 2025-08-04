@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { TabResultItem } from "@/components/search/TabResultItem";
+import { SongListItem } from "@/components/SongListItem";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { TabResult } from "@/types/search";
@@ -206,7 +206,7 @@ export const SongItem: React.FC<SongItemProps> = ({
 
   return (
     <>
-      <TabResultItem
+      <SongListItem
         item={item}
         onPress={handleSongPress}
         onAddPress={handleAddPress}

@@ -2,11 +2,18 @@
  * Types for Deezer API responses
  */
 
+export interface DeezerAlbum {
+  cover?: string;
+  cover_small?: string;
+}
+
 export interface DeezerArtist {
   id: number;
   name: string;
   link: string;
   tracklist: string;
+  picture?: string;
+  picture_small?: string;
 }
 
 export interface DeezerTrack {
@@ -15,6 +22,7 @@ export interface DeezerTrack {
   link: string;
   preview: string;
   artist: DeezerArtist;
+  album?: DeezerAlbum;
 }
 
 export interface DeezerSearchResponse {
