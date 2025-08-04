@@ -18,7 +18,7 @@ interface ChordData {
 }
 
 export const useChordMeasurement = (chords: ChordData[]) => {
-  const { chordMetricsMap, addChordMetric } = useMeasurementCache();
+  const { chordMetricsMap, addChordMetric, loaded } = useMeasurementCache();
   const [chordMeasurementComplete, setChordMeasurementComplete] =
     useState(false);
 
@@ -29,13 +29,15 @@ export const useChordMeasurement = (chords: ChordData[]) => {
 
   // Determine which chords still need measurement
   const chordsToMeasure = useMemo(() => {
+    if (!loaded) return chords;
     return chords.filter((chord) => !chordMetricsMap.has(chord.text));
-  }, [chords, chordMetricsMap]);
+  }, [chords, chordMetricsMap, loaded]);
 
   useEffect(() => {
+    if (!loaded) return;
     const complete = uniqueChords.every((ch) => chordMetricsMap.has(ch));
     setChordMeasurementComplete(complete);
-  }, [uniqueChords, chordMetricsMap]);
+  }, [uniqueChords, chordMetricsMap, loaded]);
 
   const handleChordMeasurement = (
     chordText: string,
@@ -47,10 +49,11 @@ export const useChordMeasurement = (chords: ChordData[]) => {
 
   // Helper function to get metrics for all chords
   const chordMetrics = useMemo(() => {
+    if (!loaded) return [];
     return chords
       .map((chord) => chordMetricsMap.get(chord.text))
       .filter(Boolean) as ChordMetrics[];
-  }, [chords, chordMetricsMap]);
+  }, [chords, chordMetricsMap, loaded]);
 
   return {
     chordMetricsMap,

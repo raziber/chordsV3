@@ -123,8 +123,8 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 showsVerticalScrollIndicator={true}
                 persistentScrollbar={true}
               >
-                <MeasurementCacheProvider key={songKey}>
-                <SongMetadata song={currentSong} />
+                <MeasurementCacheProvider>
+                  <SongMetadata song={currentSong} />
 
                 {currentSong.preIntro && (
                   <PreIntroSection preIntro={currentSong.preIntro} />

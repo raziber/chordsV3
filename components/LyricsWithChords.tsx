@@ -66,7 +66,8 @@ export function LyricsWithChords({
   } = scaleSettings ?? internalScale;
 
   // ======================= State =======================
-  const { charWidthMap, addCharWidth } = useMeasurementCache();
+  const { charWidthMap, addCharWidth, loaded: cacheLoaded } =
+    useMeasurementCache();
   const [relativeCharMetrics, setRelativeCharMetrics] = useState<
     Map<number, RelativeCharacterMetrics>
   >(new Map());
@@ -289,7 +290,7 @@ export function LyricsWithChords({
   return (
     <View style={[styles.container, containerStyle]}>
       {/* Hidden measurement components - only render if needed */}
-      {chordsToMeasure.length > 0 && (
+      {cacheLoaded && chordsToMeasure.length > 0 && (
         <ChordMeasurementComponent
           chords={chordsToMeasure}
           showDebug={false}
@@ -297,7 +298,7 @@ export function LyricsWithChords({
         />
       )}
 
-      {measurementText && measurementText.trim() && (
+      {cacheLoaded && measurementText && measurementText.trim() && (
         <WordMeasurementComponent
           text={measurementText}
           showDebug={false}
@@ -309,12 +310,13 @@ export function LyricsWithChords({
       )}
 
       {/* Main visualization */}
-      {((cleanLyrics.trim() &&
-        effectiveWordMeasurementComplete &&
-        relativeCharMetrics.size > 0) ||
-        (!cleanLyrics.trim() &&
-          adjustedChords.length > 0 &&
-          chordMeasurementComplete)) &&
+      {cacheLoaded &&
+        ((cleanLyrics.trim() &&
+          effectiveWordMeasurementComplete &&
+          relativeCharMetrics.size > 0) ||
+          (!cleanLyrics.trim() &&
+            adjustedChords.length > 0 &&
+            chordMeasurementComplete)) &&
         processedGroups.length > 0 && (
           <GroupVisualizationComponent
             processedGroups={processedGroups}

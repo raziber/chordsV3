@@ -13,7 +13,8 @@ interface WordMetrics {
 }
 
 export const useWordMeasurement = (text: string) => {
-  const { wordMetricsMap, charWidthMap, addWordMetric } = useMeasurementCache();
+  const { wordMetricsMap, charWidthMap, addWordMetric, loaded } =
+    useMeasurementCache();
   const [wordMeasurementComplete, setWordMeasurementComplete] = useState(false);
 
   // Get unique word texts from the input text
@@ -22,8 +23,9 @@ export const useWordMeasurement = (text: string) => {
   }, [text]);
 
   const unmeasuredWords = useMemo(() => {
+    if (!loaded) return uniqueWords;
     return uniqueWords.filter((word) => !wordMetricsMap.has(word));
-  }, [uniqueWords, wordMetricsMap]);
+  }, [uniqueWords, wordMetricsMap, loaded]);
 
   const uniqueChars = useMemo(() => {
     const chars = new Set<string>();
@@ -34,24 +36,32 @@ export const useWordMeasurement = (text: string) => {
   }, [text]);
 
   const unmeasuredChars = useMemo(() => {
+    if (!loaded) return uniqueChars;
     return uniqueChars.filter((char) => !charWidthMap.has(char.charCodeAt(0)));
-  }, [uniqueChars, charWidthMap]);
+  }, [uniqueChars, charWidthMap, loaded]);
 
   const measurementText = useMemo(() => {
     const parts = [...unmeasuredWords, ...unmeasuredChars];
-    if (!charWidthMap.has('-'.charCodeAt(0))) {
+    if (loaded && !charWidthMap.has('-'.charCodeAt(0))) {
       parts.push('-');
     }
-    if (!wordMetricsMap.has(' -')) {
+    if (loaded && !wordMetricsMap.has(' -')) {
       parts.push(' -');
     }
     return parts.join(' ');
-  }, [unmeasuredWords, unmeasuredChars, charWidthMap, wordMetricsMap]);
+  }, [
+    unmeasuredWords,
+    unmeasuredChars,
+    charWidthMap,
+    wordMetricsMap,
+    loaded,
+  ]);
 
   useEffect(() => {
+    if (!loaded) return;
     const complete = uniqueWords.every((word) => wordMetricsMap.has(word));
     setWordMeasurementComplete(complete);
-  }, [uniqueWords, wordMetricsMap]);
+  }, [uniqueWords, wordMetricsMap, loaded]);
 
   const handleWordMeasurement = (
     wordText: string,
