@@ -1,3 +1,7 @@
+/**
+ * Screen displaying chart tracks with covers
+ * Author: Razi Berg
+ */
 import React, { useCallback, useEffect, useState } from "react";
 import {
   StyleSheet,
@@ -36,7 +40,7 @@ export default function ChartPlaylistScreen() {
   const accentColor = useThemeColor({}, "tint");
 
   const convertSearchResultToTabResult = useCallback(
-    (result: SearchResult): TabResult => ({
+    (result: SearchResult, coverUrl?: string): TabResult => ({
       id: result.id,
       song_id: result.song_id,
       song_name: result.song_name,
@@ -46,7 +50,9 @@ export default function ChartPlaylistScreen() {
       votes: result.votes,
       rating: undefined,
       difficulty: undefined,
-      album_cover: undefined,
+      album_cover: coverUrl
+        ? { has_album_cover: true, web_album_cover: coverUrl }
+        : undefined,
       artist_cover: undefined,
     }),
     []
@@ -72,7 +78,7 @@ export default function ChartPlaylistScreen() {
             1
           );
           if (ug.length > 0) {
-            results.push(convertSearchResultToTabResult(ug[0]));
+            results.push(convertSearchResultToTabResult(ug[0], track.cover));
           }
         } catch (err) {
           console.warn("Failed to transform", track, err);

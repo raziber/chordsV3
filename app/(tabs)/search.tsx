@@ -23,7 +23,6 @@ import { SongListItem } from "@/components/SongListItem";
 import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
-import { SongItem } from "@/components/SongItem";
 import { Ionicons } from "@expo/vector-icons";
 
 // Hooks
