@@ -13,7 +13,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
 
-interface TabResultItemProps {
+interface SongListItemProps {
   item: TabResult;
   onPress?: (item: TabResult) => void;
   onAddPress?: (item: TabResult) => void;
@@ -56,9 +56,9 @@ const PLACEHOLDER_IMAGE_URL =
   "https://www.ultimate-guitar.com/static/s3/ugdb/media/cover/artist/8/8098662f1fec03c4e12ffd240e7bfe75/primary-cover.jpg@300";
 
 /**
- * Component to display an individual search result
+ * Component to display a song in lists
  */
-export const TabResultItem: React.FC<TabResultItemProps> = ({
+export const SongListItem: React.FC<SongListItemProps> = ({
   item,
   onPress,
   onAddPress,

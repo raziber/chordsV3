@@ -31,7 +31,7 @@ import {
   Timestamp,
 } from "@react-native-firebase/firestore";
 import auth from "@react-native-firebase/auth";
-import { TabResult } from "@/types/search";
+import { TabResult, AlbumCover, ArtistCover } from "@/types/search";
 
 // ========================================
 // INTERFACES
@@ -53,6 +53,8 @@ export interface PlaylistSong {
   tab_url: string;
   preview?: string;
   votes?: number;
+  album_cover?: AlbumCover;
+  artist_cover?: ArtistCover;
   addedAt: Date;
 }
 
@@ -397,6 +399,8 @@ export class DatabaseService {
         tab_url: song.tab_url || "",
         addedAt: new Date(),
         ...(song.preview && { preview: song.preview }),
+        ...(song.album_cover && { album_cover: song.album_cover }),
+        ...(song.artist_cover && { artist_cover: song.artist_cover }),
         ...(song.votes !== undefined && { votes: song.votes }),
       };
 

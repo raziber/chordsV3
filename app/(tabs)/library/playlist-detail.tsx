@@ -19,7 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 // ======================= Components =======================
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
-import { TabResultItem } from "@/components/search/TabResultItem";
+import { SongListItem } from "@/components/SongListItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { PlaylistSuggestionsSection } from "@/components/library/PlaylistSuggestionsSection";
@@ -98,21 +98,6 @@ export default function PlaylistDetailScreen() {
   const backgroundColor = useThemeColor({}, "background");
   const textColor = useThemeColor({}, "text");
   const accentColor = useThemeColor({}, "tint");
-
-  // ======================= Helper Functions =======================
-  /**
-   * Converts PlaylistSong to TabResult for compatibility with TabResultItem
-   */
-  const convertToTabResult = useCallback((song: PlaylistSong): TabResult => {
-    return {
-      song_id: song.id || "",
-      song_name: song.song_name || "",
-      artist_name: song.artist_name || "",
-      tab_url: song.tab_url || "",
-      votes: song.votes || 0,
-      preview: song.preview,
-    };
-  }, []);
 
   // ======================= Data Loading =======================
   /**
@@ -335,13 +320,12 @@ export default function PlaylistDetailScreen() {
       return null;
     }
 
-    const tabResult = convertToTabResult(item);
     const songId = item.id;
     const isLiked = likedSongIds.has(songId);
 
     return (
-      <TabResultItem
-        item={tabResult}
+      <SongListItem
+        item={item}
         onPress={handleSongPress}
         onAddPress={handleAddToLikedSongs}
         onMenuPress={handleMenuPress}

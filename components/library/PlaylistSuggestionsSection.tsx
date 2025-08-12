@@ -4,7 +4,7 @@ import { PlaylistSong } from "@/services/databaseService";
 import { TabResult } from "@/types/search";
 import { Song } from "@/types/song";
 import { ThemedText } from "@/components/ThemedText";
-import { TabResultItem } from "@/components/search/TabResultItem";
+import { SongListItem } from "@/components/SongListItem";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { fetchTabData } from "@/lib/search/fetchTabData";
 import { useAuth } from "@/contexts/AuthContext";
@@ -161,7 +161,7 @@ export const PlaylistSuggestionsSection: React.FC<PlaylistSuggestionsSectionProp
     const songId = DatabaseService.generateSongId(item);
     const isLiked = likedSongIds.has(songId);
     return (
-      <TabResultItem
+      <SongListItem
         item={item}
         onPress={handleSongPress}
         onAddPress={handleAddToLikedSongs}

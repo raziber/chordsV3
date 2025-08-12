@@ -1,3 +1,7 @@
+/**
+ * Screen displaying chart tracks with covers
+ * Author: Razi Berg
+ */
 import React, { useCallback, useEffect, useState } from "react";
 import {
   StyleSheet,
@@ -13,13 +17,17 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
-import { SongItem } from "@/components/SongItem";
+import { SongListItem } from "@/components/SongListItem";
+import { SongDetailModal } from "@/components/modals/SongDetailModal";
+import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import DatabaseService from "@/services/databaseService";
 import chartService, { ChartTrack } from "@/services/chartService";
 import { transformSongDataToUGResults } from "@/services/songTransformationService";
 import { useAuth } from "@/contexts/AuthContext";
 import { TabResult, SearchResult } from "@/types/search";
+import { Song } from "@/types/song";
+import { fetchTabData } from "@/lib/search/fetchTabData";
 
 export default function ChartPlaylistScreen() {
   const { chartName, tag } = useLocalSearchParams<{ chartName: string; tag?: string }>();
@@ -31,12 +39,16 @@ export default function ChartPlaylistScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [likedSongIds, setLikedSongIds] = useState<Set<string>>(new Set());
+  const [selectedSong, setSelectedSong] = useState<Song | null>(null);
+  const [isDetailModalVisible, setIsDetailModalVisible] = useState(false);
+  const [isOptionsModalVisible, setIsOptionsModalVisible] = useState(false);
+  const [selectedSongForOptions, setSelectedSongForOptions] = useState<TabResult | null>(null);
 
   const backgroundColor = useThemeColor({}, "background");
   const accentColor = useThemeColor({}, "tint");
 
   const convertSearchResultToTabResult = useCallback(
-    (result: SearchResult): TabResult => ({
+    (result: SearchResult, coverUrl?: string): TabResult => ({
       id: result.id,
       song_id: result.song_id,
       song_name: result.song_name,
@@ -46,7 +58,9 @@ export default function ChartPlaylistScreen() {
       votes: result.votes,
       rating: undefined,
       difficulty: undefined,
-      album_cover: undefined,
+      album_cover: coverUrl
+        ? { has_album_cover: true, web_album_cover: coverUrl }
+        : undefined,
       artist_cover: undefined,
     }),
     []
@@ -72,7 +86,7 @@ export default function ChartPlaylistScreen() {
             1
           );
           if (ug.length > 0) {
-            results.push(convertSearchResultToTabResult(ug[0]));
+            results.push(convertSearchResultToTabResult(ug[0], track.cover));
           }
         } catch (err) {
           console.warn("Failed to transform", track, err);
@@ -100,22 +114,109 @@ export default function ChartPlaylistScreen() {
     setIsRefreshing(false);
   }, [fetchChart]);
 
-  const handleLikedChange = useCallback((song: TabResult, isLiked: boolean) => {
-    const songId = DatabaseService.generateSongId(song);
-    if (isLiked) {
-      setLikedSongIds((prev) => new Set(prev).add(songId));
-    } else {
-      setLikedSongIds((prev) => {
-        const ns = new Set(prev);
-        ns.delete(songId);
-        return ns;
-      });
-    }
-  }, []);
-
   const handleError = useCallback((msg: string) => {
     setError(msg);
     setTimeout(() => setError(null), 3000);
+  }, []);
+
+  const handleSongPress = useCallback(
+    async (item: TabResult) => {
+      if (!item.tab_url) {
+        handleError('No tab URL available for this result. Cannot fetch details.');
+        return;
+      }
+      try {
+        const songData = await fetchTabData(item.tab_url);
+        if (songData) {
+          setSelectedSong(songData);
+          setIsDetailModalVisible(true);
+          if (user?.id) {
+            try {
+              const songId = DatabaseService.generateSongId(item);
+              await DatabaseService.addRecentlyPlayed(user.id, {
+                songId,
+                song_name: item.song_name || 'Unknown Song',
+                artist_name: item.artist_name || 'Unknown Artist',
+                tab_url: item.tab_url,
+              });
+            } catch (err) {
+              console.error('Error adding to recently played', err);
+            }
+          }
+        } else {
+          handleError('Failed to load the tab. Please try again later.');
+        }
+      } catch (err) {
+        handleError('An error occurred while loading the tab.');
+      }
+    },
+    [user?.id, handleError],
+  );
+
+  const handleAddToLikedSongs = useCallback(
+    async (item: TabResult) => {
+      if (!user?.id) {
+        handleError('Please sign in to add songs to your favorites');
+        return;
+      }
+      try {
+        const songId = DatabaseService.generateSongId(item);
+        const isLiked = likedSongIds.has(songId);
+        if (isLiked) {
+          const success = await DatabaseService.removeFromLikedSongs(user.id, songId);
+          if (success) {
+            setLikedSongIds((prev) => {
+              const ns = new Set(prev);
+              ns.delete(songId);
+              return ns;
+            });
+          }
+        } else {
+          const success = await DatabaseService.addToLikedSongs(user.id, item);
+          if (success) {
+            setLikedSongIds((prev) => new Set(prev).add(songId));
+          }
+        }
+      } catch (err) {
+        console.error('Failed to update liked songs', err);
+        handleError('Failed to update favorites. Please try again.');
+      }
+    },
+    [user?.id, likedSongIds, handleError],
+  );
+
+  const handleMenuPress = useCallback((item: TabResult) => {
+    setSelectedSongForOptions(item);
+    setIsOptionsModalVisible(true);
+  }, []);
+
+  const handleCloseOptionsModal = useCallback(() => {
+    setIsOptionsModalVisible(false);
+    setSelectedSongForOptions(null);
+  }, []);
+
+  const handleCloseDetailModal = useCallback(() => {
+    setIsDetailModalVisible(false);
+    setSelectedSong(null);
+  }, []);
+
+  const handleAddToPlaylist = useCallback((song: TabResult) => {
+    console.log('Add to playlist', song.song_name);
+  }, []);
+  const handleAddToQueue = useCallback((song: TabResult) => {
+    console.log('Add to queue', song.song_name);
+  }, []);
+  const handlePlayNext = useCallback((song: TabResult) => {
+    console.log('Play next', song.song_name);
+  }, []);
+  const handleShare = useCallback((song: TabResult) => {
+    console.log('Share', song.song_name);
+  }, []);
+  const handleDownload = useCallback((song: TabResult) => {
+    console.log('Download', song.song_name);
+  }, []);
+  const handleReport = useCallback((song: TabResult) => {
+    console.log('Report', song.song_name);
   }, []);
 
   const handleBack = useCallback(() => {
@@ -126,12 +227,12 @@ export default function ChartPlaylistScreen() {
     const songId = DatabaseService.generateSongId(item);
     const isLiked = likedSongIds.has(songId);
     return (
-      <SongItem
+      <SongListItem
         item={item}
+        onPress={handleSongPress}
+        onAddPress={handleAddToLikedSongs}
+        onMenuPress={handleMenuPress}
         isLiked={isLiked}
-        onLikedChange={handleLikedChange}
-        onError={handleError}
-        onAddToPlaylist={() => {}}
       />
     );
   };
@@ -222,6 +323,22 @@ export default function ChartPlaylistScreen() {
           }
         />
       </ThemedView>
+      <SongDetailModal
+        song={selectedSong}
+        visible={isDetailModalVisible}
+        onClose={handleCloseDetailModal}
+      />
+      <SongOptionsModal
+        song={selectedSongForOptions}
+        visible={isOptionsModalVisible}
+        onClose={handleCloseOptionsModal}
+        onAddToPlaylist={handleAddToPlaylist}
+        onAddToQueue={handleAddToQueue}
+        onPlayNext={handlePlayNext}
+        onShare={handleShare}
+        onDownload={handleDownload}
+        onReport={handleReport}
+      />
     </SafeAreaView>
   );
 }

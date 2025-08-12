@@ -210,7 +210,7 @@ interface PlaylistResultItemProps {
 - Song count display
 - Last modified date
 - Options menu access
-- Consistent styling with SongItem
+  - Consistent styling with SongListItem
 
 **Usage:**
 
@@ -282,54 +282,41 @@ interface HapticTabProps {
 <details>
 <summary><h2 id="core-components">Core Components</h2></summary>
 
-### SongItem
+### SongListItem
 
 Main component for displaying songs consistently throughout the app.
 
-`SongItem` is a fully self-contained, reusable component that wraps `TabResultItem` with built-in functionality. It can be dropped anywhere in your app without additional setup.
+`SongListItem` shows song metadata, cover images, and action buttons. Use it anywhere a song needs to be displayed.
 
-#### Component Architecture
+#### Features
 
-- **`TabResultItem`** - Basic display component (requires manual setup)
-- **`SongItem`** - High-level wrapper with built-in functionality (recommended)
-
-#### Built-in Features
-
-- Tab data fetching & parsing
-- Song detail modal (full content, chords, lyrics)
-- Song options modal (playlist, queue, share, etc.)
-- Recently played tracking
-- Loading states & error handling
-- Add/remove liked songs
-- Haptic feedback
+- Album or artist cover display
+- Song metadata (artist, votes)
+- Preview playback button
+- Options menu and add/remove favorites
 
 #### Basic Usage
 
 ```tsx
-import { SongItem } from "@/components/SongItem";
+import { SongListItem } from "@/components/SongListItem";
 
-// Simple usage
-<SongItem item={songData} isLiked={false} />
-
-// With state management
-<SongItem
-  item={song}
-  isLiked={likedSongs.has(songId)}
-  onLikedChange={(song, liked) => updateLikedState(song, liked)}
-  onError={(error) => setError(error)}
-/>
-```
+<SongListItem
+  item={songData}
+  onPress={handleSongPress}
+  onAddPress={handleAddToFavorites}
+  onMenuPress={handleMenu}
+  isLiked={false}
+/>```
 
 #### Props
 
 ```typescript
-interface SongItemProps {
-  item: SearchResult;
-  isLiked: boolean;
-  onLikedChange?: (song: SearchResult, liked: boolean) => void;
-  onError?: (error: Error) => void;
-  showOptions?: boolean;
-  variant?: "default" | "compact" | "detailed";
+interface SongListItemProps {
+  item: TabResult;
+  onPress?: (item: TabResult) => void;
+  onAddPress?: (item: TabResult) => void;
+  onMenuPress?: (item: TabResult) => void;
+  isLiked?: boolean;
 }
 ```
 

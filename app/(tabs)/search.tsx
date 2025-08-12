@@ -19,11 +19,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedView } from "@/components/ThemedView";
 import { ThemedText } from "@/components/ThemedText";
 import { SuggestionItem } from "@/components/search/SuggestionItem";
-import { TabResultItem } from "@/components/search/TabResultItem";
+import { SongListItem } from "@/components/SongListItem";
 import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
 import { SongDetailModal } from "@/components/modals/SongDetailModal";
 import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
-import { SongItem } from "@/components/SongItem";
 import { Ionicons } from "@expo/vector-icons";
 
 // Hooks
@@ -403,7 +402,7 @@ export default function SearchScreen() {
             const isLiked = likedSongIds.has(songId);
 
             return (
-              <TabResultItem
+              <SongListItem
                 item={item}
                 onPress={handleTabResultPress}
                 onAddPress={handleAddToLikedSongs}
