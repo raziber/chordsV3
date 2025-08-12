@@ -3,7 +3,7 @@
  * Author: Razi Berg
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Modal,
   View,
@@ -11,19 +11,20 @@ import {
   StyleSheet,
   Animated,
   TouchableWithoutFeedback,
-} from 'react-native';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
-import { LyricsWithChords } from '@/components/LyricsWithChords';
-import { Song, Line } from '@/types/song';
-import { ChordDiagramModal } from './ChordDiagramModal';
-import { SongDetailHeader } from './SongDetailHeader';
-import { SongMetadata } from './SongMetadata';
-import { PreIntroSection } from './PreIntroSection';
-import { SuggestionsSection } from './SuggestionsSection';
-import { useSongDetailModal } from '@/hooks/useSongDetailModal';
-import { convertLineToLyricsWithChords } from '@/utils/songDataTransformationUtils';
-import { ROW_VERTICAL_MARGIN } from '@/constants/chordVisualizerConstants';
+} from "react-native";
+import { ThemedText } from "@/components/ThemedText";
+import { ThemedView } from "@/components/ThemedView";
+import { LyricsWithChords } from "@/components/LyricsWithChords";
+import { SectionSeparator } from "@/components/ui/SectionSeparator";
+import { Song, Line } from "@/types/song";
+import { ChordDiagramModal } from "./ChordDiagramModal";
+import { SongDetailHeader } from "./SongDetailHeader";
+import { SongMetadata } from "./SongMetadata";
+import { PreIntroSection } from "./PreIntroSection";
+import { SuggestionsSection } from "./SuggestionsSection";
+import { useSongDetailModal } from "@/hooks/useSongDetailModal";
+import { convertLineToLyricsWithChords } from "@/utils/songDataTransformationUtils";
+import { ROW_VERTICAL_MARGIN } from "@/constants/chordVisualizerConstants";
 
 interface SongDetailModalProps {
   isVisible: boolean;
@@ -130,12 +131,13 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 {currentSong.sections.map((section, index) => {
                   const songKey = `${currentSong.metadata.title}-${currentSong.metadata.artist}`;
                   return (
-                    <View key={`${songKey}-section-${index}`} style={styles.section}>
-                      <ThemedText style={styles.sectionName}>
-                        {section.name}
-                      </ThemedText>
+                    <View
+                      key={`${songKey}-section-${index}`}
+                      style={styles.section}
+                    >
+                      <SectionSeparator title={section.name} />
                       {section.lines.map((line, lineIndex) =>
-                        renderLine(line, lineIndex, index),
+                        renderLine(line, lineIndex, index)
                       )}
                     </View>
                   );
@@ -154,7 +156,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
       <ChordDiagramModal
         isVisible={isChordModalVisible}
         onClose={closeChordModal}
-        chordName={selectedChord || ''}
+        chordName={selectedChord || ""}
         chordShapes={
           selectedChord && currentSong?.chordShapes?.[selectedChord]
             ? currentSong.chordShapes[selectedChord]
@@ -168,19 +170,20 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "flex-end",
   },
   backdropTouchable: {
     flex: 1,
   },
   modalContainer: {
-    backgroundColor: '#fff',
-    height: '100%',
-    width: '100%',
+    backgroundColor: "#fff",
+    height: "100%",
+    width: "100%",
   },
   container: {
     flex: 1,
+    backgroundColor: "#000000ff",
     paddingVertical: 16,
     paddingHorizontal: 0,
   },
@@ -193,32 +196,19 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
     paddingBottom: 12,
-  },
-  sectionName: {
-    fontSize: 16,
-    fontFamily: 'Inter_18pt-Bold',
-    backgroundColor: '#3e3e3e',
-    padding: 8,
-    marginHorizontal: 8,
-    borderRadius: 4,
-    marginBottom: 20,
-    color: '#fff',
   },
   line: {
     marginBottom: ROW_VERTICAL_MARGIN,
     paddingHorizontal: 6,
   },
   lyricsWithChordsContainer: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   modifierText: {
     fontSize: 12,
-    fontFamily: 'Inter_18pt-Italic',
-    color: '#666',
+    fontFamily: "Inter_18pt-Italic",
+    color: "#666",
     marginTop: 2,
   },
 });
-

@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontFamily: "Inter_18pt-SemiBold",
-    color: "#00eeFF",
+    color: "#cccccc",
   },
   placeholder: {
     width: 50,

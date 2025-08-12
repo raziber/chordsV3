@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   redBox: {
     position: "absolute",
-    backgroundColor: "#b124248d",
+    backgroundColor: "#9f3341ff",
     borderRadius: 3,
     borderWidth: 0,
     borderColor: "#991b1b",
@@ -504,19 +504,18 @@ const styles = StyleSheet.create({
     zIndex: 3, // Above both boxes
   },
   boxText: {
-    color: "white",
     fontWeight: "500",
     textAlign: "center",
     fontSize: 8,
   },
   blueBoxText: {
-    color: "white",
+    color: "#cccccc",
     textAlign: "left",
     flexWrap: "nowrap",
     overflow: "visible",
   },
   redBoxText: {
-    color: "white",
+    color: "#eeeeee",
     textAlign: "center",
   },
   debugInfo: {
