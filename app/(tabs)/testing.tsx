@@ -9,6 +9,7 @@
 import React from "react";
 import { SafeAreaView, StyleSheet, View, Text, ScrollView } from "react-native";
 import { ExampleSong } from "@/components/ExampleSong";
+import SkiaTest from "@/components/debug/SkiaTest";
 import { COLORS } from "@/constants/chordVisualizerConstants";
 
 // ======================= Component =======================
@@ -26,6 +27,12 @@ const ChordVisualizer = () => {
           <Text style={styles.subtitle}>
             Now using the new LyricsWithChords component!
           </Text>
+
+          {/* Skia Test Section */}
+          <View style={styles.examplesSection}>
+            <Text style={styles.sectionTitle}>🎨 Skia Graphics Test:</Text>
+            <SkiaTest />
+          </View>
 
           {/* Examples */}
           <View style={styles.examplesSection}>
