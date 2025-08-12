@@ -99,23 +99,6 @@ export default function PlaylistDetailScreen() {
   const textColor = useThemeColor({}, "text");
   const accentColor = useThemeColor({}, "tint");
 
-  // ======================= Helper Functions =======================
-  /**
-   * Converts PlaylistSong to TabResult for compatibility with SongListItem
-   */
-  const convertToTabResult = useCallback((song: PlaylistSong): TabResult => {
-    return {
-      song_id: song.id || "",
-      song_name: song.song_name || "",
-      artist_name: song.artist_name || "",
-      tab_url: song.tab_url || "",
-      album_cover: song.album_cover,
-      artist_cover: song.artist_cover,
-      votes: song.votes || 0,
-      preview: song.preview,
-    };
-  }, []);
-
   // ======================= Data Loading =======================
   /**
    * Loads playlist songs from database and updates local state
@@ -337,13 +320,12 @@ export default function PlaylistDetailScreen() {
       return null;
     }
 
-    const tabResult = convertToTabResult(item);
     const songId = item.id;
     const isLiked = likedSongIds.has(songId);
 
     return (
       <SongListItem
-        item={tabResult}
+        item={item}
         onPress={handleSongPress}
         onAddPress={handleAddToLikedSongs}
         onMenuPress={handleMenuPress}

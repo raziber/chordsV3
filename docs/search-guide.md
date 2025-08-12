@@ -7,7 +7,7 @@ This guide covers all search functionality in the Chords app, including search f
 - [Search Functions](#search-functions)
 - [Search Components](#search-components)
 - [Search Implementation](#search-implementation)
-- [SongItem Component](#songitem-component)
+- [SongListItem Component](#songlistitem-component)
 
 ---
 
@@ -286,116 +286,28 @@ The search system includes comprehensive error handling:
 ---
 
 <details>
-<summary><h2 id="songitem-component">SongItem Component</h2></summary>
+<summary><h2 id="songlistitem-component">SongListItem Component</h2></summary>
 
 ### Overview
 
-The `SongItem` component displays individual songs in search results and lists. It's a key component used throughout the app for consistent song presentation.
+`SongListItem` renders individual songs with cover images and basic actions. It's used throughout the app for consistent song presentation.
 
 ### Props
 
 ```typescript
-interface SongItemProps {
-  song: Song;
-  onPress?: (song: Song) => void;
-  onOptionsPress?: (song: Song) => void;
-  showArtist?: boolean;
-  showChords?: boolean;
-  showThumbnail?: boolean;
-  variant?: "default" | "compact" | "detailed";
+interface SongListItemProps {
+  item: TabResult;
+  onPress?: (item: TabResult) => void;
+  onAddPress?: (item: TabResult) => void;
+  onMenuPress?: (item: TabResult) => void;
+  isLiked?: boolean;
 }
 ```
 
-### Features
-
-- **Multiple Variants**: Default, compact, and detailed views
-- **Interactive Elements**: Tap to view, options menu
-- **Customizable Display**: Show/hide various song details
-- **Consistent Styling**: Follows app theme and design system
-
-### Usage Examples
-
-#### Basic Usage
+### Usage Example
 
 ```typescript
-<SongItem song={song} onPress={handleSongPress} />
+<SongListItem item={song} onPress={handleSongPress} />
 ```
-
-#### Compact View
-
-```typescript
-<SongItem
-  song={song}
-  variant="compact"
-  showArtist={true}
-  onPress={handleSongPress}
-/>
-```
-
-#### Detailed View with Options
-
-```typescript
-<SongItem
-  song={song}
-  variant="detailed"
-  showChords={true}
-  showThumbnail={true}
-  onPress={handleSongPress}
-  onOptionsPress={handleOptionsPress}
-/>
-```
-
-### Styling
-
-The component uses `StyleSheet.create` and follows the app's design system:
-
-- Consistent spacing and typography
-- Theme-aware colors
-- Responsive layout
-- Accessibility support
-
-### Integration
-
-SongItem is used in:
-
-- Search results (`SearchStateDisplay`)
-- Playlist views (`PlaylistResultItem`)
-- Library listings
-- Song recommendations
-
-### Customization
-
-The component can be customized through props and styling:
-
-```typescript
-// Custom styling
-const customStyles = StyleSheet.create({
-  container: {
-    backgroundColor: "#f0f0f0",
-    borderRadius: 8,
-    margin: 4,
-  },
-});
-
-<SongItem song={song} style={customStyles.container} variant="compact" />;
-```
-
-### Accessibility
-
-The component includes accessibility features:
-
-- Screen reader support
-- Proper focus management
-- Semantic labeling
-- Touch target sizing
-
-### Performance
-
-The component is optimized for performance:
-
-- Memoization for expensive calculations
-- Lazy loading of images
-- Efficient re-rendering
-- Memory-conscious implementations
 
 </details>
