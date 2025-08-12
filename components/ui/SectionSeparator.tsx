@@ -26,7 +26,7 @@ interface SectionSeparatorProps {
 const SEPARATOR_COLOR = "255,64,129"; // #ff4081
 
 // Glow effect constants (matching SkiaTest)
-const GLOW_SIZE = 0.4;
+const GLOW_SIZE = 0.3;
 const GLOW_COLOR = "#FFFFFF"; // White glow
 
 // ======================= Component =======================
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   titleContainer: {
     alignItems: "center",
     justifyContent: "center",
-    marginHorizontal: 16,
+    marginHorizontal: 0,
   },
   pill: {
     backgroundColor: "#000000",
