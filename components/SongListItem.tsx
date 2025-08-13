@@ -12,6 +12,7 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { TabResult } from "@/types/search";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface SongListItemProps {
   item: TabResult;
@@ -71,6 +72,7 @@ export const SongListItem: React.FC<SongListItemProps> = ({
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const audioPlayer = useAudioPlayer(item.preview || "");
   const [isPlaying, setIsPlaying] = useState(false);
+  const { accentColor } = useAccentColor();
 
   // Update local state when the prop changes
   React.useEffect(() => {
@@ -221,7 +223,7 @@ export const SongListItem: React.FC<SongListItemProps> = ({
           <Ionicons
             name={localIsLiked ? "checkmark-circle" : "add-circle-outline"}
             size={24}
-            color={localIsLiked ? "#4CAF50" : "#999"}
+            color={localIsLiked ? accentColor : "#999"}
           />
         </TouchableOpacity>
       </View>
