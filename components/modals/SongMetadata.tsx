@@ -6,6 +6,7 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
+import { Ionicons } from "@expo/vector-icons";
 import { Song } from "@/types/song";
 
 interface SongMetadataProps {
@@ -16,26 +17,44 @@ export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
   const { metadata } = song;
 
   const details = [
-    metadata.type ? { label: 'Type', value: metadata.type } : null,
     metadata.capo !== undefined
-      ? { label: 'Capo', value: String(metadata.capo) }
-      : null,
-    metadata.tuning
       ? {
-          label: 'Tuning',
+          icon: "musical-note" as const,
+          label: "Capo",
+          value: String(metadata.capo),
+        }
+      : null,
+    metadata.tuning &&
+    (metadata.tuning.name || metadata.tuning.value)?.toLowerCase() !==
+      "standard"
+      ? {
+          icon: "options" as const,
+          label: "Tuning",
           value: metadata.tuning.name || metadata.tuning.value,
         }
       : null,
-    metadata.key ? { label: 'Key', value: metadata.key } : null,
-  ].filter(Boolean) as { label: string; value: string }[];
+  ].filter(Boolean) as {
+    icon: keyof typeof Ionicons.glyphMap;
+    label: string;
+    value: string;
+  }[];
+
+  // Don't render anything if there are no details to show
+  if (details.length === 0) {
+    return null;
+  }
 
   return (
     <View style={styles.metadataContainer}>
-      <ThemedText style={styles.artist}>{metadata.artist}</ThemedText>
-
       <View style={styles.metadataDetails}>
         {details.map((item) => (
           <View key={item.label} style={styles.metadataItem}>
+            <Ionicons
+              name={item.icon}
+              size={16}
+              color="#999"
+              style={styles.metadataIcon}
+            />
             <ThemedText style={styles.metadataLabel}>{item.label}:</ThemedText>
             <ThemedText style={styles.metadataValue}>{item.value}</ThemedText>
           </View>
@@ -47,36 +66,37 @@ export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
 
 const styles = StyleSheet.create({
   metadataContainer: {
-    marginBottom: 20,
+    marginBottom: 8,
     paddingHorizontal: 8,
   },
-  artist: {
-    fontSize: 18,
-    fontFamily: "Inter_18pt-Medium",
-    marginBottom: 8,
-  },
   metadataDetails: {
-    backgroundColor: "#3e3e3e",
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    backgroundColor: "#333333",
+    borderRadius: 50,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
+    justifyContent: "center",
+    marginHorizontal: 12,
+    gap: 24,
   },
   metadataItem: {
     flexDirection: "row",
     alignItems: "center",
-    marginRight: 12,
-    marginBottom: 4,
+  },
+  metadataIcon: {
+    marginRight: 6,
   },
   metadataLabel: {
-    fontSize: 14,
+    fontSize: 18,
+    color: "#fff",
     fontFamily: "Inter_18pt-SemiBold",
     marginRight: 8,
   },
   metadataValue: {
-    fontSize: 14,
+    fontSize: 18,
+    color: "#fff",
     fontFamily: "Inter_18pt-Regular",
   },
 });
