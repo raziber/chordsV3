@@ -50,6 +50,11 @@ const ChordVisualizer = () => {
                 fingers={[null, 1, 3, 4, 2, 1]}
                 barre={{ fret: 2, start: 1, end: 5, finger: 1 }}
               />
+              <ChordDiagram
+                name='Cm'
+                frets={[-1, 3, 5, 5, 4, 3]}
+                barre={{ fret: 3, start: 1, end: 5, finger: 1 }}
+              />
             </View>
           </View>
 

@@ -1,7 +1,8 @@
 /**
  * ChordDiagram Component - Renders a monochromatic guitar chord diagram
  *
- * Displays fretboard diagrams with optional finger numbers and barre chords.
+ * Displays fretboard diagrams with optional finger numbers, barre chords,
+ * and base fret indicators for chords higher up the neck.
  *
  * Author: Razi Berg
  */
@@ -40,6 +41,7 @@ const FRET_LABEL_LEFT = -24;
 const FRET_LABEL_TOP = 40;
 const FRET_LABEL_SIZE = 12;
 const LINE_COLOR = '#000';
+export const BASE_FRET_TEST_ID = 'base-fret';
 
 // ======================= Subcomponents =======================
 const FingerDot = ({
@@ -124,7 +126,11 @@ export function ChordDiagram({ name, frets, fingers = [], barre }: ChordDiagramP
           />
         )}
       </View>
-      {baseFret > 1 && <Text style={styles.fretLabel}>{`${baseFret}fr`}</Text>}
+      {baseFret > 1 && (
+        <Text style={styles.fretLabel} testID={BASE_FRET_TEST_ID}>
+          {baseFret}
+        </Text>
+      )}
     </View>
   );
 }

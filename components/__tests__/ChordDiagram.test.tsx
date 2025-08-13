@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import { ChordDiagram } from '../ChordDiagram';
+import { ChordDiagram, BASE_FRET_TEST_ID } from '../ChordDiagram';
 
 describe('ChordDiagram', () => {
   it('renders open and muted strings', () => {
@@ -22,7 +22,7 @@ describe('ChordDiagram', () => {
   });
 
   it('shows base fret for barre chord', () => {
-    const { getByText } = render(
+    const { getByText, getByTestId } = render(
       <ChordDiagram
         name='Bm'
         frets={[-1, 2, 4, 4, 3, 2]}
@@ -31,7 +31,19 @@ describe('ChordDiagram', () => {
       />,
     );
     expect(getByText('Bm')).toBeTruthy();
-    expect(getByText('2fr')).toBeTruthy();
+    expect(getByTestId(BASE_FRET_TEST_ID).props.children).toBe(2);
+  });
+
+  it('labels higher base frets', () => {
+    const { getByText, getByTestId } = render(
+      <ChordDiagram
+        name='Cm'
+        frets={[-1, 3, 5, 5, 4, 3]}
+        barre={{ fret: 3, start: 1, end: 5, finger: 1 }}
+      />,
+    );
+    expect(getByText('Cm')).toBeTruthy();
+    expect(getByTestId(BASE_FRET_TEST_ID).props.children).toBe(3);
   });
 });
 
