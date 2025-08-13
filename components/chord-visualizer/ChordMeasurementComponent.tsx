@@ -10,6 +10,8 @@
  */
 import React, { useState, useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { useAccentColor } from "@/contexts/AccentColorContext";
+import { hexToRgba } from "@/utils/hexToRgba";
 import {
   CHORD_FONT_SIZE,
   CHORD_FONT_WEIGHT,
@@ -42,6 +44,9 @@ export function ChordMeasurementComponent({
   // ======================= State =======================
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
 
+  // ======================= Hooks =======================
+  const { accentColor } = useAccentColor();
+
   // ======================= Logic =======================
   // Get unique chord texts from chord array
   const uniqueChords = useMemo(() => {
@@ -56,6 +61,10 @@ export function ChordMeasurementComponent({
         <View
           style={[
             styles.chordMeasurementContainer,
+            {
+              borderColor: accentColor,
+              backgroundColor: hexToRgba(accentColor, 0.1),
+            },
             !showDebug && styles.hidden,
           ]}
         >
@@ -66,13 +75,20 @@ export function ChordMeasurementComponent({
             {uniqueChords.map((chordText, index) => (
               <View
                 key={`unique-chord-measure-${index}`}
-                style={styles.chordMeasureContainer}
+                style={[
+                  styles.chordMeasureContainer,
+                  { backgroundColor: hexToRgba(accentColor, 0.2) },
+                ]}
                 onLayout={(event) => {
                   const { width, height } = event.nativeEvent.layout;
                   onChordMeasurement(chordText, width, height);
                 }}
               >
-                <Text style={styles.chordMeasureText}>{chordText}</Text>
+                <Text
+                  style={[styles.chordMeasureText, { color: accentColor }]}
+                >
+                  {chordText}
+                </Text>
               </View>
             ))}
           </View>
@@ -87,24 +103,20 @@ const styles = StyleSheet.create({
   chordMeasurementContainer: {
     marginBottom: 20,
     padding: 12,
-    backgroundColor: "rgba(248, 113, 113, 0.1)",
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: COLORS.chord,
   },
   chordMeasurementWrapper: {
     flexDirection: "row",
     gap: 8,
   },
   chordMeasureContainer: {
-    backgroundColor: COLORS.chordBackground,
     paddingHorizontal: CHORD_HORIZONTAL_PADDING,
     paddingVertical: CHORD_VERTICAL_PADDING,
     borderRadius: CHORD_CONTAINER_RADIUS,
     alignItems: "center",
   },
   chordMeasureText: {
-    color: COLORS.chord,
     fontWeight: CHORD_FONT_WEIGHT,
     fontSize: CHORD_FONT_SIZE,
   },

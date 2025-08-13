@@ -1,8 +1,8 @@
 /**
- * SongLayoutSettingsModal - Modal for adjusting song layout and scale settings
+ * DesignSettingsModal - Modal for adjusting scale and accent color
  *
- * Provides access to ScaleControls for adjusting text and chord scales.
- * Modal design follows app conventions with backdrop, close button, and themed styling.
+ * Provides access to ScaleControls and AccentColorControls so users can
+ * personalize the app design.
  *
  * Author: Razi Berg
  */
@@ -21,24 +21,23 @@ import { ThemedView } from "@/components/ThemedView";
 import { ScaleControls } from "@/components/ScaleControls";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { ExampleSong } from "@/components/ExampleSong";
-import { ScrollView } from "react-native-gesture-handler";
 import { useScaleSettings } from "@/hooks/useScaleSettings";
+import { AccentColorControls } from "@/components/AccentColorControls";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 // ======================= Types =======================
-interface SongLayoutSettingsModalProps {
+interface DesignSettingsModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
 // ======================= Component =======================
-export function SongLayoutSettingsModal({
-  visible,
-  onClose,
-}: SongLayoutSettingsModalProps) {
+export function DesignSettingsModal({ visible, onClose }: DesignSettingsModalProps) {
   // ======================= Hooks =======================
   const backgroundColor = useThemeColor({}, "background");
   const borderColor = useThemeColor({}, "tabIconDefault");
   const scaleSettings = useScaleSettings();
+  const { accentColor, setAccentColor } = useAccentColor();
 
   // ======================= Handlers =======================
   const handleBackdropPress = () => {
@@ -74,7 +73,10 @@ export function SongLayoutSettingsModal({
                   containerStyle={styles.scaleControlsContainer}
                   scaleSettings={scaleSettings}
                 />
-
+                <AccentColorControls
+                  accentColor={accentColor}
+                  setAccentColor={setAccentColor}
+                />
                 <ExampleSong
                   containerStyle={{ marginVertical: 16 }}
                   lineStyle={{ marginBottom: 6 }}
@@ -136,4 +138,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SongLayoutSettingsModal;
+export default DesignSettingsModal;

@@ -17,6 +17,7 @@ import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { PlaylistProvider } from "@/contexts/PlaylistContext";
+import { AccentColorProvider } from "@/contexts/AccentColorContext";
 import SignInScreen from "./sign-in";
 import { ActivityIndicator, View } from "react-native";
 
@@ -161,7 +162,9 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <PlaylistProvider>
-        <AppContent />
+        <AccentColorProvider>
+          <AppContent />
+        </AccentColorProvider>
       </PlaylistProvider>
     </AuthProvider>
   );
