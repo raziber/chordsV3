@@ -4,9 +4,8 @@
  */
 
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Image } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
-import { Ionicons } from "@expo/vector-icons";
 import { Song } from "@/types/song";
 
 interface SongMetadataProps {
@@ -19,7 +18,7 @@ export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
   const details = [
     metadata.capo !== undefined
       ? {
-          icon: "musical-note" as const,
+          icon: require("@/assets/images/icons/capo_2.png"),
           label: "Capo",
           value: String(metadata.capo),
         }
@@ -28,13 +27,13 @@ export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
     (metadata.tuning.name || metadata.tuning.value)?.toLowerCase() !==
       "standard"
       ? {
-          icon: "options" as const,
+          icon: require("@/assets/images/icons/tuning_1.png"),
           label: "Tuning",
           value: metadata.tuning.name || metadata.tuning.value,
         }
       : null,
   ].filter(Boolean) as {
-    icon: keyof typeof Ionicons.glyphMap;
+    icon: any;
     label: string;
     value: string;
   }[];
@@ -49,11 +48,10 @@ export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
       <View style={styles.metadataDetails}>
         {details.map((item) => (
           <View key={item.label} style={styles.metadataItem}>
-            <Ionicons
-              name={item.icon}
-              size={16}
-              color="#999"
+            <Image
+              source={item.icon}
               style={styles.metadataIcon}
+              resizeMode="contain"
             />
             <ThemedText style={styles.metadataLabel}>{item.label}:</ThemedText>
             <ThemedText style={styles.metadataValue}>{item.value}</ThemedText>
@@ -86,7 +84,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   metadataIcon: {
+    width: 27,
+    height: 27,
     marginRight: 6,
+    tintColor: "#ff4081",
   },
   metadataLabel: {
     fontSize: 18,
