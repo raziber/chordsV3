@@ -9,6 +9,7 @@
 import React from "react";
 import { SafeAreaView, StyleSheet, View, Text, ScrollView } from "react-native";
 import { ExampleSong } from "@/components/ExampleSong";
+import { ChordDiagram } from "@/components/ChordDiagram";
 import SkiaTest from "@/components/debug/SkiaTest";
 import { COLORS } from "@/constants/chordVisualizerConstants";
 
@@ -32,6 +33,24 @@ const ChordVisualizer = () => {
           <View style={styles.examplesSection}>
             <Text style={styles.sectionTitle}>🎨 Skia Graphics Test:</Text>
             <SkiaTest />
+          </View>
+
+          {/* Chord Diagram Section */}
+          <View style={styles.examplesSection}>
+            <Text style={styles.sectionTitle}>Chord Diagrams:</Text>
+            <View style={styles.exampleGroup}>
+              <ChordDiagram
+                name='C'
+                frets={[-1, 3, 2, 0, 1, 0]}
+                fingers={[null, 3, 2, null, 1, null]}
+              />
+              <ChordDiagram
+                name='Bm'
+                frets={[-1, 2, 4, 4, 3, 2]}
+                fingers={[null, 1, 3, 4, 2, 1]}
+                barre={{ fret: 2, start: 1, end: 5, finger: 1 }}
+              />
+            </View>
           </View>
 
           {/* Examples */}
