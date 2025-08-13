@@ -10,6 +10,7 @@
  * - Song management
  * - Error handling
  * - TypeScript support
+ * Author: Razi Berg
  */
 
 import {
@@ -89,6 +90,7 @@ export interface RecentlyPlayed {
 
 export class DatabaseService {
   private static db = getFirestore();
+  private static songIdCounters: Record<string, number> = {};
 
   // ========================================
   // USER MANAGEMENT
@@ -838,20 +840,28 @@ export class DatabaseService {
       songId = song.song_id.toString();
     } else {
       // Create consistent ID from song name, artist, and URL
-      const songName = (song.song_name || "Unknown")
-        .replace(/[^a-zA-Z0-9]/g, "")
+      const songName = (song.song_name || 'Unknown')
+        .replace(/[^a-zA-Z0-9]/g, '')
         .toLowerCase();
-      const artistName = (song.artist_name || "Unknown")
-        .replace(/[^a-zA-Z0-9]/g, "")
+      const artistName = (song.artist_name || 'Unknown')
+        .replace(/[^a-zA-Z0-9]/g, '')
         .toLowerCase();
-      const urlHash = song.tab_url ? song.tab_url.split("/").pop() || "" : "";
+      const urlHash = song.tab_url ? song.tab_url.split('/').pop() || '' : '';
 
       songId = `${songName}-${artistName}-${urlHash}`;
     }
 
-    console.log(
-      `🔑 Generated song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`
-    );
+    this.songIdCounters[songId] = (this.songIdCounters[songId] || 0) + 1;
+    const count = this.songIdCounters[songId];
+    if (count === 1) {
+      console.log(
+        `🔑 Generated song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`,
+      );
+    } else {
+      console.log(
+        `🔁 (${count}) song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`,
+      );
+    }
     return songId;
   }
 
