@@ -47,9 +47,9 @@ describe('SongDetailModal Pre-Intro', () => {
     );
 
     expect(screen.queryByText('Intro riff')).toBeNull();
-    fireEvent(screen.getByText('Pre-Intro'), 'pressIn');
+    fireEvent(screen.getByText('More Info'), 'pressIn');
     expect(screen.getByText('Intro riff')).toBeTruthy();
-    fireEvent(screen.getByText('Pre-Intro'), 'pressIn');
+    fireEvent(screen.getByText('More Info'), 'pressIn');
     expect(screen.queryByText('Intro riff')).toBeNull();
   });
 });
