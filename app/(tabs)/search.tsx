@@ -11,19 +11,18 @@ import {
   Keyboard,
   Platform,
   KeyboardAvoidingView,
-  TouchableOpacity,
-} from "react-native";
+} from 'react-native';
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Components
-import { ThemedView } from "@/components/ThemedView";
-import { ThemedText } from "@/components/ThemedText";
-import { SuggestionItem } from "@/components/search/SuggestionItem";
-import { SongListItem } from "@/components/SongListItem";
-import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
-import { SongDetailModal } from "@/components/modals/SongDetailModal";
-import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
-import { Ionicons } from "@expo/vector-icons";
+import { ThemedView } from '@/components/ThemedView';
+import { ThemedText } from '@/components/ThemedText';
+import { SuggestionItem } from '@/components/search/SuggestionItem';
+import { SongListItem } from '@/components/SongListItem';
+import { SearchStateDisplay } from '@/components/search/SearchStateDisplay';
+import { SongDetailModal } from '@/components/modals/SongDetailModal';
+import { SongOptionsModal } from '@/components/modals/SongOptionsModal';
+import { SearchBar } from '@/components/search/SearchBar';
 
 // Hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -55,10 +54,9 @@ export default function SearchScreen() {
   const searchInputRef = useRef<TextInput>(null);
 
   // ======================= Theme Colors =======================
-  const backgroundColor = useThemeColor({}, "background");
-  const textColor = useThemeColor({}, "text");
-  const placeholderColor = useThemeColor({}, "tabIconDefault");
-  const accentColor = useThemeColor({}, "tint");
+  const backgroundColor = useThemeColor({}, 'background');
+  const textColor = useThemeColor({}, 'text');
+  const accentColor = useThemeColor({}, 'tint');
 
   // ======================= State =======================
   // Search state
@@ -468,29 +466,16 @@ export default function SearchScreen() {
         <ThemedView style={styles.container}>
           {/* Search Input Section */}
           <View style={styles.searchBarContainer}>
-            <View style={styles.searchInputWrapper}>
-              <TextInput
-                ref={searchInputRef}
-                style={[styles.searchInput, { color: textColor }]}
-                placeholder="Search songs, artists..."
-                placeholderTextColor={placeholderColor}
-                value={searchText}
-                onChangeText={handleSearchInputChange}
-                onSubmitEditing={() => performActualSearch(searchText)}
-                returnKeyType="search"
-                autoFocus={true}
-                onFocus={() => setIsInputFocused(true)}
-                onBlur={() => setIsInputFocused(false)}
-              />
-              {searchText.length > 0 && (
-                <TouchableOpacity
-                  style={styles.clearButton}
-                  onPress={handleClearSearch}
-                >
-                  <Ionicons name="close" size={16} color="#000" />
-                </TouchableOpacity>
-              )}
-            </View>
+            <SearchBar
+              ref={searchInputRef}
+              value={searchText}
+              placeholder='Search songs, artists...'
+              onChangeText={handleSearchInputChange}
+              onSubmitEditing={() => performActualSearch(searchText)}
+              onFocus={() => setIsInputFocused(true)}
+              onBlur={() => setIsInputFocused(false)}
+              onClear={handleClearSearch}
+            />
           </View>
 
           {/* Main Content */}
@@ -535,28 +520,6 @@ const styles = StyleSheet.create({
   },
   searchBarContainer: {
     marginBottom: 16,
-  },
-  searchInputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  searchInput: {
-    flex: 1,
-    height: 50,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-  },
-  clearButton: {
-    marginLeft: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: "#e0e0e0",
   },
   centerContent: {
     flex: 1,
