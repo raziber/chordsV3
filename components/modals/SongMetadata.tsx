@@ -7,6 +7,10 @@ import React from "react";
 import { View, StyleSheet, Image } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { Song } from "@/types/song";
+import {
+  COLORS,
+  PILL_MARGIN_HORIZONTAL,
+} from "@/constants/songModalHeaderConstants";
 
 interface SongMetadataProps {
   song: Song;
@@ -65,18 +69,22 @@ export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
 const styles = StyleSheet.create({
   metadataContainer: {
     marginBottom: 8,
-    paddingHorizontal: 8,
+    borderWidth: 0,
+    borderColor: COLORS.metadataInfoBackground,
+    paddingHorizontal: PILL_MARGIN_HORIZONTAL,
   },
   metadataDetails: {
-    backgroundColor: "#333333",
+    backgroundColor: COLORS.metadataInfoBackground,
     borderRadius: 50,
     paddingVertical: 10,
     paddingHorizontal: 16,
+    borderWidth: 0,
+    borderColor: "#ffffff",
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "center",
-    marginHorizontal: 12,
+    marginHorizontal: 0,
     gap: 24,
   },
   metadataItem: {

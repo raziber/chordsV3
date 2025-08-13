@@ -7,6 +7,10 @@ import React, { useCallback, useState } from "react";
 import { View, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ThemedText } from "@/components/ThemedText";
+import {
+  COLORS,
+  PILL_MARGIN_HORIZONTAL,
+} from "@/constants/songModalHeaderConstants";
 
 interface PreIntroSectionProps {
   preIntro: string;
@@ -22,22 +26,21 @@ export const PreIntroSection: React.FC<PreIntroSectionProps> = ({
   }, []);
 
   return (
-    <View style={styles.section}>
+    <View style={[styles.section]}>
       <TouchableOpacity
         onPressIn={handleToggle}
-        style={styles.header}
+        style={[
+          styles.header,
+          isExpanded ? styles.headerExpanded : styles.headerCollapsed,
+        ]}
         activeOpacity={0.7}
       >
-        <Ionicons
-          name={isExpanded ? "chevron-down" : "chevron-forward"}
-          size={20}
-          color="#fff"
-          style={styles.chevron}
-        />
-        <ThemedText style={styles.sectionName}>Pre-Intro</ThemedText>
+        <ThemedText style={styles.sectionName}>More Info</ThemedText>
       </TouchableOpacity>
       {isExpanded && (
-        <ThemedText style={styles.preIntroText}>{preIntro}</ThemedText>
+        <View style={styles.infoContainer}>
+          <ThemedText style={styles.preIntroText}>{preIntro}</ThemedText>
+        </View>
       )}
     </View>
   );
@@ -46,28 +49,39 @@ export const PreIntroSection: React.FC<PreIntroSectionProps> = ({
 const styles = StyleSheet.create({
   section: {
     marginBottom: 16,
-    paddingBottom: 12,
+    paddingHorizontal: PILL_MARGIN_HORIZONTAL,
+    alignSelf: "stretch",
   },
   sectionName: {
     fontSize: 16,
     fontFamily: "Inter_18pt-Bold",
     color: "#fff",
-    marginLeft: 6,
   },
   header: {
-    flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#3e3e3e",
-    padding: 8,
-    marginHorizontal: 8,
-    borderRadius: 4,
-    marginBottom: 12,
+    backgroundColor: COLORS.metadataInfoBackground,
   },
-  chevron: {
-    marginRight: 4,
+  headerCollapsed: {
+    borderRadius: 18,
+    paddingVertical: 2,
+  },
+  headerExpanded: {
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+    paddingVertical: 2,
+  },
+  infoContainer: {
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 18,
+    backgroundColor: COLORS.metadataInfoBackground,
   },
   preIntroText: {
     fontSize: 16,
     fontFamily: "Inter_18pt-Regular",
+    color: "#fff",
   },
 });

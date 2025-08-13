@@ -35,6 +35,7 @@ export const COLORS = {
   lyrics: "#F3F4F6",
   chord: "#F87171",
   chordBackground: "rgba(248, 113, 113, 0.2)",
+  infoPillBackground: "#333333",
   debugBlue: "#60A5FA",
   debugGreen: "#22C55E",
   debugMarker: "#FF6B6B",
