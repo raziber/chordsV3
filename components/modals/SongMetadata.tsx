@@ -11,6 +11,7 @@ import {
   COLORS,
   PILL_MARGIN_HORIZONTAL,
 } from "@/constants/songModalHeaderConstants";
+import { useAccentColor } from "@/contexts/AccentColorContext";
 
 interface SongMetadataProps {
   song: Song;
@@ -18,6 +19,7 @@ interface SongMetadataProps {
 
 export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
   const { metadata } = song;
+  const { accentColor } = useAccentColor();
 
   const details = [
     metadata.capo !== undefined
@@ -54,7 +56,7 @@ export const SongMetadata: React.FC<SongMetadataProps> = ({ song }) => {
           <View key={item.label} style={styles.metadataItem}>
             <Image
               source={item.icon}
-              style={styles.metadataIcon}
+              style={[styles.metadataIcon, { tintColor: accentColor }]}
               resizeMode="contain"
             />
             <ThemedText style={styles.metadataLabel}>{item.label}:</ThemedText>
@@ -95,7 +97,6 @@ const styles = StyleSheet.create({
     width: 27,
     height: 27,
     marginRight: 6,
-    tintColor: "#ff4081",
   },
   metadataLabel: {
     fontSize: 18,

@@ -7,26 +7,28 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { ThemedText } from "@/components/ThemedText";
+import { useAccentColor } from "@/contexts/AccentColorContext";
+import { hexToRgba } from "@/utils/hexToRgba";
 
 // ======================= Types =======================
 interface SectionSeparatorProps {
   title: string;
 }
 
-// ======================= Constants =======================
-const SEPARATOR_COLOR = "255,64,129"; // #ff4081
-
 // ======================= Component =======================
 export const SectionSeparator: React.FC<SectionSeparatorProps> = ({
   title,
 }) => {
+  // ======================= Hooks =======================
+  const { accentColor } = useAccentColor();
+
   // ======================= Render =======================
   return (
     <View style={styles.container}>
       <LinearGradient
         colors={[
-          `rgba(${SEPARATOR_COLOR},0)`, // fully transparent
-          `rgba(${SEPARATOR_COLOR},1)`, // fully opaque
+          hexToRgba(accentColor, 0), // fully transparent
+          hexToRgba(accentColor, 1), // fully opaque
         ]}
         style={styles.gradientLine}
         start={{ x: 0, y: 0 }}
@@ -42,8 +44,8 @@ export const SectionSeparator: React.FC<SectionSeparatorProps> = ({
 
       <LinearGradient
         colors={[
-          `rgba(${SEPARATOR_COLOR},1)`, // fully opaque
-          `rgba(${SEPARATOR_COLOR},0)`, // fully transparent
+          hexToRgba(accentColor, 1), // fully opaque
+          hexToRgba(accentColor, 0), // fully transparent
         ]}
         style={styles.gradientLine}
         start={{ x: 0, y: 0 }}

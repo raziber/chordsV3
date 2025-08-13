@@ -8,6 +8,8 @@
 // ======================= Imports =======================
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { useAccentColor } from "@/contexts/AccentColorContext";
+import { hexToRgba } from "@/utils/hexToRgba";
 import {
   CHORD_FONT_SIZE,
   CHORD_FONT_WEIGHT,
@@ -90,6 +92,7 @@ export function GroupVisualizationComponent({
 }: GroupVisualizationComponentProps) {
   // ======================= Layout Calculation =======================
   const [containerWidth, setContainerWidth] = React.useState(0);
+  const { accentColor } = useAccentColor();
 
   const layoutData = React.useMemo(() => {
     if (processedGroups.length === 0 || containerWidth === 0)
@@ -369,6 +372,8 @@ export function GroupVisualizationComponent({
                             width: group.redWidth,
                             paddingVertical:
                               layoutData.scaledChordBoxPaddingVertical,
+                            backgroundColor: hexToRgba(accentColor, 0.2),
+                            borderColor: accentColor,
                           },
                         ]}
                       >
@@ -487,10 +492,8 @@ const styles = StyleSheet.create({
   },
   redBox: {
     position: "absolute",
-    backgroundColor: "#9f3341ff",
     borderRadius: 3,
-    borderWidth: 0,
-    borderColor: "#991b1b",
+    borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 4,

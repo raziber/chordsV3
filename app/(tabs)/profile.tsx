@@ -12,7 +12,7 @@ import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import SpotifyAuthModal from "@/components/modals/SpotifyAuthModal";
-import SongLayoutSettingsModal from "@/components/modals/SongLayoutSettingsModal";
+import DesignSettingsModal from "@/components/modals/DesignSettingsModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import CacheService from "@/services/cacheService";
@@ -29,8 +29,7 @@ export default function ProfileScreen() {
   const [isSpotifyLoggingIn, setIsSpotifyLoggingIn] = useState(false);
   const [spotifyUser, setSpotifyUser] = useState<SpotifyUser | null>(null);
   const [isSpotifyModalVisible, setIsSpotifyModalVisible] = useState(false);
-  const [isSongLayoutModalVisible, setIsSongLayoutModalVisible] =
-    useState(false);
+  const [isDesignModalVisible, setIsDesignModalVisible] = useState(false);
   const colorScheme = useColorScheme();
 
   useEffect(() => {
@@ -201,10 +200,10 @@ export default function ProfileScreen() {
                 styles.settingItem,
                 { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
               ]}
-              onPress={() => setIsSongLayoutModalVisible(true)}
+              onPress={() => setIsDesignModalVisible(true)}
             >
               <ThemedText style={styles.settingText}>
-                Song Layout Settings
+                Appearance Settings
               </ThemedText>
               <ThemedText style={styles.settingArrow}>→</ThemedText>
             </TouchableOpacity>
@@ -339,9 +338,9 @@ export default function ProfileScreen() {
           isLoggingOut={isSpotifyLoggingOut}
           user={spotifyUser}
         />
-        <SongLayoutSettingsModal
-          visible={isSongLayoutModalVisible}
-          onClose={() => setIsSongLayoutModalVisible(false)}
+        <DesignSettingsModal
+          visible={isDesignModalVisible}
+          onClose={() => setIsDesignModalVisible(false)}
         />
       </ParallaxScrollView>
     </>
