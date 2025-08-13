@@ -855,11 +855,11 @@ export class DatabaseService {
     const count = this.songIdCounters[songId];
     if (count === 1) {
       console.log(
-        `🔑 Generated song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`,
+        `🔑 [new] song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`,
       );
     } else {
       console.log(
-        `🔁 (${count}) song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`,
+        `🔁 [${count}] repeat song ID for "${song.song_name}" by "${song.artist_name}": ${songId}`,
       );
     }
     return songId;

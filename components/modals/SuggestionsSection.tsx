@@ -23,7 +23,7 @@ import { getCachedSongSuggestions } from "@/services/songSuggestionsService";
 import { getArtistTopSongs } from "@/services/artistSongsService";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
-import DatabaseService from "@/services/databaseService";
+import DatabaseService from '@/services/databaseService';
 import { fetchTabData } from "@/lib/search/fetchTabData";
 
 // ======================= Types =======================
@@ -101,11 +101,13 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
           // Add to recently played for logged-in users
           if (user?.id) {
             try {
-              const songId = DatabaseService.generateSongId(songItem);
+              const songId =
+                (songItem as any).generatedId ||
+                DatabaseService.generateSongId(songItem);
               await DatabaseService.addRecentlyPlayed(user.id, {
                 songId,
-                song_name: songItem.song_name || "Unknown Song",
-                artist_name: songItem.artist_name || "Unknown Artist",
+                song_name: songItem.song_name || 'Unknown Song',
+                artist_name: songItem.artist_name || 'Unknown Artist',
                 tab_url: songItem.tab_url,
               });
             } catch (error) {
@@ -137,7 +139,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
       }
 
       try {
-        const songId = DatabaseService.generateSongId(item);
+        const songId = (item as any).generatedId || DatabaseService.generateSongId(item);
         const isCurrentlyLiked = likedSongIds.has(songId);
 
         if (isCurrentlyLiked) {
@@ -250,7 +252,10 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
           return;
         }
 
-        setSuggestions(ugSuggestions.slice(0, SUGGESTIONS_LIMIT));
+        const mappedSuggestions = ugSuggestions
+          .slice(0, SUGGESTIONS_LIMIT)
+          .map((s) => ({ ...s, generatedId: DatabaseService.generateSongId(s) }));
+        setSuggestions(mappedSuggestions);
       } catch (err) {
         console.error("Error fetching suggestions:", err);
         setError("Failed to load suggestions");
@@ -273,7 +278,11 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
           song.metadata.artist,
           SUGGESTIONS_LIMIT
         );
-        setArtistSongs(results);
+        const mappedResults = results.map((r) => ({
+          ...r,
+          generatedId: DatabaseService.generateSongId(r),
+        }));
+        setArtistSongs(mappedResults);
       } catch (err) {
         console.error("Error fetching artist songs:", err);
       }
@@ -284,7 +293,7 @@ export const SuggestionsSection: React.FC<SuggestionsSectionProps> = ({
   // ======================= Render Functions =======================
 
   const renderSuggestionItem = ({ item }: { item: TabResult }) => {
-    const songId = DatabaseService.generateSongId(item);
+    const songId = (item as any).generatedId || DatabaseService.generateSongId(item);
     const isLiked = likedSongIds.has(songId);
 
     return (

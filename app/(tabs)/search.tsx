@@ -241,7 +241,7 @@ export default function SearchScreen() {
           // Add to recently played for logged-in users
           if (user?.id) {
             try {
-              const songId = DatabaseService.generateSongId(item);
+              const songId = (item as any).generatedId || DatabaseService.generateSongId(item);
               await DatabaseService.addRecentlyPlayed(user.id, {
                 songId,
                 song_name: item.song_name || "Unknown Song",
@@ -274,7 +274,7 @@ export default function SearchScreen() {
       }
 
       try {
-        const songId = DatabaseService.generateSongId(item);
+        const songId = (item as any).generatedId || DatabaseService.generateSongId(item);
         const isCurrentlyLiked = likedSongIds.has(songId);
 
         if (isCurrentlyLiked) {
@@ -398,7 +398,7 @@ export default function SearchScreen() {
             item.id?.toString() || `result-${index}`
           }
           renderItem={({ item }) => {
-            const songId = DatabaseService.generateSongId(item);
+            const songId = (item as any).generatedId || DatabaseService.generateSongId(item);
             const isLiked = likedSongIds.has(songId);
 
             return (

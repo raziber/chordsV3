@@ -4,10 +4,11 @@
  * Author: Razi Berg
  */
 
-import { SearchResult, TabResult } from "@/types/search";
-import { filterResults, sortByVotes } from "@/utils/searchUtils";
-import { comprehensiveSearch } from "@/services/basicSearchService";
-import CacheService from "@/services/cacheService";
+import { SearchResult, TabResult } from '@/types/search';
+import { filterResults, sortByVotes } from '@/utils/searchUtils';
+import { comprehensiveSearch } from '@/services/basicSearchService';
+import CacheService from '@/services/cacheService';
+import DatabaseService from '@/services/databaseService';
 
 // ======================= Constants =======================
 
@@ -99,7 +100,10 @@ export const performSearch = async (
     }
 
     // Process and display results
-    const processedResults = processResults(rawResults);
+    const processedResults = processResults(rawResults).map((result) => ({
+      ...result,
+      generatedId: DatabaseService.generateSongId(result),
+    }));
     setTabResults(() => processedResults);
     await CacheService.setItem(cacheKey, processedResults, CACHE_TTL);
 
