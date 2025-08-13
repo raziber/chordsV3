@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: "Inter_18pt-Bold",
     marginBottom: 16,
-    color: "#00eeFF",
+    color: "#ff7ed2ff",
   },
   suggestionsContainer: {
     backgroundColor: "#0f0f0f",

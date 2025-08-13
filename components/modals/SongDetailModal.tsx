@@ -110,11 +110,6 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             ]}
           >
             <ThemedView style={styles.container}>
-              <SongDetailHeader
-                title={currentSong.metadata.title}
-                onClose={onClose}
-              />
-
               <ScrollView
                 ref={scrollViewRef}
                 style={styles.content}
@@ -122,6 +117,11 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                 showsVerticalScrollIndicator={true}
                 persistentScrollbar={true}
               >
+                <SongDetailHeader
+                  title={currentSong.metadata.title}
+                  onClose={onClose}
+                />
+
                 <SongMetadata song={currentSong} />
 
                 {currentSong.preIntro && (
@@ -192,11 +192,14 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   contentContainer: {
-    paddingBottom: 20,
+    paddingBottom: 100,
+    borderWidth: 0,
+    borderColor: "#444",
   },
   section: {
     marginBottom: 16,
-    paddingBottom: 12,
+    borderWidth: 0,
+    borderColor: "#444",
   },
   line: {
     marginBottom: ROW_VERTICAL_MARGIN,

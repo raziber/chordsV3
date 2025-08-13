@@ -18,42 +18,25 @@ export const SongDetailHeader: React.FC<SongDetailHeaderProps> = ({
 }) => {
   return (
     <View style={styles.header}>
-      <TouchableOpacity
-        style={styles.closeButton}
-        onPress={onClose}
-        activeOpacity={0.7}
-      >
-        <ThemedText style={styles.closeButtonText}>Close</ThemedText>
-      </TouchableOpacity>
       <ThemedText style={styles.title}>{title}</ThemedText>
-      <View style={styles.placeholder} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
+    position: "relative",
     alignItems: "center",
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e0e0e0",
-  },
-  closeButton: {
-    padding: 8,
-  },
-  closeButtonText: {
-    fontSize: 16,
-    fontFamily: "Inter_18pt-Medium",
+    borderWidth: 0,
+    borderColor: "#444",
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    marginBottom: 16,
+    marginTop: 12,
   },
   title: {
-    fontSize: 20,
-    fontFamily: "Inter_18pt-SemiBold",
-    color: "#cccccc",
-  },
-  placeholder: {
-    width: 50,
+    fontSize: 30,
+    fontFamily: "Inter_18pt-Bold",
+    color: "#fff",
   },
 });
