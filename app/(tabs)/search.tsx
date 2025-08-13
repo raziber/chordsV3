@@ -67,11 +67,9 @@ export default function SearchScreen() {
 
   // Suggestions state
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [lastValidSuggestions, setLastValidSuggestions] = useState<
-    Suggestion[]
-  >([]);
+  const lastValidSuggestionsRef = useRef<Suggestion[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [lastRequestedTerm, setLastRequestedTerm] = useState("");
+  const lastRequestedTermRef = useRef("");
 
   // Search results state
   const [tabResults, setTabResults] = useState<TabResult[]>([]);
@@ -116,24 +114,7 @@ export default function SearchScreen() {
     loadLikedSongs();
   }, [user?.id]);
 
-  // ======================= Handlers =======================  // Fetch suggestions with debouncing
-  const fetchSuggestionsHandler = useCallback(
-    async (term: string) => {
-      await getSearchSuggestions(
-        term,
-        lastRequestedTerm,
-        lastValidSuggestions,
-        {
-          setDisplayedSuggestions: setSuggestions,
-          setCachedSuggestions: setLastValidSuggestions,
-          setIsLoading,
-          setError,
-          setLastRequestedTerm,
-        },
-      );
-    },
-    [lastRequestedTerm, lastValidSuggestions],
-  );
+  // ======================= Handlers =======================
 
   // Debounced search for suggestions
   useEffect(() => {
@@ -142,12 +123,28 @@ export default function SearchScreen() {
       return;
     }
 
+    // Optional: reset songIdCounters here if per-session counts are needed
     const debounceTimeout = setTimeout(() => {
-      fetchSuggestionsHandler(searchText.trim());
+      getSearchSuggestions(
+        searchText.trim(),
+        lastRequestedTermRef.current,
+        lastValidSuggestionsRef.current,
+        {
+          setDisplayedSuggestions: setSuggestions,
+          setCachedSuggestions: (cached) => {
+            lastValidSuggestionsRef.current = cached;
+          },
+          setIsLoading,
+          setError,
+          setLastRequestedTerm: (term) => {
+            lastRequestedTermRef.current = term;
+          },
+        },
+      );
     }, DEBOUNCE_DELAY);
 
     return () => clearTimeout(debounceTimeout);
-  }, [searchText, fetchSuggestionsHandler]);
+  }, [searchText]);
 
   // Clear search input and results
   const handleClearSearch = useCallback(() => {
@@ -155,31 +152,30 @@ export default function SearchScreen() {
     setSuggestions([]);
     setTabResults([]);
     setError(null);
+    lastRequestedTermRef.current = "";
+    lastValidSuggestionsRef.current = [];
     searchInputRef.current?.focus();
   }, []); // Handle input text changes
-  const handleSearchInputChange = useCallback(
-    (text: string) => {
-      setSearchText(text);
-      setError(null);
+  const handleSearchInputChange = useCallback((text: string) => {
+    setSearchText(text);
+    setError(null);
 
-      if (!text.trim()) {
-        setSuggestions([]);
-      } else {
-        // Show relevant cached suggestions immediately if available
-        const lowercaseText = text.toLowerCase();
-        const relevantCached = lastValidSuggestions.filter((suggestion) =>
-          suggestion.text.toLowerCase().startsWith(lowercaseText),
-        );
+    if (!text.trim()) {
+      setSuggestions([]);
+    } else {
+      // Show relevant cached suggestions immediately if available
+      const lowercaseText = text.toLowerCase();
+      const relevantCached = lastValidSuggestionsRef.current.filter(
+        (suggestion) => suggestion.text.toLowerCase().startsWith(lowercaseText),
+      );
 
-        // Only set cached suggestions if we have relevant ones
-        if (relevantCached.length > 0) {
-          setSuggestions(relevantCached);
-        }
-        // Don't clear suggestions if no relevant cache - let API handle it
+      // Only set cached suggestions if we have relevant ones
+      if (relevantCached.length > 0) {
+        setSuggestions(relevantCached);
       }
-    },
-    [lastValidSuggestions],
-  );
+      // Don't clear suggestions if no relevant cache - let API handle it
+    }
+  }, []);
 
   // Perform search and get results
   const performActualSearch = useCallback(
