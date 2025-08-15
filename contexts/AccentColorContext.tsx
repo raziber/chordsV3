@@ -6,11 +6,7 @@
 // ======================= Imports =======================
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import {
-  DEFAULT_ACCENT_COLOR,
-  getAccentColor,
-  updateAccentColor,
-} from '@/services/userSettingsService';
+import { DatabaseService, DEFAULT_ACCENT_COLOR } from '@/services/databaseService';
 
 // ======================= Types =======================
 interface AccentColorContextValue {
@@ -37,7 +33,7 @@ export const AccentColorProvider: React.FC<{ children: React.ReactNode }> = ({
     const loadAccentColor = async () => {
       if (!user?.id) return;
       try {
-        const color = await getAccentColor(user.id);
+        const color = await DatabaseService.getAccentColor(user.id);
         setAccentColorState(color);
       } catch {
         setAccentColorState(DEFAULT_ACCENT_COLOR);
@@ -49,7 +45,7 @@ export const AccentColorProvider: React.FC<{ children: React.ReactNode }> = ({
   const saveAccentColor = async (color: string) => {
     if (!user?.id) return;
     try {
-      await updateAccentColor(user.id, color);
+      await DatabaseService.updateAccentColor(user.id, color);
     } catch {
       // Ignore save errors
     }

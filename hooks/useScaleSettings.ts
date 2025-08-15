@@ -4,13 +4,9 @@
  */
 
 // ======================= Imports =======================
-import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@/contexts/AuthContext";
-import { ScaleSettings } from "@/services/userSettingsService";
-import {
-  getScaleSettings,
-  updateScaleSettings,
-} from "@/services/userSettingsService";
+import { useState, useEffect, useRef } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { DatabaseService, ScaleSettings } from '@/services/databaseService';
 
 // ======================= Types =======================
 export interface UseScaleSettingsReturn {
@@ -43,7 +39,7 @@ export const useScaleSettings = (): UseScaleSettingsReturn => {
       }
 
       try {
-        const settings = await getScaleSettings(user.id);
+        const settings = await DatabaseService.getScaleSettings(user.id);
         setTextScaleState(settings.textScale);
         setChordScaleState(settings.chordScale);
         setError(null);
@@ -66,7 +62,7 @@ export const useScaleSettings = (): UseScaleSettingsReturn => {
         textScale: newTextScale,
         chordScale: newChordScale,
       };
-      await updateScaleSettings(user.id, settings);
+      await DatabaseService.updateScaleSettings(user.id, settings);
       setError(null);
     } catch (err) {
       setError("Failed to save scale settings");
