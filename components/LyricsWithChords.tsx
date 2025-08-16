@@ -3,22 +3,7 @@
  *
  * A simple, drop-in component that displays a line of lyrics with positioned chords above them.
  * Automatically handles text measurement, chord positioning, line wrapping, and scaling.
- * Uses database-per        {((cleanLyrics.trim() &&
-        effectiveWordMeasurementComplete &&
-        relativeCharMetrics.size > 0) ||
-        (!cleanLyrics.trim() &&
-          adjustedChords.length > 0 &&
-          chordMeasurementComplete)) &&
-        processedGroups.length > 0 && (
-          <GroupVisualizationComponent
-            processedGroups={processedGroups}
-            showDebug={false}
-            scale={textScale}
-            chordScale={chordScale}
-            hideContainer={true}
-            onChordPress={onChordPress}
-          />
-        )}ttings via useScaleSettings hook.
+ * Uses database-persisted settings via useScaleSettings hook.
  *
  * Author: Razi Berg
  */
@@ -39,10 +24,12 @@ import {
   splitLyricsIntoWords,
   calculateExpectedCharCount,
 } from "@/utils/chordVisualizerUtils";
+import { ChordData, RelativeCharacterMetrics } from "@/types/chordVisualizer.types";
+import { buildScaledCharWidthMap } from "@/utils/charWidthUtils";
 import {
-  ChordData,
-  RelativeCharacterMetrics,
-} from "@/types/chordVisualizer.types";
+  convertCharWidthMapToArray,
+  buildRelativeCharMetrics,
+} from "@/utils/dataTransformationUtils";
 import { COLORS } from "@/constants/chordVisualizerConstants";
 
 // ======================= Types =======================
@@ -65,7 +52,7 @@ export function LyricsWithChords({
   onChordPress,
 }: LyricsWithChordsProps) {
   // ======================= Scale Settings =======================
-  const {
+  const { 
     textScale,
     chordScale,
     loading: scaleLoading,
@@ -73,12 +60,7 @@ export function LyricsWithChords({
   } = useScaleSettings();
 
   // ======================= State =======================
-  const [charWidthMap, setCharWidthMap] = useState<Map<number, number>>(
-    new Map()
-  );
-  const [relativeCharMetrics, setRelativeCharMetrics] = useState<
-    Map<number, RelativeCharacterMetrics>
-  >(new Map());
+  const charWidthMap = useMemo(() => buildScaledCharWidthMap(1), []);
   const [measurementComplete, setMeasurementComplete] = useState(false);
 
   // ======================= Data Processing =======================
@@ -107,6 +89,13 @@ export function LyricsWithChords({
 
   const { lyrics: cleanLyrics, chords: adjustedChords } = processedLyrics;
 
+  const relativeCharMetrics = useMemo<
+    Map<number, RelativeCharacterMetrics>
+  >(() => buildRelativeCharMetrics(charWidthMap, cleanLyrics), [
+    charWidthMap,
+    cleanLyrics,
+  ]);
+
   // Split lyrics into words for processing
   const wordsWithSpaces = useMemo(
     () => splitLyricsIntoWords(cleanLyrics),
@@ -115,18 +104,13 @@ export function LyricsWithChords({
 
   // ======================= Hooks =======================
   const {
-    chordMetrics,
     chordMetricsMap,
     chordMeasurementComplete,
     handleChordMeasurement,
   } = useChordMeasurement(adjustedChords);
 
-  const {
-    uniqueWords,
-    wordMeasurementComplete,
-    wordMetricsMap,
-    handleWordMeasurement,
-  } = useWordMeasurement(cleanLyrics);
+  const { wordMeasurementComplete, wordMetricsMap, handleWordMeasurement } =
+    useWordMeasurement(cleanLyrics);
 
   // For chord-only lines, we don't need word measurement
   const effectiveWordMeasurementComplete = cleanLyrics.trim()
@@ -164,22 +148,10 @@ export function LyricsWithChords({
     }));
   }, [adjustedChords]);
 
-  const charWidthsArray = useMemo(() => {
-    if (!charWidthMap || !wordsWithChords.length) return [];
-
-    return wordsWithChords.map((word) => {
-      const charMetrics = [];
-      for (let i = 0; i < word.text.length; i++) {
-        const charCode = word.text.charCodeAt(i);
-        const width = charWidthMap.get(charCode) || 0;
-        charMetrics.push({
-          char: word.text[i],
-          width: width,
-        });
-      }
-      return charMetrics;
-    });
-  }, [charWidthMap, wordsWithChords]);
+  const charWidthsArray = useMemo(
+    () => convertCharWidthMapToArray(charWidthMap, wordsWithChords),
+    [charWidthMap, wordsWithChords]
+  );
 
   const chordWordRelativePositions = useChordWordRelativePositions(
     measurementComplete ? wordsWithChords : [],
@@ -241,42 +213,6 @@ export function LyricsWithChords({
     cleanLyrics,
   ]);
 
-  // Build relativeCharMetrics from charWidthMap
-  useEffect(() => {
-    if (charWidthMap.size > 0 && cleanLyrics) {
-      const newCharMetrics = new Map<number, RelativeCharacterMetrics>();
-
-      for (let i = 0; i < cleanLyrics.length; i++) {
-        const char = cleanLyrics[i];
-        const charCode = char.charCodeAt(0);
-        const width = charWidthMap.get(charCode);
-
-        if (width !== undefined) {
-          newCharMetrics.set(i, {
-            charIndex: i,
-            wordIndex: -1,
-            relativeX: 0,
-            width: width,
-          });
-        }
-      }
-
-      setRelativeCharMetrics(newCharMetrics);
-    } else if (!cleanLyrics.trim()) {
-      // For chord-only lines, set empty but complete metrics
-      setRelativeCharMetrics(new Map());
-    }
-  }, [charWidthMap, cleanLyrics]);
-
-  // ======================= Handlers =======================
-  const handleCharMeasurement = (charCode: number, width: number) => {
-    setCharWidthMap((prev) => {
-      const newMap = new Map(prev);
-      newMap.set(charCode, width);
-      return newMap;
-    });
-  };
-
   // ======================= Render =======================
   // Show loading or error states
   if (scaleLoading) {
@@ -316,8 +252,6 @@ export function LyricsWithChords({
           text={cleanLyrics}
           showDebug={false}
           onWordMeasurement={handleWordMeasurement}
-          onCharMeasurement={handleCharMeasurement}
-          measuredCharWidths={charWidthMap}
           measuredWordWidths={wordMetricsMap}
         />
       )}

@@ -102,3 +102,20 @@ export const isChordWithinWordRange = (
 ): boolean => {
   return chordPosition >= wordStart && chordPosition < wordEnd + 1;
 };
+
+/**
+ * Calculates chord position within a word (0-1)
+ */
+export const calculatePositionInWord = (
+  chordPos: number,
+  wordStart: number,
+  charWidths: number[],
+  totalWidth: number,
+) => {
+  const rel = chordPos - wordStart;
+  const i = Math.floor(rel);
+  const offset =
+    charWidths.slice(0, i).reduce((s, w) => s + w, 0) +
+    (charWidths[i] || 0) * (rel - i);
+  return totalWidth ? offset / totalWidth : 0.5;
+};

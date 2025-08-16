@@ -8,7 +8,7 @@
  *
  * Author: Razi Berg
  */
-import React, { useState, useMemo } from "react";
+import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import {
   LYRICS_FONT_SIZE,
@@ -22,9 +22,6 @@ interface WordMeasurementComponentProps {
   text: string;
   showDebug: boolean;
   onWordMeasurement: (wordText: string, width: number, height: number) => void;
-  onCharMeasurement?: (charIndex: number, width: number) => void;
-  // Add these to receive measured data for debug display
-  measuredCharWidths?: Map<number, number>;
   measuredWordWidths?: Map<string, { width: number; height: number }>;
 }
 
@@ -33,12 +30,8 @@ export function WordMeasurementComponent({
   text,
   showDebug,
   onWordMeasurement,
-  onCharMeasurement,
-  measuredCharWidths,
   measuredWordWidths,
 }: WordMeasurementComponentProps) {
-  // ======================= State =======================
-  const [measuredHeight, setMeasuredHeight] = useState<number | null>(null);
 
   // ======================= Logic =======================
   // Get unique words from text
@@ -49,17 +42,6 @@ export function WordMeasurementComponent({
       words.push(" -");
     }
     return words;
-  }, [text]);
-
-  // Get unique characters from text for measurement
-  const uniqueChars = useMemo(() => {
-    const chars = new Set<string>();
-    for (const char of text) {
-      chars.add(char);
-    }
-    // Always ensure '-' character is included for measurement
-    chars.add("-");
-    return Array.from(chars);
   }, [text]);
 
   // ======================= Render =======================
@@ -86,59 +68,6 @@ export function WordMeasurementComponent({
                 <Text style={styles.wordMeasureText}>{wordText}</Text>
               </View>
             ))}
-          </View>
-        </View>
-      )}
-
-      {/* Character measurement (for precise positioning) */}
-      {onCharMeasurement && uniqueChars.length > 0 && (
-        <View
-          style={[styles.charMeasurementContainer, !showDebug && styles.hidden]}
-        >
-          <Text style={styles.measurementLabel}>
-            Character Measurement ({uniqueChars.length} chars):
-          </Text>
-          <View style={styles.charMeasurementWrapper}>
-            {uniqueChars.map((char, index) => (
-              <View
-                key={`char-measure-${index}`}
-                style={styles.charMeasureContainer}
-              >
-                <Text
-                  style={styles.charMeasureText}
-                  onLayout={(event) => {
-                    const { width } = event.nativeEvent.layout;
-                    // Store the width for this character
-                    // We'll use charCode as a key to ensure uniqueness
-                    onCharMeasurement(char.charCodeAt(0), width);
-                  }}
-                >
-                  {char}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      )}
-
-      {/* Debug: Show measured character widths */}
-      {showDebug && measuredCharWidths && measuredCharWidths.size > 0 && (
-        <View style={styles.debugResultsContainer}>
-          <Text style={styles.debugResultsTitle}>
-            📏 Measured Character Widths ({measuredCharWidths.size} chars):
-          </Text>
-          <View style={styles.debugResultsWrapper}>
-            {Array.from(measuredCharWidths.entries())
-              .sort(([a], [b]) => a - b)
-              .map(([charCode, width]) => {
-                const char = String.fromCharCode(charCode);
-                const displayChar = char === " " ? "␣" : char;
-                return (
-                  <Text key={charCode} style={styles.debugResultText}>
-                    '{displayChar}': {width.toFixed(1)}px
-                  </Text>
-                );
-              })}
           </View>
         </View>
       )}
@@ -201,49 +130,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     marginBottom: 8,
-  },
-  debugContainer: {
-    alignItems: "center",
-    marginHorizontal: 4,
-  },
-  debugWrapper: {
-    flexDirection: "row",
-    gap: 12,
-    justifyContent: "center",
-    alignItems: "flex-end",
-  },
-  debugLabel: {
-    color: COLORS.debugBlue,
-    fontSize: 10,
-    fontWeight: "500",
-    marginBottom: 4,
-    textAlign: "center",
-  },
-  charMeasurementContainer: {
-    marginBottom: 20,
-    padding: 12,
-    backgroundColor: "rgba(168, 85, 247, 0.1)",
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: "#A855F7",
-  },
-  charMeasurementWrapper: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 0,
-  },
-  charMeasureContainer: {
-    backgroundColor: "rgba(168, 85, 247, 0.1)",
-    paddingHorizontal: 0,
-    paddingVertical: 0,
-    borderRadius: 0,
-    borderWidth: 0.1,
-    borderColor: "#A855F7",
-  },
-  charMeasureText: {
-    color: "#A855F7",
-    fontWeight: LYRICS_FONT_WEIGHT,
-    fontSize: LYRICS_FONT_SIZE,
   },
   debugResultsContainer: {
     marginBottom: 16,

@@ -85,6 +85,7 @@ import { ScaleControls } from "@/components/ScaleControls";
 - ✅ **Clean API**: Simple props interface
 - ✅ **No debugging clutter**: Production-ready without debug features
 - ✅ **Separate controls**: Scale controls can be placed anywhere
+- ✅ **Fast loading**: Character widths are premeasured and cached
 
 ## Examples
 
