@@ -5,10 +5,15 @@
 
 // ========================== Imports ==========================
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
-import { AMDF } from 'pitchfinder';
+import {
+  Animated,
+  Easing,
+  PermissionsAndroid,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { PitchDetector } from 'react-native-pitch-detector';
-import { PERMISSIONS, RESULTS, request } from 'react-native-permissions';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -45,30 +50,32 @@ export default function Tuner() {
       }).start();
     };
 
-    const startWeb = () => {
+    const startWeb = async () => {
       if (!navigator?.mediaDevices?.getUserMedia) {
         return () => {};
       }
       let isMounted = true;
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-        const source = audioContext.createMediaStreamSource(stream);
-        const analyser = audioContext.createAnalyser();
-        analyser.fftSize = 2048;
-        source.connect(analyser);
-        const data = new Float32Array(analyser.fftSize);
-        const detectPitch = AMDF({ sampleRate: audioContext.sampleRate });
+      const audioContext = new (window.AudioContext ||
+        (window as any).webkitAudioContext)();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const source = audioContext.createMediaStreamSource(stream);
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      const data = new Float32Array(analyser.fftSize);
+      const { AMDF } = await import('pitchfinder');
+      const detectPitch = AMDF({ sampleRate: audioContext.sampleRate });
 
-        const update = () => {
-          analyser.getFloatTimeDomainData(data);
-          const pitch = detectPitch(data);
-          if (pitch && isMounted) {
-            handlePitch(pitch);
-          }
-          requestAnimationFrame(update);
-        };
-        update();
-      });
+      const update = () => {
+        analyser.getFloatTimeDomainData(data);
+        const pitch = detectPitch(data);
+        if (pitch && isMounted) {
+          handlePitch(pitch);
+        }
+        requestAnimationFrame(update);
+      };
+      update();
+
       return () => {
         isMounted = false;
         audioContext.close();
@@ -76,12 +83,13 @@ export default function Tuner() {
     };
 
     const requestMicPermission = async () => {
-      const perm =
-        Platform.OS === 'android'
-          ? PERMISSIONS.ANDROID.RECORD_AUDIO
-          : PERMISSIONS.IOS.MICROPHONE;
-      const status = await request(perm);
-      return status === RESULTS.GRANTED;
+      if (Platform.OS === 'android') {
+        const status = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+        );
+        return status === PermissionsAndroid.RESULTS.GRANTED;
+      }
+      return true;
     };
 
     const startNative = async () => {
@@ -101,7 +109,7 @@ export default function Tuner() {
     };
 
     if (Platform.OS === 'web') {
-      cleanup = startWeb();
+      startWeb().then((c) => (cleanup = c));
     } else {
       startNative().then((c) => (cleanup = c));
     }
