@@ -5,7 +5,7 @@ This guide covers all services in the Chords app that handle data operations, se
 ## Table of Contents
 
 - [Database Service](#database-service)
-- [User Settings Service](#user-settings-service)
+- [User Settings](#user-settings)
 - [Playlist Service](#playlist-service)
 - [Song Transformation Service](#song-transformation-service)
 - [Suggestions Service](#suggestions-service)
@@ -213,11 +213,11 @@ interface PlaylistSong {
 ---
 
 <details>
-<summary><h2 id="user-settings-service">User Settings Service</h2></summary>
+<summary><h2 id="user-settings">User Settings</h2></summary>
 
 ### Overview
 
-The `UserSettingsService` manages user preferences and settings in Firebase Firestore. It stores settings as a field within the user document to comply with Firebase security rules.
+DatabaseService methods handle user preferences in Firestore, storing them in the user document to satisfy security rules.
 
 **Key Features:**
 
@@ -230,7 +230,7 @@ The `UserSettingsService` manages user preferences and settings in Firebase Fire
 ### File Location
 
 ```typescript
-services / userSettingsService.ts;
+services / databaseService.ts;
 ```
 
 ### Types
@@ -240,11 +240,6 @@ interface ScaleSettings {
   textScale: number;
   chordScale: number;
 }
-
-interface UserSettings {
-  scaleSettings: ScaleSettings;
-  updatedAt: Date;
-}
 ```
 
 ### Usage Examples
@@ -252,22 +247,18 @@ interface UserSettings {
 #### Get User Settings
 
 ```typescript
-import { UserSettingsService } from "@/services/userSettingsService";
+import { DatabaseService } from '@/services/databaseService';
 
-// Get all user settings (returns defaults if not found)
-const settings = await UserSettingsService.getUserSettings(userId);
-console.log(settings.scaleSettings.textScale); // 1.0 (default)
-
-// Get only scale settings
-const scaleSettings = await UserSettingsService.getScaleSettings(userId);
-console.log(scaleSettings.chordScale); // 1.0 (default)
+// Get scale settings (returns defaults if not found)
+const settings = await DatabaseService.getScaleSettings(userId);
+console.log(settings.textScale); // 1.0 (default)
 ```
 
 #### Update Scale Settings
 
 ```typescript
 // Update both text and chord scales
-await UserSettingsService.updateScaleSettings(userId, {
+await DatabaseService.updateScaleSettings(userId, {
   textScale: 1.2,
   chordScale: 0.9,
 });

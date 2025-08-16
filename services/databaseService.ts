@@ -83,6 +83,18 @@ export interface RecentlyPlayed {
   playCount: number;
 }
 
+export interface ScaleSettings {
+  textScale: number;
+  chordScale: number;
+}
+
+export const DEFAULT_SCALE_SETTINGS: ScaleSettings = {
+  textScale: 1,
+  chordScale: 1,
+};
+
+export const DEFAULT_ACCENT_COLOR = '#ff4081';
+
 // ========================================
 // MAIN DATABASE SERVICE CLASS
 // ========================================
@@ -192,6 +204,78 @@ export class DatabaseService {
     } catch (error) {
       console.error("❌ Error updating last login:", error);
       // Don't throw error for this non-critical operation
+    }
+  }
+
+  // ========================================
+  // USER SETTINGS
+  // ========================================
+
+  static async getScaleSettings(userId: string): Promise<ScaleSettings> {
+    try {
+      const ref = doc(this.db, 'users', userId);
+      const snap = await getDoc(ref);
+      return snap.exists() && snap.data()?.settings?.scaleSettings
+        ? snap.data().settings.scaleSettings
+        : DEFAULT_SCALE_SETTINGS;
+    } catch (error) {
+      throw new Error(
+        `getScaleSettings failed: ${error instanceof Error ? error.message : error}`
+      );
+    }
+  }
+
+  static async updateScaleSettings(
+    userId: string,
+    scale: ScaleSettings
+  ): Promise<void> {
+    try {
+      const ref = doc(this.db, 'users', userId);
+      await setDoc(
+        ref,
+        { settings: { scaleSettings: scale, updatedAt: serverTimestamp() } },
+        { merge: true }
+      );
+    } catch (error) {
+      throw new Error(
+        `updateScaleSettings failed: ${
+          error instanceof Error ? error.message : error
+        }`
+      );
+    }
+  }
+
+  static async getAccentColor(userId: string): Promise<string> {
+    try {
+      const ref = doc(this.db, 'users', userId);
+      const snap = await getDoc(ref);
+      return snap.exists() && snap.data()?.settings?.accentColor
+        ? snap.data().settings.accentColor
+        : DEFAULT_ACCENT_COLOR;
+    } catch (error) {
+      throw new Error(
+        `getAccentColor failed: ${error instanceof Error ? error.message : error}`
+      );
+    }
+  }
+
+  static async updateAccentColor(
+    userId: string,
+    accentColor: string
+  ): Promise<void> {
+    try {
+      const ref = doc(this.db, 'users', userId);
+      await setDoc(
+        ref,
+        { settings: { accentColor, updatedAt: serverTimestamp() } },
+        { merge: true }
+      );
+    } catch (error) {
+      throw new Error(
+        `updateAccentColor failed: ${
+          error instanceof Error ? error.message : error
+        }`
+      );
     }
   }
 
