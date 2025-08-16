@@ -7,6 +7,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { AMDF } from 'pitchfinder';
+import { PitchDetector } from 'react-native-pitch-detector';
+import { PERMISSIONS, RESULTS, request } from 'react-native-permissions';
 
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -23,50 +25,88 @@ export default function Tuner() {
   const rotation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !navigator?.mediaDevices?.getUserMedia) {
-      return;
+    let cleanup = () => {};
+
+    const handlePitch = (hz: number) => {
+      const midi = Math.round(12 * Math.log2(hz / 440) + 69);
+      const noteName = NOTE_NAMES[midi % 12];
+      const noteFreq = 440 * Math.pow(2, (midi - 69) / 12);
+      const diff = 1200 * Math.log2(hz / noteFreq);
+
+      setNote(noteName);
+      setFrequency(hz);
+      setCents(diff);
+
+      Animated.timing(rotation, {
+        toValue: Math.max(-MAX_CENTS, Math.min(MAX_CENTS, diff)),
+        duration: 200,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: true,
+      }).start();
+    };
+
+    const startWeb = () => {
+      if (!navigator?.mediaDevices?.getUserMedia) {
+        return () => {};
+      }
+      let isMounted = true;
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+        const source = audioContext.createMediaStreamSource(stream);
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+        const data = new Float32Array(analyser.fftSize);
+        const detectPitch = AMDF({ sampleRate: audioContext.sampleRate });
+
+        const update = () => {
+          analyser.getFloatTimeDomainData(data);
+          const pitch = detectPitch(data);
+          if (pitch && isMounted) {
+            handlePitch(pitch);
+          }
+          requestAnimationFrame(update);
+        };
+        update();
+      });
+      return () => {
+        isMounted = false;
+        audioContext.close();
+      };
+    };
+
+    const requestMicPermission = async () => {
+      const perm =
+        Platform.OS === 'android'
+          ? PERMISSIONS.ANDROID.RECORD_AUDIO
+          : PERMISSIONS.IOS.MICROPHONE;
+      const status = await request(perm);
+      return status === RESULTS.GRANTED;
+    };
+
+    const startNative = async () => {
+      if (!(await requestMicPermission())) {
+        return () => {};
+      }
+      await PitchDetector.start();
+      PitchDetector.addListener(({ frequency }) => {
+        if (frequency) {
+          handlePitch(frequency);
+        }
+      });
+      return () => {
+        PitchDetector.removeListener();
+        PitchDetector.stop();
+      };
+    };
+
+    if (Platform.OS === 'web') {
+      cleanup = startWeb();
+    } else {
+      startNative().then((c) => (cleanup = c));
     }
 
-    let isMounted = true;
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-
-    navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
-      const source = audioContext.createMediaStreamSource(stream);
-      const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 2048;
-      source.connect(analyser);
-      const data = new Float32Array(analyser.fftSize);
-      const detectPitch = AMDF({ sampleRate: audioContext.sampleRate });
-
-      const update = () => {
-        analyser.getFloatTimeDomainData(data);
-        const pitch = detectPitch(data);
-        if (pitch && isMounted) {
-          const midi = Math.round(12 * Math.log2(pitch / 440) + 69);
-          const noteName = NOTE_NAMES[midi % 12];
-          const noteFreq = 440 * Math.pow(2, (midi - 69) / 12);
-          const diff = 1200 * Math.log2(pitch / noteFreq);
-
-          setNote(noteName);
-          setFrequency(pitch);
-          setCents(diff);
-
-          Animated.timing(rotation, {
-            toValue: Math.max(-MAX_CENTS, Math.min(MAX_CENTS, diff)),
-            duration: 200,
-            easing: Easing.out(Easing.ease),
-            useNativeDriver: true,
-          }).start();
-        }
-        requestAnimationFrame(update);
-      };
-      update();
-    });
-
-    return () => {
-      isMounted = false;
-      audioContext.close();
-    };
+    return () => cleanup();
   }, [rotation]);
 
   const needleStyle = {
