@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Color Palette Tester</title>
+    <link rel="icon" href="../razi.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://css2?family=Inter:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Use Inter font family */
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      /* * Define CSS Custom Properties (Variables) for our colors.
+         * These will be dynamically updated by JavaScript.
+        */
+      :root {
+        --bg-color: #d6dbf0;
+        --card-bg-color: #ffffff;
+        --sidebar-color: #f8f9fa;
+        --accent-color: #b87fb4;
+
+        /* New granular text colors */
+        --card-text-primary-color: #1f0c36;
+        --card-text-secondary-color: #2e4026;
+        --sidebar-text-primary-color: #1f0c36;
+        --sidebar-text-secondary-color: #2e4026;
+      }
+
+      /* Apply the color variables to page elements */
+      .dynamic-bg {
+        background-color: var(--bg-color);
+      }
+      .dynamic-card-bg {
+        background-color: var(--card-bg-color);
+      }
+      .dynamic-sidebar-bg {
+        background-color: var(--sidebar-color);
+      }
+      .dynamic-accent-bg {
+        background-color: var(--accent-color);
+      }
+      .dynamic-accent-text {
+        color: var(--accent-color);
+      }
+      .dynamic-accent-border {
+        border-color: var(--accent-color);
+      }
+
+      /* New text color classes */
+      .dynamic-card-text-primary {
+        color: var(--card-text-primary-color);
+      }
+      .dynamic-card-text-secondary {
+        color: var(--card-text-secondary-color);
+      }
+      .dynamic-sidebar-text-primary {
+        color: var(--sidebar-text-primary-color);
+      }
+      .dynamic-sidebar-text-secondary {
+        color: var(--sidebar-text-secondary-color);
+      }
+      .dynamic-sidebar-text-secondary svg {
+        stroke: var(--sidebar-text-secondary-color);
+      }
+
+      /* Style for the color input itself */
+      .color-input {
+        font-family: monospace;
+        transition: all 0.3s ease;
+      }
+
+      /* Style for the active/selected nav item */
+      .nav-item.active {
+        background-color: var(--accent-color);
+        color: white;
+      }
+      .nav-item.active svg {
+        stroke: white;
+      }
+
+      /* Style for the search bar */
+      .search-bar {
+        background-color: var(--bg-color);
+        border-color: transparent;
+      }
+      .search-bar:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 2px var(--accent-color);
+      }
+    </style>
+  </head>
+  <body class="dynamic-bg transition-colors duration-500">
+    <div class="min-h-screen flex flex-col items-center justify-center p-4">
+      <!-- Controller Section for Color Inputs -->
+      <div
+        class="w-full max-w-5xl bg-white/50 backdrop-blur-sm rounded-2xl shadow-lg p-6 mb-8"
+      >
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">
+          Live Palette Editor
+        </h1>
+        <div
+          id="color-controls"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4"
+        >
+          <!-- Backgrounds & Accent -->
+          <div class="flex flex-col">
+            <label for="bg-color" class="font-medium text-gray-600 mb-1 text-sm"
+              >Page BG</label
+            >
+            <input
+              type="text"
+              id="bg-color"
+              data-css-var="--bg-color"
+              value="#D6DBF0"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label
+              for="card-bg-color"
+              class="font-medium text-gray-600 mb-1 text-sm"
+              >Card BG</label
+            >
+            <input
+              type="text"
+              id="card-bg-color"
+              data-css-var="--card-bg-color"
+              value="#FFFFFF"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label
+              for="sidebar-color"
+              class="font-medium text-gray-600 mb-1 text-sm"
+              >Sidebar BG</label
+            >
+            <input
+              type="text"
+              id="sidebar-color"
+              data-css-var="--sidebar-color"
+              value="#F8F9FA"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label
+              for="accent-color"
+              class="font-medium text-gray-600 mb-1 text-sm"
+              >Accent</label
+            >
+            <input
+              type="text"
+              id="accent-color"
+              data-css-var="--accent-color"
+              value="#B87FB4"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex flex-col"><!-- Spacer --></div>
+
+          <!-- Card Text Colors -->
+          <div class="flex flex-col">
+            <label
+              for="card-text-primary-color"
+              class="font-medium text-gray-600 mb-1 text-sm"
+              >Card Text 1</label
+            >
+            <input
+              type="text"
+              id="card-text-primary-color"
+              data-css-var="--card-text-primary-color"
+              value="#1F0C36"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label
+              for="card-text-secondary-color"
+              class="font-medium text-gray-600 mb-1 text-sm"
+              >Card Text 2</label
+            >
+            <input
+              type="text"
+              id="card-text-secondary-color"
+              data-css-var="--card-text-secondary-color"
+              value="#2E4026"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+
+          <!-- Sidebar Text Colors -->
+          <div class="flex flex-col">
+            <label
+              for="sidebar-text-primary-color"
+              class="font-medium text-gray-600 mb-1 text-sm"
+              >Sidebar Text 1</label
+            >
+            <input
+              type="text"
+              id="sidebar-text-primary-color"
+              data-css-var="--sidebar-text-primary-color"
+              value="#1F0C36"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label
+              for="sidebar-text-secondary-color"
+              class="font-medium text-gray-600 mb-1 text-sm"
+              >Sidebar Text 2</label
+            >
+            <input
+              type="text"
+              id="sidebar-text-secondary-color"
+              data-css-var="--sidebar-text-secondary-color"
+              value="#2E4026"
+              class="color-input p-2 rounded-md border-2 border-gray-300 focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Example Content Section to Showcase the Colors -->
+      <div
+        class="w-full max-w-5xl dynamic-card-bg rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row transition-colors duration-500"
+        style="min-height: 60vh"
+      >
+        <!-- Sidebar / Nav -->
+        <nav
+          class="w-full md:w-64 dynamic-sidebar-bg p-4 transition-colors duration-500"
+        >
+          <h3 class="dynamic-sidebar-text-primary font-bold text-xl mb-4 px-2">
+            App Menu
+          </h3>
+          <ul class="space-y-2">
+            <li>
+              <a
+                href="#"
+                class="nav-item active flex items-center gap-3 font-medium p-2 rounded-lg transition-colors duration-300"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1V10a1 1 0 00-1-1H7a1 1 0 00-1 1v10a1 1 0 001 1h2z"
+                  />
+                </svg>
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="nav-item dynamic-sidebar-text-secondary hover:bg-gray-200 flex items-center gap-3 font-medium p-2 rounded-lg transition-colors duration-300"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  />
+                </svg>
+                Projects
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="nav-item dynamic-sidebar-text-secondary hover:bg-gray-200 flex items-center gap-3 font-medium p-2 rounded-lg transition-colors duration-300"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-6 w-6"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
+                </svg>
+                Team
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-6 md:p-8">
+          <!-- Header with Search and Menu -->
+          <div class="flex items-center justify-between mb-8">
+            <div class="relative w-full max-w-xs">
+              <input
+                type="search"
+                placeholder="Search..."
+                class="search-bar w-full p-2 pl-10 rounded-lg outline-none transition-all duration-500 dynamic-card-text-primary"
+              />
+              <svg
+                class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 dynamic-card-text-secondary"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+            </div>
+            <button
+              class="dynamic-card-text-secondary p-2 rounded-full hover:bg-gray-200 transition-colors duration-300"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Original Content -->
+          <h2
+            class="dynamic-card-text-primary text-4xl font-bold mb-4 transition-colors duration-500"
+          >
+            Design Showcase
+          </h2>
+          <p
+            class="dynamic-card-text-secondary text-lg mb-6 transition-colors duration-500"
+          >
+            This is an example of how your chosen colors are applied. Change any
+            of the hex codes above to see this component update in real-time.
+            This helps you visualize your theme instantly.
+          </p>
+          <div class="flex flex-wrap gap-4 items-center">
+            <button
+              class="dynamic-accent-bg text-white font-bold py-3 px-6 rounded-lg text-lg transition-all duration-500 hover:scale-105 shadow-md"
+            >
+              Primary Button
+            </button>
+            <a
+              href="#"
+              class="dynamic-accent-text font-bold text-lg border-b-2 dynamic-accent-border transition-colors duration-500"
+              >Learn More</a
+            >
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      // --- Dynamic Color Update Logic ---
+      const controls = document.getElementById("color-controls");
+      function updateColor(variable, value) {
+        if (/^#[0-9A-F]{6}$/i.test(value) || /^#[0-9A-F]{3}$/i.test(value)) {
+          document.documentElement.style.setProperty(variable, value);
+        }
+      }
+      controls.addEventListener("input", (event) => {
+        const target = event.target;
+        if (target.tagName === "INPUT" && target.dataset.cssVar) {
+          const cssVar = target.dataset.cssVar;
+          const value = target.value;
+          updateColor(cssVar, value);
+        }
+      });
+    </script>
+  </body>
+</html>
