@@ -69,15 +69,15 @@ const ChordVisualizer = () => {
 
           <DustSeparator
             title="Verse"
-            gapPadding={12}
-            leftRightPadding={24}
-            bandSpread={15}
-            centerBias={1.3}
-            colorJitter={1}
-            coreAlphaMax={0.5}
-            coreRadiusMax={1.8}
-            density={120}
-            fontSize={24}
+            width={{ mode: "percent", value: 0.9 }}
+            sizeMode="power"
+            sizeCurve={8} // >1 => skew small
+            coreRadiusMin={0.2}
+            coreRadiusMax={2.0}
+            spreadCenter={15}
+            spreadEdge={7}
+            spreadCurve={1.4} // grows faster near edges
+            color="#FF2A00"
           />
 
           {/* Usage Code Example */}
