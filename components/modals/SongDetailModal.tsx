@@ -12,6 +12,7 @@ import {
   Animated,
   TouchableWithoutFeedback,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { LyricsWithChords } from "@/components/LyricsWithChords";
@@ -25,6 +26,9 @@ import { SuggestionsSection } from "./SuggestionsSection";
 import { useSongDetailModal } from "@/hooks/useSongDetailModal";
 import { convertLineToLyricsWithChords } from "@/utils/songDataTransformationUtils";
 import { ROW_VERTICAL_MARGIN } from "@/constants/chordVisualizerConstants";
+import SystemNavigationBar from "react-native-system-navigation-bar";
+
+const TRANSPARENT_COLOR = "transparent";
 
 interface SongDetailModalProps {
   isVisible: boolean;
@@ -58,6 +62,15 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     scrollViewRef.current?.scrollTo({ y: 0, animated: false });
     closeChordModal();
   }, [currentSong, closeChordModal]);
+
+  useEffect(() => {
+    if (isVisible) {
+      SystemNavigationBar.setNavigationColor(TRANSPARENT_COLOR);
+      SystemNavigationBar.setNavigationBarDividerColor(TRANSPARENT_COLOR);
+      SystemNavigationBar.setNavigationBarContrastEnforced(false);
+      SystemNavigationBar.setFitsSystemWindows(false);
+    }
+  }, [isVisible]);
 
   const handleSuggestionSongDetail = useCallback((suggestionSong: Song) => {
     setCurrentSong(suggestionSong);
@@ -110,19 +123,20 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
             ]}
           >
             <ThemedView style={styles.container}>
-              <ScrollView
-                ref={scrollViewRef}
-                style={styles.content}
-                contentContainerStyle={styles.contentContainer}
-                showsVerticalScrollIndicator={true}
-                persistentScrollbar={true}
-              >
-                <SongDetailHeader
-                  title={currentSong.metadata.title}
-                  onClose={onClose}
-                />
+              <SafeAreaView style={styles.safeArea} edges={['top']}>
+                <ScrollView
+                  ref={scrollViewRef}
+                  style={styles.content}
+                  contentContainerStyle={styles.contentContainer}
+                  showsVerticalScrollIndicator={true}
+                  persistentScrollbar={true}
+                >
+                  <SongDetailHeader
+                    title={currentSong.metadata.title}
+                    onClose={onClose}
+                  />
 
-                <SongMetadata song={currentSong} />
+                  <SongMetadata song={currentSong} />
 
                 {currentSong.preIntro && (
                   <PreIntroSection preIntro={currentSong.preIntro} />
@@ -148,6 +162,7 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
                   onSongDetailOpen={handleSuggestionSongDetail}
                 />
               </ScrollView>
+              </SafeAreaView>
             </ThemedView>
           </Animated.View>
         </View>
@@ -184,6 +199,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000000ff",
+  },
+  safeArea: {
+    flex: 1,
     paddingVertical: 16,
     paddingHorizontal: 0,
   },

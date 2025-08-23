@@ -21,6 +21,14 @@ jest.mock("react-native-reanimated", () => {
   return Reanimated;
 });
 
+// Mock system navigation bar
+jest.mock("react-native-system-navigation-bar", () => ({
+  setNavigationColor: jest.fn(),
+  setNavigationBarDividerColor: jest.fn(),
+  setNavigationBarContrastEnforced: jest.fn(),
+  setFitsSystemWindows: jest.fn(),
+}));
+
 // Mock Firebase modules
 jest.mock("@react-native-firebase/app", () => ({
   firebase: {
