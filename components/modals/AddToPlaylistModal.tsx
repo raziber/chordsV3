@@ -4,12 +4,12 @@ import {
   TouchableOpacity,
   View,
   StyleSheet,
-  SafeAreaView,
   FlatList,
   TextInput,
   Dimensions,
   ActivityIndicator,
-} from "react-native";
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
@@ -392,7 +392,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
       onRequestClose={onClose}
     >
       <ThemedView style={[styles.container, { backgroundColor }]}>
-        <SafeAreaView style={styles.safeArea}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity

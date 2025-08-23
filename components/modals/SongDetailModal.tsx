@@ -25,6 +25,9 @@ import { SuggestionsSection } from "./SuggestionsSection";
 import { useSongDetailModal } from "@/hooks/useSongDetailModal";
 import { convertLineToLyricsWithChords } from "@/utils/songDataTransformationUtils";
 import { ROW_VERTICAL_MARGIN } from "@/constants/chordVisualizerConstants";
+import SystemNavigationBar from "react-native-system-navigation-bar";
+
+const TRANSPARENT_COLOR = "transparent";
 
 interface SongDetailModalProps {
   isVisible: boolean;
@@ -58,6 +61,15 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
     scrollViewRef.current?.scrollTo({ y: 0, animated: false });
     closeChordModal();
   }, [currentSong, closeChordModal]);
+
+  useEffect(() => {
+    if (isVisible) {
+      SystemNavigationBar.setNavigationColor(TRANSPARENT_COLOR);
+      SystemNavigationBar.setNavigationBarDividerColor(TRANSPARENT_COLOR);
+      SystemNavigationBar.setNavigationBarContrastEnforced(false);
+      SystemNavigationBar.setFitsSystemWindows(false);
+    }
+  }, [isVisible]);
 
   const handleSuggestionSongDetail = useCallback((suggestionSong: Song) => {
     setCurrentSong(suggestionSong);
