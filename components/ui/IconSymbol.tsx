@@ -17,6 +17,7 @@ const MAPPING = {
   "person.fill": "person",
   "books.vertical.fill": "library-books",
   "flask.fill": "science",
+  tuningfork: "tune",
 } as Partial<
   Record<
     import("expo-symbols").SymbolViewProps["name"],
