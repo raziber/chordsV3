@@ -149,7 +149,7 @@ if (-not (Test-Path $apkPath)) {
 Write-Host "Installing APK..."
 
 # Handle multiple devices by targeting the selected IP
-$target = "${deviceIP}:37399"  # Use the IP we connected to
+$target = "${deviceIP}:44933"  # Use the IP we connected to
 Write-Host "Installing to device: $target"
 
 # First uninstall old version for clean install
