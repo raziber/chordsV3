@@ -18,7 +18,12 @@
         "backgroundImage": "./assets/images/Icon_background.png"
       },
       "package": "com.raziber.chordsV3",
-      "googleServicesFile": "android/app/google-services.json"
+      "googleServicesFile": "android/app/google-services.json",
+      "navigationBar": {
+        "backgroundColor": "#00000000",
+        "barStyle": "dark-content",
+        "visible": "leanback"
+      }
     },
     "web": {
       "bundler": "metro",
