@@ -23,10 +23,9 @@ import { PlaylistProvider } from "@/contexts/PlaylistContext";
 import { AccentColorProvider } from "@/contexts/AccentColorContext";
 import SignInScreen from "./sign-in";
 import { ActivityIndicator, View } from "react-native";
-import * as NavigationBar from "expo-navigation-bar";
+import SystemNavigationBar from 'react-native-system-navigation-bar';
 
 const TRANSPARENT_COLOR = 'transparent';
-const NAV_BAR_BEHAVIOR = 'overlay-swipe';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -96,9 +95,10 @@ export default function RootLayout() {
   }, []);
   // ================= System Navigation Bar =================
   useEffect(() => {
-    NavigationBar.setBehaviorAsync(NAV_BAR_BEHAVIOR);
-    NavigationBar.setBackgroundColorAsync(TRANSPARENT_COLOR);
-    NavigationBar.setBorderColorAsync(TRANSPARENT_COLOR);
+    SystemNavigationBar.setNavigationColor(TRANSPARENT_COLOR);
+    SystemNavigationBar.setNavigationBarDividerColor(TRANSPARENT_COLOR);
+    SystemNavigationBar.setNavigationBarContrastEnforced(false);
+    SystemNavigationBar.setFitsSystemWindows(false);
   }, []);
   const [loaded] = useFonts({
     "Inter_18pt-Black": require("../assets/fonts/Inter/Inter_18pt-Black.ttf"),

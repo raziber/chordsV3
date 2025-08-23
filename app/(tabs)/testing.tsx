@@ -7,7 +7,8 @@
  * Author: Razi Berg
  */
 import React from "react";
-import { SafeAreaView, StyleSheet, View, Text, ScrollView } from "react-native";
+import { StyleSheet, View, Text, ScrollView } from "react-native";
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ExampleSong } from "@/components/ExampleSong";
 import { ChordDiagram } from "@/components/ChordDiagram";
 import SkiaTest from "@/components/debug/SkiaTest";
@@ -17,7 +18,7 @@ import { COLORS } from "@/constants/chordVisualizerConstants";
 const ChordVisualizer = () => {
   // ======================= Render =======================
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
