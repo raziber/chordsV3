@@ -28,7 +28,7 @@ import { convertLineToLyricsWithChords } from "@/utils/songDataTransformationUti
 import { ROW_VERTICAL_MARGIN } from "@/constants/chordVisualizerConstants";
 import SystemNavigationBar from "react-native-system-navigation-bar";
 
-const TRANSPARENT_COLOR = "transparent";
+const TRANSLUCENT_COLOR = "translucent";
 
 interface SongDetailModalProps {
   isVisible: boolean;
@@ -65,8 +65,8 @@ export const SongDetailModal: React.FC<SongDetailModalProps> = ({
 
   useEffect(() => {
     if (isVisible) {
-      SystemNavigationBar.setNavigationColor(TRANSPARENT_COLOR);
-      SystemNavigationBar.setNavigationBarDividerColor(TRANSPARENT_COLOR);
+      SystemNavigationBar.setNavigationColor(TRANSLUCENT_COLOR);
+      SystemNavigationBar.setNavigationBarDividerColor(TRANSLUCENT_COLOR);
       SystemNavigationBar.setNavigationBarContrastEnforced(false);
       SystemNavigationBar.setFitsSystemWindows(false);
     }

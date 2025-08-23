@@ -25,7 +25,7 @@ import SignInScreen from "./sign-in";
 import { ActivityIndicator, View } from "react-native";
 import SystemNavigationBar from 'react-native-system-navigation-bar';
 
-const TRANSPARENT_COLOR = 'transparent';
+const TRANSLUCENT_COLOR = 'translucent';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -95,8 +95,8 @@ export default function RootLayout() {
   }, []);
   // ================= System Navigation Bar =================
   useEffect(() => {
-    SystemNavigationBar.setNavigationColor(TRANSPARENT_COLOR);
-    SystemNavigationBar.setNavigationBarDividerColor(TRANSPARENT_COLOR);
+    SystemNavigationBar.setNavigationColor(TRANSLUCENT_COLOR);
+    SystemNavigationBar.setNavigationBarDividerColor(TRANSLUCENT_COLOR);
     SystemNavigationBar.setNavigationBarContrastEnforced(false);
     SystemNavigationBar.setFitsSystemWindows(false);
   }, []);
