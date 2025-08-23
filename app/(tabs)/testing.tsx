@@ -8,17 +8,18 @@
  */
 import React from "react";
 import { StyleSheet, View, Text, ScrollView } from "react-native";
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ExampleSong } from "@/components/ExampleSong";
 import { ChordDiagram } from "@/components/ChordDiagram";
 import SkiaTest from "@/components/debug/SkiaTest";
 import { COLORS } from "@/constants/chordVisualizerConstants";
+import DustSeparator from "@/components/ui/DustSeparator";
 
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Render =======================
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -41,12 +42,12 @@ const ChordVisualizer = () => {
             <Text style={styles.sectionTitle}>Chord Diagrams:</Text>
             <View style={styles.exampleGroup}>
               <ChordDiagram
-                name='C'
+                name="C"
                 frets={[-1, 3, 2, 0, 1, 0]}
                 fingers={[null, 3, 2, null, 1, null]}
               />
               <ChordDiagram
-                name='Bm'
+                name="Bm"
                 frets={[-1, 2, 4, 4, 3, 2]}
                 fingers={[null, 1, 3, 4, 2, 1]}
                 barre={{ fret: 2, start: 1, end: 5, finger: 1 }}
@@ -65,6 +66,19 @@ const ChordVisualizer = () => {
               />
             </View>
           </View>
+
+          <DustSeparator
+            title="Verse"
+            gapPadding={12}
+            leftRightPadding={24}
+            bandSpread={15}
+            centerBias={1.3}
+            colorJitter={1}
+            coreAlphaMax={0.5}
+            coreRadiusMax={1.8}
+            density={120}
+            fontSize={24}
+          />
 
           {/* Usage Code Example */}
           <View style={styles.codeSection}>

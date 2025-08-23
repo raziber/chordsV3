@@ -30,7 +30,7 @@ export const ROW_VERTICAL_MARGIN = 8; // vertical margin between rows in group v
 
 // ======================= Color Constants =======================
 export const COLORS = {
-  background: "#111827",
+  background: "#000",
   text: "#F9FAFB",
   lyrics: "#F3F4F6",
   chord: "#F87171",
