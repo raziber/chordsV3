@@ -78,6 +78,7 @@ const ChordVisualizer = () => {
             spreadEdge={7}
             spreadCurve={1.4} // grows faster near edges
             color="#FF2A00"
+            titleColor="#fbbf24"
           />
 
           {/* Usage Code Example */}

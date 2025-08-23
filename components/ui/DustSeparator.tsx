@@ -7,6 +7,7 @@
  *
  * Args:
  * - title (string): Text shown in the center. Default "Verse".
+ * - titleColor (string): Color of the title text. Defaults to dust color if omitted.
  * - width ({mode:"px"| "percent", value:number}): Width of separator, in pixels or % of parent.
  * - height (number): Height of dust band canvas. Default 56.
  * - color (string): Base ember color (#RRGGBB). Default "#FF5A16".
@@ -128,6 +129,7 @@ type Props = {
   colorJitter?: number;
 
   fontSize?: number;
+  titleColor?: string;
 };
 
 export default function DustSeparator({
@@ -171,6 +173,7 @@ export default function DustSeparator({
 
   colorJitter = 0.06,
   fontSize = 28,
+  titleColor,
 }: Props) {
   // parent width
   const [parentW, setParentW] = useState(0);
@@ -316,7 +319,7 @@ export default function DustSeparator({
           </Canvas>
           <Text
             onLayout={onTitleLayout}
-            style={[styles.title, { color, fontSize }]}
+            style={[styles.title, { color: titleColor ?? color, fontSize }]}
           >
             {title}
           </Text>
