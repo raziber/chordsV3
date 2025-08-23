@@ -22,8 +22,11 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { PlaylistProvider } from "@/contexts/PlaylistContext";
 import { AccentColorProvider } from "@/contexts/AccentColorContext";
 import SignInScreen from "./sign-in";
-import { ActivityIndicator, View, Platform } from "react-native";
-import SystemNavigationBar from "react-native-system-navigation-bar";
+import { ActivityIndicator, View } from "react-native";
+import * as NavigationBar from "expo-navigation-bar";
+
+const TRANSPARENT_COLOR = 'transparent';
+const NAV_BAR_BEHAVIOR = 'overlay-swipe';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -91,16 +94,12 @@ export default function RootLayout() {
     });
     console.log("✅ Google Sign-In configured in RootLayout");
   }, []);
-  const colorScheme = useColorScheme();
-
   // ================= System Navigation Bar =================
   useEffect(() => {
-    if (Platform.OS === "android") {
-      const barStyle = colorScheme === "dark" ? "light" : "dark";
-      SystemNavigationBar.setNavigationColor("transparent", barStyle, "navigation");
-      SystemNavigationBar.setNavigationBarContrastEnforced(false);
-    }
-  }, [colorScheme]);
+    NavigationBar.setBehaviorAsync(NAV_BAR_BEHAVIOR);
+    NavigationBar.setBackgroundColorAsync(TRANSPARENT_COLOR);
+    NavigationBar.setBorderColorAsync(TRANSPARENT_COLOR);
+  }, []);
   const [loaded] = useFonts({
     "Inter_18pt-Black": require("../assets/fonts/Inter/Inter_18pt-Black.ttf"),
     "Inter_18pt-BlackItalic": require("../assets/fonts/Inter/Inter_18pt-BlackItalic.ttf"),
