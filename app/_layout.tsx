@@ -1,3 +1,6 @@
+// Root layout managing navigation and global providers
+// Author: Razi Berg
+
 // Import Firebase config first, before everything else
 import "../config/firebaseConfig";
 
@@ -19,7 +22,8 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { PlaylistProvider } from "@/contexts/PlaylistContext";
 import { AccentColorProvider } from "@/contexts/AccentColorContext";
 import SignInScreen from "./sign-in";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, View, Platform } from "react-native";
+import SystemNavigationBar from "react-native-system-navigation-bar";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -87,8 +91,16 @@ export default function RootLayout() {
     });
     console.log("✅ Google Sign-In configured in RootLayout");
   }, []);
-
   const colorScheme = useColorScheme();
+
+  // ================= System Navigation Bar =================
+  useEffect(() => {
+    if (Platform.OS === "android") {
+      const barStyle = colorScheme === "dark" ? "light" : "dark";
+      SystemNavigationBar.setNavigationColor("transparent", barStyle, "navigation");
+      SystemNavigationBar.setNavigationBarContrastEnforced(false);
+    }
+  }, [colorScheme]);
   const [loaded] = useFonts({
     "Inter_18pt-Black": require("../assets/fonts/Inter/Inter_18pt-Black.ttf"),
     "Inter_18pt-BlackItalic": require("../assets/fonts/Inter/Inter_18pt-BlackItalic.ttf"),
