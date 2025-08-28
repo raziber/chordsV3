@@ -1,4 +1,6 @@
 package com.raziber.chordsV3
+// Application class configuring React Native host.
+// Author: Razi Berg
 
 import android.app.Application
 import android.content.res.Configuration
@@ -8,6 +10,8 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.ReactHost
+import com.facebook.react.ReactInstanceEventListener
+import com.facebook.react.bridge.ReactContext
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
 import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
@@ -15,6 +19,7 @@ import com.facebook.soloader.SoLoader
 
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
+import com.raziber.chordsV3.tuner.TunerInstaller
 
 class MainApplication : Application(), ReactApplication {
 
@@ -41,6 +46,13 @@ class MainApplication : Application(), ReactApplication {
     get() = ReactNativeHostWrapper.createReactHost(applicationContext, reactNativeHost)
 
   override fun onCreate() {
+    reactNativeHost.reactInstanceManager.addReactInstanceEventListener(
+      object : ReactInstanceEventListener {
+        override fun onReactContextInitialized(context: ReactContext) {
+          TunerInstaller.install(context)
+        }
+      }
+    )
     super.onCreate()
     SoLoader.init(this, OpenSourceMergedSoMapping)
     if (BuildConfig.IS_NEW_ARCHITECTURE_ENABLED) {
