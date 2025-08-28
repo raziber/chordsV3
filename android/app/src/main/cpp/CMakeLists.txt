@@ -6,6 +6,12 @@ add_library(tuner SHARED
   pitch/PitchDetector.cpp
 )
 
-target_include_directories(tuner PRIVATE ${CMAKE_SOURCE_DIR})
+find_package(ReactAndroid REQUIRED CONFIG)
 find_library(log-lib log)
-target_link_libraries(tuner ${log-lib})
+
+target_include_directories(tuner PRIVATE ${CMAKE_SOURCE_DIR})
+
+target_link_libraries(tuner
+  ReactAndroid::jsi
+  ${log-lib}
+)
