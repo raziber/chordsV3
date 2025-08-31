@@ -13,8 +13,7 @@ find_package(fbjni REQUIRED CONFIG)
 
 target_link_libraries(tuner
   log
-  ReactAndroid::jsi
   ReactAndroid::reactnative
-  ReactAndroid::reactnativejni
+  ReactAndroid::jsi
   fbjni::fbjni
 )
