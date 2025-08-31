@@ -95,11 +95,6 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0.0"
-        externalNativeBuild {
-            cmake {
-                arguments "-DREACT_NATIVE_DIR=${rootDir}/../node_modules/react-native"
-            }
-        }
     }
     signingConfigs {
         debug {

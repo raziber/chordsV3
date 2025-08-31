@@ -1,22 +1,30 @@
 package com.raziber.chordsV3.tuner
 
 import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.turbomodule.core.CallInvokerHolderImpl
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.module.annotations.ReactModule
+import com.facebook.react.runtime.RuntimeExecutor
+import com.facebook.soloader.SoLoader
 
-// Loads tuner native lib and installs JSI bindings.
+// Provides native bridge to install Tuner JSI object.
 // Author: Razi Berg
-object TunerInstaller {
+@ReactModule(name = "TunerInstaller")
+class TunerInstaller(private val ctx: ReactApplicationContext) :
+  ReactContextBaseJavaModule(ctx) {
+
   init {
-    System.loadLibrary("tuner")
+    SoLoader.loadLibrary("tuner")
   }
 
-  private external fun nativeInstall(jsiPtr: Long, holder: CallInvokerHolderImpl)
+  override fun getName() = "TunerInstaller"
 
-  fun install(context: ReactApplicationContext) {
-    val jsContext = context.javaScriptContextHolder.get()
-    if (jsContext == 0L) return
-    val holder = context.catalystInstance?.jsCallInvokerHolder as? CallInvokerHolderImpl
-    holder?.let { nativeInstall(jsContext, it) }
+  // ================= Native Calls =================
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  fun install(): Boolean {
+    nativeInstall(ctx.runtimeExecutor)
+    return true
   }
+
+  private external fun nativeInstall(executor: RuntimeExecutor)
 }
-

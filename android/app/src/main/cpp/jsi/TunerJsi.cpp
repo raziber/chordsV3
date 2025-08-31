@@ -1,85 +1,60 @@
 #include <jni.h>
 #include <jsi/jsi.h>
-#include <ReactCommon/CallInvokerHolder.h>
-#include <thread>
-#include <atomic>
-#include <chrono>
+#include <react/jni/JRuntimeExecutor.h>
 
+// Registers global Tuner object emitting a fake frame.
+// Author: Razi Berg
 using namespace facebook;
 
-// Registers global Tuner object with fake pitch emitter.
-// Author: Razi Berg
-namespace tuner {
+static void installTuner(jsi::Runtime& rt) {
+  // Tuner.start(): no-op for now
+  auto start = jsi::Function::createFromHostFunction(
+      rt, jsi::PropNameID::forUtf8(rt, "start"), 1,
+      [](jsi::Runtime& rt, const jsi::Value&, const jsi::Value*, size_t) -> jsi::Value {
+        return jsi::Value::undefined();
+      });
 
-std::shared_ptr<react::CallInvoker> callInvoker;
-std::shared_ptr<jsi::Function> subscriber;
-std::thread worker;
-std::atomic<bool> running{false};
-jsi::Runtime* runtime = nullptr;
+  // Tuner.stop(): no-op
+  auto stop = jsi::Function::createFromHostFunction(
+      rt, jsi::PropNameID::forUtf8(rt, "stop"), 0,
+      [](jsi::Runtime& rt, const jsi::Value&, const jsi::Value*, size_t) -> jsi::Value {
+        return jsi::Value::undefined();
+      });
 
-void emitPitch() {
-  if (callInvoker && subscriber && runtime) {
-    callInvoker->invokeAsync([]() {
-      if (subscriber && runtime) {
-        subscriber->call(*runtime, jsi::Value(440.0));
-      }
-    });
-  }
+  // Tuner.subscribe(cb): call cb once with a fake frame, return unsubscribe no-op
+  auto subscribe = jsi::Function::createFromHostFunction(
+      rt, jsi::PropNameID::forUtf8(rt, "subscribe"), 1,
+      [](jsi::Runtime& rt, const jsi::Value&, const jsi::Value* args, size_t count) -> jsi::Value {
+        if (count < 1 || !args[0].isObject() || !args[0].asObject(rt).isFunction(rt)) {
+          return jsi::Value::undefined();
+        }
+        auto cb = args[0].asObject(rt).asFunction(rt);
+        jsi::Object frame(rt);
+        frame.setProperty(rt, "hz", 440.0);
+        frame.setProperty(rt, "confidence", 1.0);
+        frame.setProperty(rt, "rms", 0.1);
+        frame.setProperty(rt, "t", 0.0);
+        cb.call(rt, frame);
+        return jsi::Function::createFromHostFunction(
+            rt, jsi::PropNameID::forUtf8(rt, "unsubscribe"), 0,
+            [](jsi::Runtime& rt, const jsi::Value&, const jsi::Value*, size_t) -> jsi::Value {
+              return jsi::Value::undefined();
+            });
+      });
+
+  jsi::Object tuner(rt);
+  tuner.setProperty(rt, "start", std::move(start));
+  tuner.setProperty(rt, "stop", std::move(stop));
+  tuner.setProperty(rt, "subscribe", std::move(subscribe));
+  rt.global().setProperty(rt, "Tuner", std::move(tuner));
 }
 
-void start() {
-  if (running) {
-    return;
-  }
-  running = true;
-  worker = std::thread([]() {
-    while (running) {
-      std::this_thread::sleep_for(std::chrono::milliseconds(500));
-      emitPitch();
-    }
+extern "C"
+JNIEXPORT void JNICALL
+Java_com_raziber_chordsV3_tuner_TunerInstaller_nativeInstall(
+    JNIEnv* env, jobject /*thiz*/, jobject jexecutor) {
+  auto executor = react::JRuntimeExecutor::fromJava(env, jexecutor);
+  executor([&](jsi::Runtime& rt) {
+    installTuner(rt);
   });
 }
-
-void stop() {
-  running = false;
-  if (worker.joinable()) {
-    worker.join();
-  }
-}
-
-jsi::Value startFn(jsi::Runtime& rt, const jsi::Value&, const jsi::Value*, size_t) {
-  start();
-  return jsi::Value::undefined();
-}
-
-jsi::Value stopFn(jsi::Runtime& rt, const jsi::Value&, const jsi::Value*, size_t) {
-  stop();
-  return jsi::Value::undefined();
-}
-
-jsi::Value subscribeFn(jsi::Runtime& rt, const jsi::Value&, const jsi::Value* args, size_t count) {
-  if (count >= 1 && args[0].isObject() && args[0].asObject(rt).isFunction(rt)) {
-    subscriber = std::make_shared<jsi::Function>(args[0].asObject(rt).asFunction(rt));
-  }
-  return jsi::Value::undefined();
-}
-
-void install(jsi::Runtime& rt) {
-  runtime = &rt;
-  auto tunerObj = jsi::Object(rt);
-  tunerObj.setProperty(rt, "start", jsi::Function::createFromHostFunction(rt, jsi::PropNameID::forUtf8(rt, "start"), 0, startFn));
-  tunerObj.setProperty(rt, "stop", jsi::Function::createFromHostFunction(rt, jsi::PropNameID::forUtf8(rt, "stop"), 0, stopFn));
-  tunerObj.setProperty(rt, "subscribe", jsi::Function::createFromHostFunction(rt, jsi::PropNameID::forUtf8(rt, "subscribe"), 1, subscribeFn));
-  rt.global().setProperty(rt, "Tuner", std::move(tunerObj));
-}
-
-} // namespace tuner
-
-extern "C" JNIEXPORT void JNICALL
-Java_com_raziber_chordsV3_tuner_TunerInstaller_nativeInstall(JNIEnv* env, jobject, jlong jsiPtr, jobject callInvokerHolder) {
-  auto runtime = reinterpret_cast<jsi::Runtime*>(jsiPtr);
-  auto holder = react::CallInvokerHolder::fromJava(env, callInvokerHolder);
-  tuner::callInvoker = holder->getCallInvoker();
-  tuner::install(*runtime);
-}
-
