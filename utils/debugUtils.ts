@@ -17,6 +17,7 @@ export const logGroupsDebugInfo = (
   processedGroups: any[],
   finalChordWordRelativePositions: any[]
 ) => {
+  // Random comment for testing purposes
   console.log("=== GROUPS LOG ===");
   console.log(`Total groups: ${processedGroups.length}`);
   console.log(
