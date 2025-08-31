@@ -320,20 +320,6 @@ interface SongListItemProps {
 }
 ```
 
-### Collapsible
-
-Component for creating collapsible content sections.
-
-**Props:**
-
-```typescript
-interface CollapsibleProps {
-  title: string;
-  children: React.ReactNode;
-  initiallyExpanded?: boolean;
-}
-```
-
 ### HelloWave
 
 Animated wave component for welcome screens.
