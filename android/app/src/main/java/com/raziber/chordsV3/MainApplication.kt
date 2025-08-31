@@ -15,6 +15,8 @@ import com.facebook.soloader.SoLoader
 
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
+import com.raziber.chordsV3.tuner.TunerInstaller
+import com.facebook.react.bridge.ReactApplicationContext
 
 class MainApplication : Application(), ReactApplication {
 
@@ -48,6 +50,11 @@ class MainApplication : Application(), ReactApplication {
       load()
     }
     ApplicationLifecycleDispatcher.onApplicationCreate(this)
+    reactNativeHost.reactInstanceManager.addReactInstanceEventListener { context ->
+      if (context is ReactApplicationContext) {
+        TunerInstaller.install(context)
+      }
+    }
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
