@@ -8,6 +8,7 @@ import {
   Dimensions,
 } from "react-native";
 import { GoogleSigninButton } from "@react-native-google-signin/google-signin";
+import AuthButton from "@/components/library/AuthButton";
 
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -53,24 +54,15 @@ export default function SignInScreen() {
         {/* Welcome Text */}
         <View style={styles.welcomeContainer}>
           <ThemedText type="title" style={styles.title}>
-            Welcome to Chords
+            Find and play songs.
           </ThemedText>
-          <ThemedText style={styles.subtitle}>
-            Your ultimate guitar companion for chord progressions and tabs
+          <ThemedText type="title" style={styles.title}>
+            So many songs.
           </ThemedText>
         </View>
 
         {/* Sign In Options */}
         <View style={styles.signInContainer}>
-          <ThemedText type="subtitle" style={styles.signInTitle}>
-            Sign in to get started
-          </ThemedText>
-
-          <ThemedText style={styles.signInDescription}>
-            Sign in to access your chord library, save your favorite songs, and
-            sync across devices.
-          </ThemedText>
-
           {/* Google Sign In Button */}
           <View style={styles.buttonContainer}>
             {isSigningIn || isLoading ? (
@@ -84,21 +76,13 @@ export default function SignInScreen() {
                 </ThemedText>
               </View>
             ) : (
-              <GoogleSigninButton
-                size={GoogleSigninButton.Size.Wide}
-                color={GoogleSigninButton.Color.Dark}
-                onPress={handleGoogleSignIn}
-                disabled={isSigningIn || isLoading}
-                style={styles.googleButton}
-              />
+              <View style={styles.authButtonContainer}>
+                <AuthButton provider="google" onPress={handleGoogleSignIn} />
+                <AuthButton provider="facebook" onPress={handleGoogleSignIn} />
+                <AuthButton provider="apple" onPress={handleGoogleSignIn} />
+                <AuthButton provider="x" onPress={handleGoogleSignIn} />
+              </View>
             )}
-          </View>
-
-          {/* Future sign-in options placeholder */}
-          <View style={styles.futureOptions}>
-            <ThemedText style={styles.futureOptionsText}>
-              More sign-in options coming soon
-            </ThemedText>
           </View>
         </View>
       </View>
@@ -144,6 +128,7 @@ const styles = StyleSheet.create({
   signInContainer: {
     width: "100%",
     maxWidth: 320,
+    gap: 8,
     alignItems: "center",
   },
   signInTitle: {
@@ -189,5 +174,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     opacity: 0.5,
     textAlign: "center",
+  },
+  authButtonContainer: {
+    gap: 8,
   },
 });
