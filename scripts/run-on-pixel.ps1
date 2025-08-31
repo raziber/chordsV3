@@ -141,5 +141,5 @@ if ($deviceFound) {
 }
 
 Write-Host "`nLaunching Expo ..."
-$env:ANDROID_SERIAL = $deviceIP
+$env:ANDROID_SERIAL = $target
 npx expo run:android

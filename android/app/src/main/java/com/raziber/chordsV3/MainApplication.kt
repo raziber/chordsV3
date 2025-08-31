@@ -1,5 +1,8 @@
 package com.raziber.chordsV3
 
+// Application class configuring React Native host and custom packages.
+// Author: Razi Berg
+
 import android.app.Application
 import android.content.res.Configuration
 
@@ -8,6 +11,9 @@ import com.facebook.react.ReactApplication
 import com.facebook.react.ReactNativeHost
 import com.facebook.react.ReactPackage
 import com.facebook.react.ReactHost
+import com.facebook.react.bridge.NativeModule
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.uimanager.ViewManager
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.load
 import com.facebook.react.defaults.DefaultReactNativeHost
 import com.facebook.react.soloader.OpenSourceMergedSoMapping
@@ -16,6 +22,8 @@ import com.facebook.soloader.SoLoader
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ReactNativeHostWrapper
 
+import com.raziber.chordsV3.tuner.TunerInstaller
+
 class MainApplication : Application(), ReactApplication {
 
   override val reactNativeHost: ReactNativeHost = ReactNativeHostWrapper(
@@ -23,8 +31,15 @@ class MainApplication : Application(), ReactApplication {
         object : DefaultReactNativeHost(this) {
           override fun getPackages(): List<ReactPackage> {
             val packages = PackageList(this).packages
-            // Packages that cannot be autolinked yet can be added manually here, for example:
-            // packages.add(MyReactNativePackage())
+            packages.add(object : ReactPackage {
+              override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> {
+                return listOf(TunerInstaller(reactContext))
+              }
+
+              override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
+                return emptyList()
+              }
+            })
             return packages
           }
 
