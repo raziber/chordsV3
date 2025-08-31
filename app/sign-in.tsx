@@ -77,6 +77,7 @@ export default function SignInScreen() {
               </View>
             ) : (
               <View style={styles.authButtonContainer}>
+                <AuthButton provider="email" onPress={handleGoogleSignIn} />
                 <AuthButton provider="google" onPress={handleGoogleSignIn} />
                 <AuthButton provider="facebook" onPress={handleGoogleSignIn} />
                 <AuthButton provider="apple" onPress={handleGoogleSignIn} />

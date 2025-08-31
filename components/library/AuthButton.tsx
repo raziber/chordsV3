@@ -55,6 +55,7 @@ export default function AuthButton({ provider, onPress }: AuthButtonProps) {
       style={({ pressed }) => [
         styles.btn,
         { backgroundColor: bg },
+        provider === "email" && { borderWidth: 0 },
         pressed && { opacity: 0.85 },
       ]}
     >
