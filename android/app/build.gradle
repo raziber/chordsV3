@@ -126,6 +126,9 @@ android {
     androidResources {
         ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~'
     }
+    buildFeatures {
+        prefab true
+    }
     externalNativeBuild {
         cmake {
             path "src/main/cpp/CMakeLists.txt"
