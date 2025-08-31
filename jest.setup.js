@@ -100,6 +100,15 @@ jest.mock("expo-linking", () => ({
   openURL: jest.fn(),
 }));
 
+// Mock expo-linear-gradient
+jest.mock(
+  'expo-linear-gradient',
+  () => ({
+    LinearGradient: jest.fn(() => null),
+  }),
+  { virtual: true },
+);
+
 // Silence the warning about React 18 test environment and expected console output
 const originalError = console.error;
 const originalWarn = console.warn;
