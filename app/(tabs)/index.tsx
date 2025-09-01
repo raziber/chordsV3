@@ -8,11 +8,13 @@ import {
   Platform,
   TouchableOpacity,
   Alert,
+  ScrollView,
 } from "react-native";
 import { useState } from "react";
 
+import ScreenShell from "@/components/ui/ScreenShell";
+import HeaderLeading from "@/components/HeaderLeading";
 import { HelloWave } from "@/components/HelloWave";
-import ParallaxScrollView from "@/components/ParallaxScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { ChartTile } from "@/components/ChartTile";
@@ -285,16 +287,14 @@ export default function HomeScreen() {
   } = useTestFunctions();
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={HEADER_CONFIG.backgroundColor}
-      headerImage={
-        <Image source={HEADER_CONFIG.image} style={styles.reactLogo} />
-      }
-    >
-      <WelcomeSection user={user} />
-      <ChartsSection />
-      <GettingStartedSection />
-    </ParallaxScrollView>
+    <ScreenShell scroll={false}>
+      <ScrollView>
+        <HeaderLeading title="Home" />
+        <WelcomeSection user={user} />
+        <ChartsSection />
+        <GettingStartedSection />
+      </ScrollView>
+    </ScreenShell>
   );
 }
 

@@ -1,7 +1,8 @@
 // AuthButton.tsx
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Ionicons, FontAwesome6 } from "@expo/vector-icons";
+import { ThemedText } from "@/components/ThemedText";
 
 type Provider = "google" | "facebook" | "apple" | "x" | "email";
 
@@ -60,7 +61,9 @@ export default function AuthButton({ provider, onPress }: AuthButtonProps) {
       ]}
     >
       <View style={styles.iconWrap}>{icon}</View>
-      <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+      <ThemedText style={[styles.label, { color: textColor }]}>
+        {label}
+      </ThemedText>
       <View style={styles.iconWrap} /> {/* spacer */}
     </Pressable>
   );

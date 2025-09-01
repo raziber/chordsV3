@@ -16,6 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import "react-native-reanimated";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
@@ -23,9 +24,9 @@ import { PlaylistProvider } from "@/contexts/PlaylistContext";
 import { AccentColorProvider } from "@/contexts/AccentColorContext";
 import SignInScreen from "./sign-in";
 import { ActivityIndicator, View } from "react-native";
-import SystemNavigationBar from 'react-native-system-navigation-bar';
+import SystemNavigationBar from "react-native-system-navigation-bar";
 
-const TRANSPARENT_COLOR = 'transparent';
+const TRANSPARENT_COLOR = "transparent";
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -171,12 +172,14 @@ export default function RootLayout() {
     return null;
   }
   return (
-    <AuthProvider>
-      <PlaylistProvider>
-        <AccentColorProvider>
-          <AppContent />
-        </AccentColorProvider>
-      </PlaylistProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <PlaylistProvider>
+          <AccentColorProvider>
+            <AppContent />
+          </AccentColorProvider>
+        </PlaylistProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
