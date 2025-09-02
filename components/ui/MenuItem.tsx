@@ -53,7 +53,11 @@ export const MenuItem = memo(function MenuItem({
   return onPress ? (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1.0 }]}
+      style={({ pressed }) => [
+        {
+          opacity: pressed ? 0.7 : 1.0,
+        },
+      ]}
     >
       {content}
     </Pressable>
@@ -67,7 +71,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: TOKENS.bgDefault,
-    overflow: "hidden",
   },
   iconBox: {
     width: TOKENS.iconSize,
@@ -92,7 +95,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "flex-start",
-    height: 12,
   },
   badgeText: {
     color: TOKENS.textSecondary,
