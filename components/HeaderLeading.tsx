@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    marginBottom: 12,
+    marginBottom: 24,
   },
   avatarBtn: {
     width: AVATAR,

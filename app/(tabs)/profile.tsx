@@ -260,7 +260,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingTop: 40,
   },
   profileImageContainer: {
     alignItems: "center",
@@ -280,7 +279,6 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   container: {
-    marginTop: 20,
     flex: 1,
     gap: 20,
   },
