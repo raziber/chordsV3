@@ -210,6 +210,22 @@ export default function ProfileScreen() {
           onPress={handleClearCache}
         />
       </ThemedView>
+      <ThemedView style={styles.signOutSection}>
+        <TouchableOpacity
+          style={[
+            styles.signOutButton,
+            { opacity: isSigningOut || isLoading ? 0.6 : 1 },
+          ]}
+          onPress={handleSignOut}
+          disabled={isSigningOut || isLoading}
+        >
+          {isSigningOut ? (
+            <ActivityIndicator size="small" color="#fff" />
+          ) : (
+            <ThemedText style={styles.signOutText}>Sign Out</ThemedText>
+          )}
+        </TouchableOpacity>
+      </ThemedView>
       <SpotifyAuthModal
         visible={isSpotifyModalVisible}
         onClose={() => setIsSpotifyModalVisible(false)}
@@ -311,21 +327,20 @@ const styles = StyleSheet.create({
   },
   signOutSection: {
     marginTop: 40,
-    paddingHorizontal: 16,
-    paddingBottom: 40,
+    alignItems: "center",
   },
   signOutButton: {
-    backgroundColor: "#ff4444",
-    paddingVertical: 16,
-    paddingHorizontal: 32,
-    borderRadius: 12,
+    backgroundColor: "#FF5A00",
+    paddingVertical: 6,
+    paddingHorizontal: 20,
+    borderRadius: 25,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 48,
+    alignSelf: "center",
   },
   signOutText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "600",
+    fontFamily: "Inter_18pt-Light",
   },
 });

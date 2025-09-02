@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   badgeText: {
     color: TOKENS.textSecondary,
     fontSize: 12,
-    fontWeight: "400", // Inter Light if linked
+    fontWeight: "400",
     textAlign: "left",
     includeFontPadding: false,
   },
