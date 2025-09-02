@@ -61,14 +61,14 @@ interface GroupVisualizationComponentProps {
 
 // ======================= Constants =======================
 // Basic layout constants
-const VERTICAL_SPACING = 2;
+const VERTICAL_SPACING = 1;
 const CHORD_BOX_HORIZONTAL_MARGIN = 4; // Margin only for chord boxes to prevent overlapping
 const MIN_BOX_WIDTH = 20; // Minimum width for readability
 const CHORD_BOX_PADDING_VERTICAL = 3; // Small padding for visual appeal
 const CONTAINER_PADDING = 4; // Container padding - should match styles.container.padding
 
 // Text rendering constants
-const TEXT_LINE_HEIGHT_FACTOR = 1.0; // React Native text line height factor
+const TEXT_LINE_HEIGHT_FACTOR = 1.1; // React Native text line height factor
 const ROW_HEIGHT_BUFFER = 2; // Small buffer to prevent overflow
 
 // Layout positioning constants
