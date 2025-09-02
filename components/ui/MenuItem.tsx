@@ -51,7 +51,10 @@ export const MenuItem = memo(function MenuItem({
   );
 
   return onPress ? (
-    <Pressable onPress={onPress} android_ripple={{ borderless: true }}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1.0 }]}
+    >
       {content}
     </Pressable>
   ) : (
