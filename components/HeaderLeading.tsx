@@ -15,7 +15,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ThemedText } from "@/components/ThemedText";
 
 type Props = {
-  title: string;
+  title: string | undefined;
   avatarUri?: string;
   style?: ViewStyle;
   onAvatarPress?: () => void; // optional override

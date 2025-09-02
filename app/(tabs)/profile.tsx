@@ -20,6 +20,21 @@ import {
   spotifyAuthService,
   type SpotifyUser,
 } from "@/services/spotifyAuthService";
+import ScreenShell from "@/components/ui/ScreenShell";
+import HeaderLeading from "@/components/HeaderLeading";
+import { MenuItem } from "@/components/ui/MenuItem";
+import { Ionicons } from "@expo/vector-icons";
+import {
+  Bell,
+  SpeakerHigh,
+  User,
+  Devices,
+  MonitorPlay,
+  ArrowCircleDown,
+  Faders,
+  Info,
+  FileX,
+} from "phosphor-react-native";
 
 export default function ProfileScreen() {
   const { user, signOut, isLoading } = useAuth();
@@ -137,213 +152,78 @@ export default function ProfileScreen() {
   const isDark = colorScheme === "dark";
 
   return (
-    <>
-      <ParallaxScrollView
-        headerBackgroundColor={{ light: "#D0D0D0", dark: "#353636" }}
-        headerImage={
-          <View style={styles.headerContainer}>
-            <View style={styles.profileImageContainer}>
-              {user?.photo ? (
-                <Image
-                  source={{ uri: user.photo }}
-                  style={styles.profileImage}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.profileImage,
-                    { backgroundColor: isDark ? "#444" : "#ccc" },
-                  ]}
-                >
-                  <ThemedText style={styles.profileImageText}>
-                    {user?.name?.charAt(0).toUpperCase() || "U"}
-                  </ThemedText>
-                </View>
-              )}
-            </View>
-          </View>
-        }
-      >
-        <ThemedView style={styles.container}>
-          <ThemedView style={styles.profileInfo}>
-            <ThemedText type="title" style={styles.userName}>
-              {user?.name || "Unknown User"}
-            </ThemedText>
-            <ThemedText style={styles.userEmail}>{user?.email}</ThemedText>
-          </ThemedView>
-
-          <ThemedView style={styles.section}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Account Settings
-            </ThemedText>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={() =>
-                Alert.alert(
-                  "Coming Soon",
-                  "This feature will be available in a future update."
-                )
-              }
-            >
-              <ThemedText style={styles.settingText}>
-                Manage Playlists
-              </ThemedText>
-              <ThemedText style={styles.settingArrow}>→</ThemedText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={() => setIsDesignModalVisible(true)}
-            >
-              <ThemedText style={styles.settingText}>
-                Appearance Settings
-              </ThemedText>
-              <ThemedText style={styles.settingArrow}>→</ThemedText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={() =>
-                Alert.alert(
-                  "Coming Soon",
-                  "This feature will be available in a future update."
-                )
-              }
-            >
-              <ThemedText style={styles.settingText}>
-                Privacy Settings
-              </ThemedText>
-              <ThemedText style={styles.settingArrow}>→</ThemedText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={() =>
-                Alert.alert(
-                  "Coming Soon",
-                  "This feature will be available in a future update."
-                )
-              }
-            >
-              <ThemedText style={styles.settingText}>Notifications</ThemedText>
-              <ThemedText style={styles.settingArrow}>→</ThemedText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={() => setIsSpotifyModalVisible(true)}
-            >
-              <ThemedText style={styles.settingText}>Spotify</ThemedText>
-              <ThemedText style={styles.settingArrow}>→</ThemedText>
-            </TouchableOpacity>
-          </ThemedView>
-
-          <ThemedView style={styles.section}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Support
-            </ThemedText>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={() =>
-                Alert.alert(
-                  "Coming Soon",
-                  "This feature will be available in a future update."
-                )
-              }
-            >
-              <ThemedText style={styles.settingText}>Help & Support</ThemedText>
-              <ThemedText style={styles.settingArrow}>→</ThemedText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={() =>
-                Alert.alert(
-                  "Coming Soon",
-                  "This feature will be available in a future update."
-                )
-              }
-            >
-              <ThemedText style={styles.settingText}>About</ThemedText>
-              <ThemedText style={styles.settingArrow}>→</ThemedText>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.settingItem,
-                { borderBottomColor: isDark ? "#444" : "#e0e0e0" },
-              ]}
-              onPress={handleClearCache}
-              disabled={isClearingCache}
-            >
-              {isClearingCache ? (
-                <ActivityIndicator size="small" />
-              ) : (
-                <>
-                  <ThemedText style={styles.settingText}>
-                    Clear Cache
-                  </ThemedText>
-                  <ThemedText style={styles.settingArrow}>→</ThemedText>
-                </>
-              )}
-            </TouchableOpacity>
-          </ThemedView>
-
-          <ThemedView style={styles.signOutSection}>
-            <TouchableOpacity
-              style={[
-                styles.signOutButton,
-                { opacity: isSigningOut || isLoading ? 0.6 : 1 },
-              ]}
-              onPress={handleSignOut}
-              disabled={isSigningOut || isLoading}
-            >
-              {isSigningOut ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <ThemedText style={styles.signOutText}>Sign Out</ThemedText>
-              )}
-            </TouchableOpacity>
-          </ThemedView>
-        </ThemedView>
-        <SpotifyAuthModal
-          visible={isSpotifyModalVisible}
-          onClose={() => setIsSpotifyModalVisible(false)}
-          onLogin={handleSpotifyLogin}
-          onLogout={handleSpotifyLogout}
-          isLoggingIn={isSpotifyLoggingIn}
-          isLoggingOut={isSpotifyLoggingOut}
-          user={spotifyUser}
+    <ScreenShell scroll={true}>
+      <HeaderLeading title="Profile" />
+      <ThemedView style={styles.container}>
+        <MenuItem
+          title="Account"
+          badges={["Username", "Billing"]}
+          icon={<User {...menuIconStyle} />}
+          onPress={() => {}}
         />
-        <DesignSettingsModal
-          visible={isDesignModalVisible}
-          onClose={() => setIsDesignModalVisible(false)}
+        <MenuItem
+          title="Content and display"
+          badges={["Canvas", "App language"]}
+          icon={<MonitorPlay {...menuIconStyle} />}
+          onPress={() => setIsDesignModalVisible(true)}
         />
-      </ParallaxScrollView>
-    </>
+        <MenuItem
+          title="Playback"
+          badges={["Gapless playback", "Autoplay"]}
+          icon={<SpeakerHigh {...menuIconStyle} />}
+          onPress={() => {}}
+        />
+        <MenuItem
+          title="Notifications"
+          badges={["Push", "Email"]}
+          icon={<Bell {...menuIconStyle} />}
+          onPress={() => {}}
+        />
+        <MenuItem
+          title="Apps and devices"
+          badges={["Google maps", "Spotify Connect control"]}
+          icon={<Devices {...menuIconStyle} />}
+          onPress={() => setIsSpotifyModalVisible(true)}
+        />
+        <MenuItem
+          title="Data saving and offline"
+          badges={["Data saver", "Offline mode"]}
+          icon={<ArrowCircleDown {...menuIconStyle} />}
+          onPress={() => {}}
+        />
+        <MenuItem
+          title="Media quality"
+          badges={["WiFi streaming quality", "Cellular streaming quality"]}
+          icon={<Faders {...menuIconStyle} />}
+          onPress={() => {}}
+        />
+        <MenuItem
+          title="About and support"
+          badges={["Version", "Privacy policy"]}
+          icon={<Info {...menuIconStyle} />}
+          onPress={() => {}}
+        />
+        <MenuItem
+          title="Clear cache"
+          badges={["This clears the cache", "Nothing else"]}
+          icon={<FileX {...menuIconStyle} />}
+          onPress={handleClearCache}
+        />
+      </ThemedView>
+      <SpotifyAuthModal
+        visible={isSpotifyModalVisible}
+        onClose={() => setIsSpotifyModalVisible(false)}
+        onLogin={handleSpotifyLogin}
+        onLogout={handleSpotifyLogout}
+        isLoggingIn={isSpotifyLoggingIn}
+        isLoggingOut={isSpotifyLoggingOut}
+        user={spotifyUser}
+      />
+      <DesignSettingsModal
+        visible={isDesignModalVisible}
+        onClose={() => setIsDesignModalVisible(false)}
+      />
+    </ScreenShell>
   );
 }
 
@@ -351,6 +231,13 @@ const PROFILE_IMAGE_SIZE = 120;
 const PROFILE_IMAGE_RADIUS = 20;
 const PROFILE_IMAGE_BORDER_WIDTH = 1;
 const PROFILE_IMAGE_BORDER_COLOR = "#aaa";
+
+// ======================= Icon Styles =======================
+const menuIconStyle = {
+  size: 28,
+  color: "#EBEBEB",
+  weight: "regular" as const,
+};
 
 const styles = StyleSheet.create({
   headerContainer: {
@@ -377,7 +264,9 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   container: {
+    marginTop: 20,
     flex: 1,
+    gap: 20,
   },
   profileInfo: {
     alignItems: "center",

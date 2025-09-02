@@ -287,13 +287,11 @@ export default function HomeScreen() {
   } = useTestFunctions();
 
   return (
-    <ScreenShell scroll={false}>
-      <ScrollView>
-        <HeaderLeading title="Home" />
-        <WelcomeSection user={user} />
-        <ChartsSection />
-        <GettingStartedSection />
-      </ScrollView>
+    <ScreenShell scroll={true}>
+      <HeaderLeading title="Home" />
+      <WelcomeSection user={user} />
+      <ChartsSection />
+      <GettingStartedSection />
     </ScreenShell>
   );
 }
