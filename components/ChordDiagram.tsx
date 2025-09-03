@@ -145,7 +145,7 @@ export function ChordDiagram({
           />
         ))}
       </View>
-      {baseFret > 1 && <Text style={styles.fretLabel}>{`${baseFret}fr`}</Text>}
+      {baseFret > 1 && <Text style={styles.fretLabel}>{`${baseFret}`}</Text>}
     </View>
   );
 }
