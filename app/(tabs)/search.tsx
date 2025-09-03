@@ -41,7 +41,6 @@ import { fetchTabData } from "@/lib/search/fetchTabData";
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
 import { Song } from "@/types/song";
-import ScreenShell from "@/components/ui/ScreenShell";
 import HeaderLeading from "@/components/HeaderLeading";
 
 // Constants
@@ -459,7 +458,7 @@ export default function SearchScreen() {
 
   // ======================= Main Component =======================
   return (
-    <ScreenShell scroll={true}>
+    <SafeAreaView style={{ flex: 1, backgroundColor }} edges={["top"]}>
       <HeaderLeading title="Search" />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -511,7 +510,7 @@ export default function SearchScreen() {
           onReport={handleReport}
         />
       )}
-    </ScreenShell>
+    </SafeAreaView>
   );
 }
 
