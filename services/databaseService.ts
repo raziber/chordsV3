@@ -93,7 +93,7 @@ export const DEFAULT_SCALE_SETTINGS: ScaleSettings = {
   chordScale: 1,
 };
 
-export const DEFAULT_ACCENT_COLOR = '#ff4081';
+export const DEFAULT_ACCENT_COLOR = "#ff4081";
 
 // ========================================
 // MAIN DATABASE SERVICE CLASS
@@ -213,14 +213,16 @@ export class DatabaseService {
 
   static async getScaleSettings(userId: string): Promise<ScaleSettings> {
     try {
-      const ref = doc(this.db, 'users', userId);
+      const ref = doc(this.db, "users", userId);
       const snap = await getDoc(ref);
       return snap.exists() && snap.data()?.settings?.scaleSettings
-        ? snap.data().settings.scaleSettings
+        ? snap.data()?.settings?.scaleSettings
         : DEFAULT_SCALE_SETTINGS;
     } catch (error) {
       throw new Error(
-        `getScaleSettings failed: ${error instanceof Error ? error.message : error}`
+        `getScaleSettings failed: ${
+          error instanceof Error ? error.message : error
+        }`
       );
     }
   }
@@ -230,7 +232,7 @@ export class DatabaseService {
     scale: ScaleSettings
   ): Promise<void> {
     try {
-      const ref = doc(this.db, 'users', userId);
+      const ref = doc(this.db, "users", userId);
       await setDoc(
         ref,
         { settings: { scaleSettings: scale, updatedAt: serverTimestamp() } },
@@ -247,14 +249,16 @@ export class DatabaseService {
 
   static async getAccentColor(userId: string): Promise<string> {
     try {
-      const ref = doc(this.db, 'users', userId);
+      const ref = doc(this.db, "users", userId);
       const snap = await getDoc(ref);
       return snap.exists() && snap.data()?.settings?.accentColor
-        ? snap.data().settings.accentColor
+        ? snap.data()?.settings?.accentColor
         : DEFAULT_ACCENT_COLOR;
     } catch (error) {
       throw new Error(
-        `getAccentColor failed: ${error instanceof Error ? error.message : error}`
+        `getAccentColor failed: ${
+          error instanceof Error ? error.message : error
+        }`
       );
     }
   }
@@ -264,7 +268,7 @@ export class DatabaseService {
     accentColor: string
   ): Promise<void> {
     try {
-      const ref = doc(this.db, 'users', userId);
+      const ref = doc(this.db, "users", userId);
       await setDoc(
         ref,
         { settings: { accentColor, updatedAt: serverTimestamp() } },
