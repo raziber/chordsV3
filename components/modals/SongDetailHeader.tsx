@@ -38,5 +38,6 @@ const styles = StyleSheet.create({
     fontSize: 30,
     fontFamily: "Inter_18pt-Bold",
     color: "#fff",
+    height: 30,
   },
 });
