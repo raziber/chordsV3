@@ -500,7 +500,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    marginHorizontal: 16,
   },
   // Header styles
   headerContainer: {

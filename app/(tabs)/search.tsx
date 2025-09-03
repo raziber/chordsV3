@@ -11,18 +11,18 @@ import {
   Keyboard,
   Platform,
   KeyboardAvoidingView,
-} from 'react-native';
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Components
-import { ThemedView } from '@/components/ThemedView';
-import { ThemedText } from '@/components/ThemedText';
-import { SuggestionItem } from '@/components/search/SuggestionItem';
-import { SongListItem } from '@/components/SongListItem';
-import { SearchStateDisplay } from '@/components/search/SearchStateDisplay';
-import { SongDetailModal } from '@/components/modals/SongDetailModal';
-import { SongOptionsModal } from '@/components/modals/SongOptionsModal';
-import { SearchBar } from '@/components/search/SearchBar';
+import { ThemedView } from "@/components/ThemedView";
+import { ThemedText } from "@/components/ThemedText";
+import { SuggestionItem } from "@/components/search/SuggestionItem";
+import { SongListItem } from "@/components/SongListItem";
+import { SearchStateDisplay } from "@/components/search/SearchStateDisplay";
+import { SongDetailModal } from "@/components/modals/SongDetailModal";
+import { SongOptionsModal } from "@/components/modals/SongOptionsModal";
+import { SearchBar } from "@/components/search/SearchBar";
 
 // Hooks
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -41,6 +41,8 @@ import { fetchTabData } from "@/lib/search/fetchTabData";
 // Types
 import { Suggestion, SearchResult, TabResult } from "@/types/search";
 import { Song } from "@/types/song";
+import ScreenShell from "@/components/ui/ScreenShell";
+import HeaderLeading from "@/components/HeaderLeading";
 
 // Constants
 const DEBOUNCE_DELAY = 30;
@@ -54,9 +56,9 @@ export default function SearchScreen() {
   const searchInputRef = useRef<TextInput>(null);
 
   // ======================= Theme Colors =======================
-  const backgroundColor = useThemeColor({}, 'background');
-  const textColor = useThemeColor({}, 'text');
-  const accentColor = useThemeColor({}, 'tint');
+  const backgroundColor = useThemeColor({}, "background");
+  const textColor = useThemeColor({}, "text");
+  const accentColor = useThemeColor({}, "tint");
 
   // ======================= State =======================
   // Search state
@@ -127,10 +129,10 @@ export default function SearchScreen() {
           setIsLoading,
           setError,
           setLastRequestedTerm,
-        },
+        }
       );
     },
-    [lastRequestedTerm, lastValidSuggestions],
+    [lastRequestedTerm, lastValidSuggestions]
   );
 
   // Debounced search for suggestions
@@ -166,7 +168,7 @@ export default function SearchScreen() {
         // Show relevant cached suggestions immediately if available
         const lowercaseText = text.toLowerCase();
         const relevantCached = lastValidSuggestions.filter((suggestion) =>
-          suggestion.text.toLowerCase().startsWith(lowercaseText),
+          suggestion.text.toLowerCase().startsWith(lowercaseText)
         );
 
         // Only set cached suggestions if we have relevant ones
@@ -176,7 +178,7 @@ export default function SearchScreen() {
         // Don't clear suggestions if no relevant cache - let API handle it
       }
     },
-    [lastValidSuggestions],
+    [lastValidSuggestions]
   );
 
   // Perform search and get results
@@ -197,11 +199,11 @@ export default function SearchScreen() {
         await SearchHistoryService.saveSearchWithResultCount(
           user.id,
           term.trim(),
-          setTabResults,
+          setTabResults
         );
       }
     },
-    [user?.id],
+    [user?.id]
   );
 
   // Handle suggestion selection
@@ -215,7 +217,7 @@ export default function SearchScreen() {
 
       performActualSearch(suggestion.text);
     },
-    [performActualSearch],
+    [performActualSearch]
   );
 
   // Handle tab result selection and load tab data
@@ -259,7 +261,7 @@ export default function SearchScreen() {
         setIsLoadingTab(false);
       }
     },
-    [user?.id],
+    [user?.id]
   );
 
   // Handle adding/removing songs from liked songs
@@ -279,7 +281,7 @@ export default function SearchScreen() {
           console.log("🗑️ Removing from liked songs:", item.song_name);
           const success = await DatabaseService.removeFromLikedSongs(
             user.id,
-            songId,
+            songId
           );
           if (success) {
             console.log("✅ Successfully removed from liked songs");
@@ -309,7 +311,7 @@ export default function SearchScreen() {
         setTimeout(() => setError(null), 3000);
       }
     },
-    [user?.id, likedSongIds, notifyPlaylistUpdate],
+    [user?.id, likedSongIds, notifyPlaylistUpdate]
   );
 
   // ======================= Modal Handlers =======================
@@ -457,7 +459,8 @@ export default function SearchScreen() {
 
   // ======================= Main Component =======================
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor }} edges={['top']}>
+    <ScreenShell scroll={true}>
+      <HeaderLeading title="Search" />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -469,7 +472,7 @@ export default function SearchScreen() {
             <SearchBar
               ref={searchInputRef}
               value={searchText}
-              placeholder='Search songs, artists...'
+              placeholder="Search songs, artists..."
               onChangeText={handleSearchInputChange}
               onSubmitEditing={() => performActualSearch(searchText)}
               onFocus={() => setIsInputFocused(true)}
@@ -508,7 +511,7 @@ export default function SearchScreen() {
           onReport={handleReport}
         />
       )}
-    </SafeAreaView>
+    </ScreenShell>
   );
 }
 
@@ -516,7 +519,6 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 16,
   },
   searchBarContainer: {
     marginBottom: 16,

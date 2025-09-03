@@ -298,8 +298,8 @@ const styles = StyleSheet.create({
   // 🔘  BUTTON STYLES
   // =====================================================
   actionButton: {
-    width: 40,
-    height: 40,
+    width: 25,
+    height: 25,
     justifyContent: "center",
     alignItems: "center",
     borderRadius: 20,

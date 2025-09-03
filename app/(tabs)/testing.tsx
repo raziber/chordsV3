@@ -15,12 +15,15 @@ import SkiaTest from "@/components/debug/SkiaTest";
 import { COLORS } from "@/constants/chordVisualizerConstants";
 import DustSeparator from "@/components/ui/DustSeparator";
 import ScreenShell from "@/components/ui/ScreenShell";
+import { Header } from "react-native/Libraries/NewAppScreen";
+import HeaderLeading from "@/components/HeaderLeading";
 
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Render =======================
   return (
     <ScreenShell scroll={true}>
+      <HeaderLeading title="Testing" />
       <View style={styles.content}>
         <Text style={styles.title}>🎵 Chord Visualizer</Text>
         <Text style={styles.subtitle}>
@@ -129,7 +132,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingVertical: 100,
     paddingHorizontal: 4,
   },
   title: {
