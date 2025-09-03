@@ -150,8 +150,10 @@ export function ChordDiagram({
               styles.fretLabel,
               { position: "absolute" },
               {
-                left: -FRET_LABEL_SIZE * 1.5,
-                top: fretSpacing / 2 - FRET_LABEL_SIZE / 2,
+                // position the label relative to the diagram's right edge
+                // this places the label just to the left of the diagram without relying on a fixed left offset
+                right: DIAGRAM_WIDTH + 12,
+                top: fretSpacing / 2 - FRET_LABEL_SIZE / 2 - 2,
               },
             ]}
           >
@@ -231,9 +233,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   fretLabel: {
-    position: "absolute",
-    left: FRET_LABEL_LEFT,
-    top: FRET_LABEL_TOP,
     color: LINE_COLOR,
     fontSize: FRET_LABEL_SIZE,
   },
