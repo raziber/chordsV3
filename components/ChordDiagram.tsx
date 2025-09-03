@@ -7,8 +7,8 @@
  */
 
 // ======================= Imports =======================
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
 
 // ======================= Types =======================
 interface BarreProps {
@@ -39,7 +39,8 @@ const NAME_MARGIN_BOTTOM = 4;
 const FRET_LABEL_LEFT = -24;
 const FRET_LABEL_TOP = 40;
 const FRET_LABEL_SIZE = 12;
-const LINE_COLOR = '#000';
+const LINE_COLOR = "#fff";
+const TEXT_COLOR = "#000";
 
 // ======================= Subcomponents =======================
 const FingerDot = ({
@@ -51,7 +52,7 @@ const FingerDot = ({
   top: number;
   label?: number | string | null;
 }) => (
-  <View style={[styles.dot, { left, top }]}> 
+  <View style={[styles.dot, { left, top }]}>
     {label ? <Text style={styles.dotLabel}>{label}</Text> : null}
   </View>
 );
@@ -67,13 +68,18 @@ const BarreView = ({
   top: number;
   label?: number | string;
 }) => (
-  <View style={[styles.barre, { left, width, top }]}> 
+  <View style={[styles.barre, { left, width, top }]}>
     {label ? <Text style={styles.barreLabel}>{label}</Text> : null}
   </View>
 );
 
 // ======================= Component =======================
-export function ChordDiagram({ name, frets, fingers = [], barre }: ChordDiagramProps) {
+export function ChordDiagram({
+  name,
+  frets,
+  fingers = [],
+  barre,
+}: ChordDiagramProps) {
   const activeFrets = frets.filter((f) => f > 0);
   const minFret = activeFrets.length ? Math.min(...activeFrets) : 1;
   const baseFret = minFret > 1 ? minFret : 1;
@@ -88,12 +94,16 @@ export function ChordDiagram({ name, frets, fingers = [], barre }: ChordDiagramP
           const left = index * stringSpacing - MARKER_ADJUST;
           if (fret === -1) {
             return (
-              <Text key={`m${index}`} style={[styles.marker, { left }]}>x</Text>
+              <Text key={`m${index}`} style={[styles.marker, { left }]}>
+                x
+              </Text>
             );
           }
           if (fret === 0) {
             return (
-              <Text key={`o${index}`} style={[styles.marker, { left }]}>o</Text>
+              <Text key={`o${index}`} style={[styles.marker, { left }]}>
+                o
+              </Text>
             );
           }
           return null;
@@ -101,7 +111,10 @@ export function ChordDiagram({ name, frets, fingers = [], barre }: ChordDiagramP
       </View>
       <View style={styles.diagram}>
         {Array.from({ length: STRING_COUNT }, (_, i) => (
-          <View key={`s${i}`} style={[styles.string, { left: i * stringSpacing }]} />
+          <View
+            key={`s${i}`}
+            style={[styles.string, { left: i * stringSpacing }]}
+          />
         ))}
         {Array.from({ length: FRET_COUNT + 1 }, (_, i) => (
           <View key={`f${i}`} style={[styles.fret, { top: i * fretSpacing }]} />
@@ -111,7 +124,14 @@ export function ChordDiagram({ name, frets, fingers = [], barre }: ChordDiagramP
             const top = (fret - baseFret + 0.5) * fretSpacing - DOT_SIZE / 2;
             const left = index * stringSpacing - DOT_SIZE / 2;
             const label = fingers[index];
-            return <FingerDot key={`d${index}`} left={left} top={top} label={label} />;
+            return (
+              <FingerDot
+                key={`d${index}`}
+                left={left}
+                top={top}
+                label={label}
+              />
+            );
           }
           return null;
         })}
@@ -132,7 +152,7 @@ export function ChordDiagram({ name, frets, fingers = [], barre }: ChordDiagramP
 // ======================= Styles =======================
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
+    alignItems: "center",
     margin: CONTAINER_MARGIN,
   },
   name: {
@@ -143,59 +163,61 @@ const styles = StyleSheet.create({
   markerRow: {
     width: DIAGRAM_WIDTH,
     height: MARKER_HEIGHT,
-    position: 'relative',
+    position: "relative",
   },
   marker: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     color: LINE_COLOR,
   },
   diagram: {
     width: DIAGRAM_WIDTH,
     height: DIAGRAM_HEIGHT,
-    position: 'relative',
+    position: "relative",
   },
   string: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     bottom: 0,
     width: 1,
     backgroundColor: LINE_COLOR,
   },
   fret: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     height: 1,
     backgroundColor: LINE_COLOR,
   },
   dot: {
-    position: 'absolute',
+    position: "absolute",
     width: DOT_SIZE,
     height: DOT_SIZE,
     borderRadius: DOT_SIZE / 2,
     backgroundColor: LINE_COLOR,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   dotLabel: {
-    color: '#fff',
+    color: TEXT_COLOR,
     fontSize: 10,
+    fontWeight: "bold",
   },
   barre: {
-    position: 'absolute',
+    position: "absolute",
     height: DOT_SIZE,
     borderRadius: DOT_SIZE / 2,
     backgroundColor: LINE_COLOR,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   barreLabel: {
-    color: '#fff',
+    color: TEXT_COLOR,
     fontSize: 10,
+    fontWeight: "bold",
   },
   fretLabel: {
-    position: 'absolute',
+    position: "absolute",
     left: FRET_LABEL_LEFT,
     top: FRET_LABEL_TOP,
     color: LINE_COLOR,
@@ -204,4 +226,3 @@ const styles = StyleSheet.create({
 });
 
 export default ChordDiagram;
-
