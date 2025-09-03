@@ -7,7 +7,14 @@
 
 // ======================= Imports =======================
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  Pressable,
+} from "react-native";
 import { useAccentColor } from "@/contexts/AccentColorContext";
 import { hexToRgba } from "@/utils/hexToRgba";
 import {
@@ -93,6 +100,20 @@ export function GroupVisualizationComponent({
   // ======================= Layout Calculation =======================
   const [containerWidth, setContainerWidth] = React.useState(0);
   const { accentColor } = useAccentColor();
+
+  // Modal state for showing chord details when a chord box is tapped
+  const [modalVisible, setModalVisible] = React.useState(false);
+  const [selectedChord, setSelectedChord] = React.useState<string | null>(null);
+
+  const handleOpenChordModal = (chordName: string) => {
+    setSelectedChord(chordName);
+    setModalVisible(true);
+  };
+
+  const handleCloseChordModal = () => {
+    setModalVisible(false);
+    setSelectedChord(null);
+  };
 
   const layoutData = React.useMemo(() => {
     if (processedGroups.length === 0 || containerWidth === 0)
@@ -377,35 +398,22 @@ export function GroupVisualizationComponent({
                           },
                         ]}
                       >
-                        {onChordPress ? (
-                          <TouchableOpacity
-                            onPress={() =>
-                              group.chords?.[0] && onChordPress(group.chords[0])
-                            }
-                            activeOpacity={0.7}
-                            style={{
-                              flex: 1,
-                              justifyContent: "center",
-                              alignItems: "center",
-                            }}
-                          >
-                            <Text
-                              style={[
-                                styles.redBoxText,
-                                {
-                                  fontSize: CHORD_FONT_SIZE * chordScale,
-                                  fontWeight: CHORD_FONT_WEIGHT,
-                                  lineHeight:
-                                    CHORD_FONT_SIZE *
-                                    chordScale *
-                                    TEXT_LINE_HEIGHT_FACTOR,
-                                },
-                              ]}
-                            >
-                              {group.chords?.[0] || "C"}
-                            </Text>
-                          </TouchableOpacity>
-                        ) : (
+                        <TouchableOpacity
+                          onPress={() => {
+                            const chordName = group.chords?.[0];
+                            if (!chordName) return;
+                            // Call external handler if provided
+                            onChordPress && onChordPress(chordName);
+                            // Always open the local modal for quick details
+                            handleOpenChordModal(chordName);
+                          }}
+                          activeOpacity={0.75}
+                          style={{
+                            flex: 1,
+                            justifyContent: "center",
+                            alignItems: "center",
+                          }}
+                        >
                           <Text
                             style={[
                               styles.redBoxText,
@@ -421,7 +429,7 @@ export function GroupVisualizationComponent({
                           >
                             {group.chords?.[0] || "C"}
                           </Text>
-                        )}
+                        </TouchableOpacity>
                       </View>
                     )}
 
@@ -450,6 +458,27 @@ export function GroupVisualizationComponent({
           ))}
         </View>
       )}
+
+      {/* Modal for chord details */}
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={handleCloseChordModal}
+      >
+        <Pressable style={styles.modalOverlay} onPress={handleCloseChordModal}>
+          <View style={[styles.modalContent, { borderColor: accentColor }]}>
+            <Text style={styles.modalTitle}>Chord</Text>
+            <Text style={styles.modalChordName}>{selectedChord}</Text>
+            <TouchableOpacity
+              onPress={handleCloseChordModal}
+              style={[styles.modalCloseButton, { borderColor: accentColor }]}
+            >
+              <Text style={styles.modalCloseText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 } // ======================= Styles =======================
@@ -531,5 +560,43 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: "#9ca3af",
     fontFamily: "monospace",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  modalContent: {
+    width: "100%",
+    maxWidth: 420,
+    backgroundColor: "#000",
+    borderRadius: 8,
+    padding: 16,
+    borderWidth: 1,
+  },
+  modalTitle: {
+    color: "#f59e0b",
+    fontWeight: "700",
+    fontSize: 14,
+    marginBottom: 8,
+  },
+  modalChordName: {
+    color: "#ffffff",
+    fontSize: 20,
+    fontWeight: "700",
+    marginBottom: 12,
+  },
+  modalCloseButton: {
+    alignSelf: "flex-end",
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  modalCloseText: {
+    color: "#f59e0b",
+    fontWeight: "600",
   },
 });
