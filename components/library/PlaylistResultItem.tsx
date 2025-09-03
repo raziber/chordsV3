@@ -48,7 +48,7 @@ export const PlaylistResultItem: React.FC<PlaylistResultItemProps> = ({
     if (item.isDefault && item.id === "liked-songs") {
       return "#FF4081";
     }
-    return "#00eeFF";
+    return "#ffffff";
   };
 
   return (

@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import HeaderLeading from "@/components/HeaderLeading";
 
 // Components
 import { ThemedView } from "@/components/ThemedView";
@@ -24,6 +25,7 @@ import DatabaseService from "@/services/databaseService";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePlaylistContext } from "@/contexts/PlaylistContext";
 import PlaylistOptionsModal from "@/components/modals/PlaylistOptionsModal";
+import ScreenShell from "@/components/ui/ScreenShell";
 
 export default function LibraryScreen() {
   // Get the current user from auth context
@@ -37,7 +39,8 @@ export default function LibraryScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [selectedPlaylist, setSelectedPlaylist] = useState<PlaylistItemData | null>(null);
+  const [selectedPlaylist, setSelectedPlaylist] =
+    useState<PlaylistItemData | null>(null);
   const [isOptionsVisible, setIsOptionsVisible] = useState(false);
 
   // Theme colors
@@ -124,10 +127,6 @@ export default function LibraryScreen() {
     />
   );
 
-  const renderHeader = () => (
-    <ThemedText style={styles.sectionTitle}>Your Library</ThemedText>
-  );
-
   const renderEmptyState = () => (
     <ThemedView style={styles.centerContent}>
       <ThemedText style={styles.emptyText}>
@@ -153,7 +152,10 @@ export default function LibraryScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]} edges={['top']}>
+      <SafeAreaView
+        style={[styles.container, { backgroundColor }]}
+        edges={["top"]}
+      >
         {renderLoadingState()}
       </SafeAreaView>
     );
@@ -161,20 +163,23 @@ export default function LibraryScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]} edges={['top']}>
+      <SafeAreaView
+        style={[styles.container, { backgroundColor }]}
+        edges={["top"]}
+      >
         {renderErrorState()}
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]} edges={['top']}>
+    <ScreenShell scroll={true}>
+      <HeaderLeading title="Your Library" />
       <ThemedView style={styles.content}>
         <FlatList
           data={playlists}
           renderItem={renderPlaylistItem}
           keyExtractor={(item) => item.id}
-          ListHeaderComponent={renderHeader}
           ListEmptyComponent={renderEmptyState}
           refreshControl={
             <RefreshControl
@@ -196,7 +201,7 @@ export default function LibraryScreen() {
         onClose={handleCloseOptions}
         onDeleted={handlePlaylistDeleted}
       />
-    </SafeAreaView>
+    </ScreenShell>
   );
 }
 
@@ -206,13 +211,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: 16,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontFamily: "Inter_18pt-Bold",
-    marginBottom: 20,
-    color: "#FFFFFF",
   },
   centerContent: {
     flex: 1,

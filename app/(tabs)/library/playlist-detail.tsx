@@ -67,6 +67,7 @@ import {
   TITLE_MAX_LINES,
   COLORS,
 } from "@/constants/playlistDetailConstants";
+import ScreenShell from "@/components/ui/ScreenShell";
 
 export default function PlaylistDetailScreen() {
   // ======================= Route Parameters =======================
@@ -410,7 +411,10 @@ export default function PlaylistDetailScreen() {
   // ======================= Main Render =======================
   if (isLoading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]} edges={['top']}>
+      <SafeAreaView
+        style={[styles.container, { backgroundColor }]}
+        edges={["top"]}
+      >
         {renderHeader()}
         {renderLoadingState()}
       </SafeAreaView>
@@ -419,7 +423,10 @@ export default function PlaylistDetailScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]} edges={['top']}>
+      <SafeAreaView
+        style={[styles.container, { backgroundColor }]}
+        edges={["top"]}
+      >
         {renderHeader()}
         {renderErrorState()}
       </SafeAreaView>
@@ -427,7 +434,7 @@ export default function PlaylistDetailScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]} edges={['top']}>
+    <ScreenShell scroll={true}>
       <ThemedView style={styles.content}>
         <FlatList
           data={songs}
@@ -481,7 +488,7 @@ export default function PlaylistDetailScreen() {
           onClose={() => setIsDetailModalVisible(false)}
         />
       )}
-    </SafeAreaView>
+    </ScreenShell>
   );
 }
 
