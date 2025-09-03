@@ -14,83 +14,79 @@ import { ChordDiagram } from "@/components/ChordDiagram";
 import SkiaTest from "@/components/debug/SkiaTest";
 import { COLORS } from "@/constants/chordVisualizerConstants";
 import DustSeparator from "@/components/ui/DustSeparator";
+import ScreenShell from "@/components/ui/ScreenShell";
 
 // ======================= Component =======================
 const ChordVisualizer = () => {
   // ======================= Render =======================
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={true}
-      >
-        <View style={styles.content}>
-          <Text style={styles.title}>🎵 Chord Visualizer</Text>
-          <Text style={styles.subtitle}>
-            Now using the new LyricsWithChords component!
-          </Text>
+    <ScreenShell scroll={true}>
+      <View style={styles.content}>
+        <Text style={styles.title}>🎵 Chord Visualizer</Text>
+        <Text style={styles.subtitle}>
+          Now using the new LyricsWithChords component!
+        </Text>
 
-          {/* Skia Test Section */}
-          <View style={styles.examplesSection}>
-            <Text style={styles.sectionTitle}>🎨 Skia Graphics Test:</Text>
-            <SkiaTest />
+        {/* Skia Test Section */}
+        <View style={styles.examplesSection}>
+          <Text style={styles.sectionTitle}>🎨 Skia Graphics Test:</Text>
+          <SkiaTest />
+        </View>
+
+        {/* Chord Diagram Section */}
+        <View style={styles.examplesSection}>
+          <Text style={styles.sectionTitle}>Chord Diagrams:</Text>
+          <View style={styles.exampleGroup}>
+            <ChordDiagram
+              name="C"
+              frets={[-1, 3, 2, 0, 1, 0]}
+              fingers={[null, 3, 2, null, 1, null]}
+            />
+            <ChordDiagram
+              name="Bm"
+              frets={[-1, 2, 4, 4, 3, 2]}
+              fingers={[null, 1, 3, 4, 2, 1]}
+              barres={[
+                { fret: 2, start: 1, end: 5, finger: 1 },
+                { fret: 3, start: 0, end: 2, finger: 6 },
+              ]}
+            />
           </View>
+        </View>
 
-          {/* Chord Diagram Section */}
-          <View style={styles.examplesSection}>
-            <Text style={styles.sectionTitle}>Chord Diagrams:</Text>
-            <View style={styles.exampleGroup}>
-              <ChordDiagram
-                name="C"
-                frets={[-1, 3, 2, 0, 1, 0]}
-                fingers={[null, 3, 2, null, 1, null]}
-              />
-              <ChordDiagram
-                name="Bm"
-                frets={[-1, 2, 4, 4, 3, 2]}
-                fingers={[null, 1, 3, 4, 2, 1]}
-                barres={[
-                  { fret: 2, start: 1, end: 5, finger: 1 },
-                  { fret: 3, start: 0, end: 2, finger: 6 },
-                ]}
-              />
-            </View>
+        {/* Examples */}
+        <View style={styles.examplesSection}>
+          <Text style={styles.sectionTitle}>Simple Usage Examples:</Text>
+
+          <View style={styles.exampleGroup}>
+            <ExampleSong
+              title="Line By Line:"
+              containerStyle={styles.exampleSong}
+            />
           </View>
+        </View>
 
-          {/* Examples */}
-          <View style={styles.examplesSection}>
-            <Text style={styles.sectionTitle}>Simple Usage Examples:</Text>
+        <DustSeparator
+          title="Verse"
+          width={{ mode: "percent", value: 0.9 }}
+          sizeMode="power"
+          sizeCurve={8} // >1 => skew small
+          coreRadiusMin={0.2}
+          coreRadiusMax={2.0}
+          spreadCenter={15}
+          spreadEdge={7}
+          spreadCurve={1.4} // grows faster near edges
+          color="#FF2A00"
+          titleColor="#d24a19ff"
+          fontSize={20}
+        />
 
-            <View style={styles.exampleGroup}>
-              <ExampleSong
-                title="Line By Line:"
-                containerStyle={styles.exampleSong}
-              />
-            </View>
-          </View>
-
-          <DustSeparator
-            title="Verse"
-            width={{ mode: "percent", value: 0.9 }}
-            sizeMode="power"
-            sizeCurve={8} // >1 => skew small
-            coreRadiusMin={0.2}
-            coreRadiusMax={2.0}
-            spreadCenter={15}
-            spreadEdge={7}
-            spreadCurve={1.4} // grows faster near edges
-            color="#FF2A00"
-            titleColor="#d24a19ff"
-            fontSize={20}
-          />
-
-          {/* Usage Code Example */}
-          <View style={styles.codeSection}>
-            <Text style={styles.sectionTitle}>How to Use:</Text>
-            <View style={styles.codeBlock}>
-              <Text style={styles.codeText}>
-                {`// Example song component (perfect for demos/settings)
+        {/* Usage Code Example */}
+        <View style={styles.codeSection}>
+          <Text style={styles.sectionTitle}>How to Use:</Text>
+          <View style={styles.codeBlock}>
+            <Text style={styles.codeText}>
+              {`// Example song component (perfect for demos/settings)
 <ExampleSong />
 
 // With custom title
@@ -111,12 +107,11 @@ const ChordVisualizer = () => {
     { text: "F#m", position: 26.5 }
   ]}
 />`}
-              </Text>
-            </View>
+            </Text>
           </View>
         </View>
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </ScreenShell>
   );
 };
 

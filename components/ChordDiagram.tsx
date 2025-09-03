@@ -144,8 +144,21 @@ export function ChordDiagram({
             label={barreItem.finger}
           />
         ))}
+        {baseFret > 1 && (
+          <Text
+            style={[
+              styles.fretLabel,
+              { position: "absolute" },
+              {
+                left: -FRET_LABEL_SIZE * 1.5,
+                top: fretSpacing / 2 - FRET_LABEL_SIZE / 2,
+              },
+            ]}
+          >
+            {`${baseFret}fr`}
+          </Text>
+        )}
       </View>
-      {baseFret > 1 && <Text style={styles.fretLabel}>{`${baseFret}`}</Text>}
     </View>
   );
 }
