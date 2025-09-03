@@ -22,7 +22,7 @@ interface ChordDiagramProps {
   name: string;
   frets: number[]; // -1 mute, 0 open, >0 fret
   fingers?: (number | string | null)[];
-  barre?: BarreProps;
+  barres?: BarreProps[];
 }
 
 // ======================= Constants =======================
@@ -78,7 +78,7 @@ export function ChordDiagram({
   name,
   frets,
   fingers = [],
-  barre,
+  barres = [],
 }: ChordDiagramProps) {
   const activeFrets = frets.filter((f) => f > 0);
   const minFret = activeFrets.length ? Math.min(...activeFrets) : 1;
@@ -135,14 +135,15 @@ export function ChordDiagram({
           }
           return null;
         })}
-        {barre && (
+        {barres.map((barreItem, index) => (
           <BarreView
-            left={barre.start * stringSpacing - DOT_SIZE / 2}
-            width={(barre.end - barre.start) * stringSpacing + DOT_SIZE}
-            top={(barre.fret - baseFret + 0.5) * fretSpacing - DOT_SIZE / 2}
-            label={barre.finger}
+            key={`barre${index}`}
+            left={barreItem.start * stringSpacing - DOT_SIZE / 2}
+            width={(barreItem.end - barreItem.start) * stringSpacing + DOT_SIZE}
+            top={(barreItem.fret - baseFret + 0.5) * fretSpacing - DOT_SIZE / 2}
+            label={barreItem.finger}
           />
-        )}
+        ))}
       </View>
       {baseFret > 1 && <Text style={styles.fretLabel}>{`${baseFret}fr`}</Text>}
     </View>

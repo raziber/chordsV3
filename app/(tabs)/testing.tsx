@@ -50,7 +50,10 @@ const ChordVisualizer = () => {
                 name="Bm"
                 frets={[-1, 2, 4, 4, 3, 2]}
                 fingers={[null, 1, 3, 4, 2, 1]}
-                barre={{ fret: 2, start: 1, end: 5, finger: 1 }}
+                barres={[
+                  { fret: 2, start: 1, end: 5, finger: 1 },
+                  { fret: 3, start: 0, end: 2, finger: 6 },
+                ]}
               />
             </View>
           </View>
