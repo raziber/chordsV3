@@ -64,7 +64,7 @@ export default function AuthButton({ provider, onPress }: AuthButtonProps) {
       <ThemedText style={[styles.label, { color: textColor }]}>
         {label}
       </ThemedText>
-      <View style={styles.iconWrap} /> {/* spacer */}
+      <View style={styles.iconWrap} />
     </Pressable>
   );
 }
